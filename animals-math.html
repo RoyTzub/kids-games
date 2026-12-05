@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>חיבור וחיסור עם חיות</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#cdeefa;--card:#fffdf4;--ink:#3b2a5a;--sun:#ffc93c;--grass:#7cc47f;--btn:#fff;--btnb:#3b2a5a;--ok:#2f9e57;--no:#e8704f;--tab:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#1f2a4d;--card:#2b2f55;--ink:#fff4d6;--grass:#3f7d4a;--btn:#3a3f6b;--btnb:#fff4d6;--ok:#6fdc8f;--no:#ff9a7a;--tab:#3a3f6b}}
+:root[data-theme="dark"]{--sky:#1f2a4d;--card:#2b2f55;--ink:#fff4d6;--grass:#3f7d4a;--btn:#3a3f6b;--btnb:#fff4d6;--ok:#6fdc8f;--no:#ff9a7a;--tab:#3a3f6b}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--sky);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:640px;padding:14px 14px 28px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tabs{display:flex;gap:8px;flex:1}
+.tab{flex:1;font:800 clamp(18px,5vw,24px) "Rubik",sans-serif;color:var(--ink);background:var(--tab);border:3px solid var(--btnb);border-radius:18px;padding:8px 4px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--sun);color:#3b2a5a}
+#snd{font-size:24px;background:var(--btn);border:3px solid var(--btnb);border-radius:50%;width:48px;height:48px;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.stars{text-align:center;font-size:24px;letter-spacing:2px}
+.field{background:var(--card);border:4px solid var(--ink);border-radius:28px;padding:14px 8px;border-bottom:14px solid var(--grass);display:flex;flex-direction:column;gap:10px;align-items:center}
+.row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;direction:ltr}
+.grp{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:46%;min-width:60px}
+.an{position:relative;font-size:clamp(34px,9vw,52px);line-height:1.1}
+.an.gone{opacity:.28;filter:grayscale(1)}
+.an.gone::after{content:"✖";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.6em;color:var(--no);opacity:1}
+.op{font:800 clamp(40px,11vw,60px)/1 "Rubik",sans-serif}
+.eq{font:800 clamp(52px,15vw,84px)/1 "Rubik",sans-serif;direction:ltr;display:flex;gap:14px;align-items:center;justify-content:center}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{font:800 clamp(44px,14vw,76px)/1 "Rubik",sans-serif;color:var(--ink);background:var(--btn);border:4px solid var(--btnb);border-radius:26px;padding:14px 0;cursor:pointer;box-shadow:0 7px 0 var(--btnb)}
+.opt:active{transform:translateY(5px);box-shadow:0 2px 0 var(--btnb)}
+.opt.good{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 7px 0 #1d6b3b}
+.opt.bad{background:var(--no);color:#fff;border-color:var(--no);box-shadow:none;opacity:.8;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#msg{min-height:76px;border-radius:22px;border:4px solid transparent;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-weight:800;font-size:clamp(22px,6vw,30px);padding:8px 12px}
+#msg.ok{background:var(--ok);color:#fff}
+#msg.no{background:var(--no);color:#fff}
+#msg .ic{font-size:1.5em}
+@media (prefers-reduced-motion:reduce){.opt.bad{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="tabs">
+      <button class="tab" id="tAdd" aria-pressed="true">חיבור ➕</button>
+      <button class="tab" id="tSub" aria-pressed="false">חיסור ➖</button>
+    </div>
+    <button id="snd" aria-label="הקראה">🔊</button>
+  </div>
+  <div class="stars" id="stars">☆☆☆☆☆</div>
+  <div class="field">
+    <div class="row" id="pics"></div>
+    <div class="eq" id="eq"></div>
+  </div>
+  <div class="opts" id="opts"></div>
+  <div id="msg" aria-live="polite"></div>
+</main>
+<script>
+var ANIMALS=["🐶","🐱","🐰","🐻","🐘","🐟","🐥","🐢","🦋","🐸"];
+var W=["אפס","אחת","שתיים","שלוש","ארבע","חמש","שש","שבע","שמונה","תשע","עשר"];
+var OKS=["כל הכבוד!","יפה מאוד!","מעולה!","את אלופה!","נכון מאוד!"];
+var NOS=["לא נורא, נסי שוב","כמעט! נסי לספור שוב","אוי, זו לא התשובה. נסי עוד פעם"];
+var mode="add",correct=0,ans,answered,last=-1,sound=true,a,b;
+var $=function(i){return document.getElementById(i)};
+function rnd(x,y){return x+Math.floor(Math.random()*(y-x+1))}
+function say(t){if(!sound)return;try{var u=new SpeechSynthesisUtterance(t);u.lang="he-IL";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function stars(){var n=correct%5,s="";for(var i=0;i<5;i++)s+=i<n?"⭐":"☆";$("stars").textContent=s}
+function show(cls,ic,txt){var m=$("msg");m.className=cls;m.innerHTML='<span class="ic">'+ic+'</span><span></span>';m.lastChild.textContent=txt}
+function grp(n,sym,goneFrom){
+  var g=document.createElement("div");g.className="grp";
+  for(var i=0;i<n;i++){var s=document.createElement("span");s.className="an"+(goneFrom!=null&&i>=goneFrom?" gone":"");s.textContent=sym;g.appendChild(s)}
+  return g}
+function opEl(t){var o=document.createElement("span");o.className="op";o.textContent=t;return o}
+function round(){
+  answered=false;$("msg").className="";$("msg").innerHTML="";
+  var max=Math.min(10,5+Math.floor(correct/3));
+  var k;do{k=rnd(0,ANIMALS.length-1)}while(k===last);last=k;
+  var sym=ANIMALS[k],p=$("pics"),e=$("eq");p.innerHTML="";
+  if(mode==="add"){
+    a=rnd(1,max-1);b=rnd(1,max-a);ans=a+b;
+    p.appendChild(grp(a,sym));p.appendChild(opEl("+"));p.appendChild(grp(b,sym));
+    e.textContent=a+" + "+b+" = ?";
+    say("כמה זה "+W[a]+" ועוד "+W[b]+"?");
+  }else{
+    a=rnd(2,max);b=rnd(1,a-1);ans=a-b;
+    p.appendChild(grp(a,sym,a-b));
+    e.textContent=a+" − "+b+" = ?";
+    say("כמה זה "+W[a]+" פחות "+W[b]+"?");
+  }
+  var set=[ans];
+  while(set.length<3){var c=rnd(Math.max(0,ans-2),Math.min(10,ans+2));if(c>0&&set.indexOf(c)<0)set.push(c)}
+  set.sort(function(){return Math.random()-.5});
+  var o=$("opts");o.innerHTML="";
+  set.forEach(function(n){var x=document.createElement("button");x.className="opt";x.textContent=n;x.onclick=function(){pick(x,n)};o.appendChild(x)});
+}
+function pick(x,n){
+  if(answered||x.classList.contains("bad"))return;
+  if(n===ans){
+    answered=true;x.classList.add("good");correct++;stars();
+    var t=OKS[rnd(0,OKS.length-1)];
+    var full=mode==="add"?W[a]+" ועוד "+W[b]+" זה "+W[ans]:W[a]+" פחות "+W[b]+" זה "+W[ans];
+    if(correct%5===0)t="חמישה כוכבים! ניצחת!";
+    show("ok","✅",t+" "+full);say(t+" "+full);
+    setTimeout(round,2800);
+  }else{
+    x.classList.add("bad");
+    var t2=NOS[rnd(0,NOS.length-1)];
+    show("no","❌",t2);say(t2);
+  }
+}
+function setMode(m){mode=m;$("tAdd").setAttribute("aria-pressed",m==="add");$("tSub").setAttribute("aria-pressed",m==="sub");round()}
+$("tAdd").onclick=function(){setMode("add")};
+$("tSub").onclick=function(){setMode("sub")};
+$("snd").onclick=function(){sound=!sound;this.textContent=sound?"🔊":"🔇";if(!sound){try{speechSynthesis.cancel()}catch(e){}}};
+stars();round();
+</script>
+</body>
+</html>
