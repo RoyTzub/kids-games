@@ -18,6 +18,8 @@ main{width:100%;max-width:640px;padding:14px 14px 28px;display:flex;flex-directi
 .tabs{display:flex;gap:8px;flex:1}
 .tab{flex:1;font:800 clamp(18px,5vw,24px) "Rubik",sans-serif;color:var(--ink);background:var(--tab);border:3px solid var(--btnb);border-radius:18px;padding:8px 4px;cursor:pointer}
 .tab[aria-pressed="true"]{background:var(--sun);color:#3b2a5a}
+#home{font-size:24px;background:var(--btn);border:3px solid var(--btnb);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none}
+#home:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #snd{font-size:24px;background:var(--btn);border:3px solid var(--btnb);border-radius:50%;width:48px;height:48px;cursor:pointer}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .stars{text-align:center;font-size:24px;letter-spacing:2px}
@@ -45,6 +47,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <body>
 <main>
   <div class="top">
+    <a id="home" href="index.html" aria-label="לתפריט הראשי">🏠</a>
     <div class="tabs">
       <button class="tab" id="tAdd" aria-pressed="true">חיבור ➕</button>
       <button class="tab" id="tSub" aria-pressed="false">חיסור ➖</button>
@@ -101,6 +104,7 @@ function pick(x,n){
   if(answered||x.classList.contains("bad"))return;
   if(n===ans){
     answered=true;x.classList.add("good");correct++;stars();
+    try{localStorage.setItem("kids_games_stars",Number(localStorage.getItem("kids_games_stars")||0)+1)}catch(e){}
     var t=OKS[rnd(0,OKS.length-1)];
     var full=mode==="add"?W[a]+" ועוד "+W[b]+" זה "+W[ans]:W[a]+" פחות "+W[b]+" זה "+W[ans];
     if(correct%5===0)t="חמישה כוכבים! ניצחת!";

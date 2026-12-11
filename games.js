@@ -1,0 +1,43 @@
+// =====================================================================
+//  רשימת המשחקים – The list of games
+//  To add a game: put its .html file in this folder, then copy one
+//  block below, paste it at the end of the list and change the details.
+//  The landing page (index.html) builds a card for every entry.
+// =====================================================================
+//  file        – the game's file name, e.g. "my-game.html"
+//  icon        – one or more emojis for the card
+//  title       – the game's name
+//  description – one short sentence about the game
+//  subject     – one of the keys in SUBJECTS below
+//  ages        – [youngest, oldest] age the game suits
+//  added       – the date you added it ("YYYY-MM-DD"); new games get a "חדש!" badge for 30 days
+// =====================================================================
+
+const SUBJECTS = {
+  math:    { label: 'חשבון',  icon: '🔢' },
+  reading: { label: 'קריאה',  icon: '🔤' },
+  english: { label: 'אנגלית', icon: '🇬🇧' },
+  logic:   { label: 'חשיבה',  icon: '🧩' },
+  other:   { label: 'כללי',   icon: '🎨' }
+};
+
+const GAMES = [
+  {
+    file: 'animals-math.html',
+    icon: '🦁➕🐼',
+    title: 'חיבור וחיסור עם חיות',
+    description: 'תרגול חשבון מהנה עם חיות חמודות',
+    subject: 'math',
+    ages: [4, 7],
+    added: '2026-12-05'
+  },
+  {
+    file: 'first-letter.html',
+    icon: '🔤🍎',
+    title: 'האות הראשונה',
+    description: 'זהו את האות החסרה בתחילת המילה עם חיות, פירות וטבע',
+    subject: 'reading',
+    ages: [4, 7],
+    added: '2026-12-11'
+  }
+];
