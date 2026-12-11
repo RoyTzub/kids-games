@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>האות הראשונה</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      color: #1e293b;
+      text-align: center;
+    }
+    .top-bar {
+      max-width: 680px;
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-btn, .sound-btn {
+      text-decoration: none;
+      background: #ffffff;
+      color: #0369a1;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 0;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .stats-pill {
+      background: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #b45309;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    h1 { font-size: 2.1rem; color: #0369a1; margin-bottom: 6px; }
+    .subtitle { color: #475569; margin-bottom: 16px; font-size: 1.05rem; }
+    .topics {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .topic-btn {
+      border: 2px solid #0284c7;
+      background: #ffffff;
+      color: #0284c7;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .topic-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .card {
+      max-width: 580px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 28px 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+    }
+    .emoji-box {
+      font-size: 5.5rem;
+      line-height: 1.1;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+    .word-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 22px;
+      direction: rtl;
+    }
+    .letter-tile {
+      width: 56px;
+      height: 64px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .letter-tile.missing {
+      background: #fef9c3;
+      border: 3px dashed #eab308;
+      color: #ca8a04;
+    }
+    .letter-tile.solved {
+      background: #dcfce7;
+      border: 3px solid #22c55e;
+      color: #166534;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+    .choice-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: 0;
+      border-radius: 16px;
+      height: 68px;
+      font-size: 2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(2, 132, 199, 0.25);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .choice-btn:hover:not(:disabled) { transform: translateY(-2px); background: #0369a1; }
+    .choice-btn.wrong { background: #ef4444; box-shadow: none; }
+    .choice-btn.correct { background: #16a34a; box-shadow: none; }
+    .feedback {
+      min-height: 30px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 10px;
+    }
+    .hint-box {
+      font-size: 0.95rem;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 8px 14px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .next-btn {
+      background: #16a34a;
+      color: #ffffff;
+      border: 0;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a class="back-btn" href="index.html">🏠 לתפריט הראשי</a>
+    <div class="stats-pill" id="starsPill">⭐ כוכבים: 0</div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊 צליל פעיל</button>
+  </div>
+
+  <h1>🔤 האות הראשונה</h1>
+  <p class="subtitle">איזו אות חסרה בתחילת המילה?</p>
+
+  <div class="topics">
+    <button class="topic-btn active" onclick="setTopic('all', this)">🌟 הכל</button>
+    <button class="topic-btn" onclick="setTopic('animals', this)">🦁 חיות</button>
+    <button class="topic-btn" onclick="setTopic('food', this)">🍎 פירות וירקות</button>
+    <button class="topic-btn" onclick="setTopic('nature', this)">🌈 חפצים וטבע</button>
+  </div>
+
+  <div class="card">
+    <div class="emoji-box" id="emojiBox">🦁</div>
+    <div class="word-row" id="wordRow"></div>
+    <div class="choices" id="choicesBox"></div>
+    <div id="hintArea"></div>
+    <div class="feedback" id="feedback">בחרו את האות המתאימה!</div>
+    <button class="next-btn" id="nextBtn" style="display:none" onclick="nextWord()">המילה הבאה ⬅️</button>
+  </div>
+
+  <script>
+    const WORDS = [
+      { word: 'אריה', emoji: '🦁', cat: 'animals', hint: 'מלך החיות עם רעמה גדולה' },
+      { word: 'פיל', emoji: '🐘', cat: 'animals', hint: 'חיה אפורה ענקית עם חדק ארוך' },
+      { word: 'כלב', emoji: '🐶', cat: 'animals', hint: 'חברו הטוב של האדם שנובח' },
+      { word: 'חתול', emoji: '🐱', cat: 'animals', hint: 'חיה פרוותית שמייללת' },
+      { word: 'דבורה', emoji: '🐝', cat: 'animals', hint: 'מייצרת דבש מתוק בכוורת' },
+      { word: 'צב', emoji: '🐢', cat: 'animals', hint: 'הולך לאט ונושא בית על הגב' },
+      { word: 'פרפר', emoji: '🦋', cat: 'animals', hint: 'חרק צבעוני עם כנפיים יפות' },
+      { word: 'דולפין', emoji: '🐬', cat: 'animals', hint: 'יונק ימי חכם שקופץ בגלים' },
+      { word: 'ינשוף', emoji: '🦉', cat: 'animals', hint: 'ציפור לילה עם עיניים גדולות' },
+      { word: 'קוף', emoji: '🐵', cat: 'animals', hint: 'מטפס על עצים ואוהב בננות' },
+      { word: 'סוס', emoji: '🐴', cat: 'animals', hint: 'דוהר מהר בשדה' },
+      { word: 'פינגווין', emoji: '🐧', cat: 'animals', hint: 'ציפור שחור-לבן שחיה בקרח' },
+
+      { word: 'תפוח', emoji: '🍎', cat: 'food', hint: 'פרי עגול ואדום או ירוק' },
+      { word: 'בננה', emoji: '🍌', cat: 'food', hint: 'פרי צהוב וארוך שמקלפים' },
+      { word: 'אבטיח', emoji: '🍉', cat: 'food', hint: 'פרי קיץ גדול, ירוק מבחוץ ואדום מבפנים' },
+      { word: 'תות', emoji: '🍓', cat: 'food', hint: 'פרי קטן, אדום ומתוק' },
+      { word: 'ענבים', emoji: '🍇', cat: 'food', hint: 'גדלים באשכולות סגולים או ירוקים' },
+      { word: 'גזר', emoji: '🥕', cat: 'food', hint: 'ירק כתום שארנבים אוהבים' },
+      { word: 'תירס', emoji: '🌽', cat: 'food', hint: 'קלח צהוב עם גרעינים מתוקים' },
+      { word: 'לימון', emoji: '🍋', cat: 'food', hint: 'פרי צהוב וחמוץ מאוד' },
+      { word: 'אננס', emoji: '🍍', cat: 'food', hint: 'פרי טרופי קוצני עם כתר ירוק' },
+      { word: 'עגבניה', emoji: '🍅', cat: 'food', hint: 'ירק אדום ועסיסי לסלט' },
+      { word: 'מלפפון', emoji: '🥒', cat: 'food', hint: 'ירק ירוק ופריך לסלט' },
+      { word: 'אגס', emoji: '🍐', cat: 'food', hint: 'פרי ירוק-צהוב מתוק' },
+
+      { word: 'שמש', emoji: '☀️', cat: 'nature', hint: 'מאירה ומחממת אותנו ביום' },
+      { word: 'ירח', emoji: '🌙', cat: 'nature', hint: 'זורח בשמי הלילה' },
+      { word: 'כוכב', emoji: '⭐', cat: 'nature', hint: 'מנצנץ בלילה בשמיים' },
+      { word: 'בית', emoji: '🏠', cat: 'nature', hint: 'המקום שבו אנחנו גרים' },
+      { word: 'ספר', emoji: '📖', cat: 'nature', hint: 'קוראים בו סיפורים לפני השינה' },
+      { word: 'רכבת', emoji: '🚂', cat: 'nature', hint: 'נוסעת על פסים עם קרונות' },
+      { word: 'מטוס', emoji: '✈️', cat: 'nature', hint: 'טס גבוה בשמיים מעל העננים' },
+      { word: 'פרח', emoji: '🌻', cat: 'nature', hint: 'צומח בגינה ויש לו עלי כותרת' },
+      { word: 'עץ', emoji: '🌳', cat: 'nature', hint: 'יש לו גזע, ענפים ועלים ירוקים' },
+      { word: 'בלון', emoji: '🎈', cat: 'nature', hint: 'מנפחים אותו למסיבת יום הולדת' },
+      { word: 'כדור', emoji: '⚽', cat: 'nature', hint: 'עגול ומשחקים איתו במגרש' },
+      { word: 'קשת', emoji: '🌈', cat: 'nature', hint: 'מופיעה בשמיים אחרי הגשם ב-7 צבעים' }
+    ];
+
+    const ALL_LETTERS = ['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל','מ','נ','ס','ע','פ','צ','ק','ר','ש','ת'];
+    let currentTopic = 'all';
+    let currentItem = null;
+    let lastWord = '';
+    let solved = false;
+    let mistakes = 0;
+    let soundOn = true;
+
+    let audioCtx = null;
+
+    function playTone(freq, duration, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const ctx = audioCtx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊 צליל פעיל' : '🔇 מושתק';
+    }
+
+    function getStars() {
+      return Number(localStorage.getItem('kids_games_stars') || 0);
+    }
+
+    function addStar() {
+      const total = getStars() + 1;
+      localStorage.setItem('kids_games_stars', total);
+      document.getElementById('starsPill').textContent = `⭐ כוכבים: ${total}`;
+    }
+
+    function setTopic(topic, btn) {
+      currentTopic = topic;
+      document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      nextWord();
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function nextWord() {
+      const pool = currentTopic === 'all' ? WORDS : WORDS.filter(w => w.cat === currentTopic);
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && candidate.word === lastWord) {
+        candidate = pool.find(w => w.word !== lastWord) || candidate;
+      }
+      currentItem = candidate;
+      lastWord = candidate.word;
+      solved = false;
+      mistakes = 0;
+
+      document.getElementById('emojiBox').textContent = candidate.emoji;
+      document.getElementById('hintArea').innerHTML = '';
+      document.getElementById('feedback').textContent = 'בחרו את האות הראשונה של המילה!';
+      document.getElementById('nextBtn').style.display = 'none';
+
+      renderWord(false);
+      renderChoices();
+    }
+
+    function renderWord(isSolved) {
+      const letters = Array.from(currentItem.word);
+      const row = document.getElementById('wordRow');
+      row.innerHTML = letters.map((ch, idx) => {
+        if (idx === 0) {
+          return isSolved
+            ? `<div class="letter-tile solved">${ch}</div>`
+            : `<div class="letter-tile missing">?</div>`;
+        }
+        return `<div class="letter-tile">${ch}</div>`;
+      }).join('');
+    }
+
+    function renderChoices() {
+      const correct = Array.from(currentItem.word)[0];
+      const distractors = shuffle(ALL_LETTERS.filter(l => l !== correct)).slice(0, 3);
+      const options = shuffle([correct, ...distractors]);
+
+      document.getElementById('choicesBox').innerHTML = options.map(letter => `
+        <button class="choice-btn" onclick="guess('${letter}', this)">${letter}</button>
+      `).join('');
+    }
+
+    function guess(letter, btn) {
+      if (solved) return;
+      const correct = Array.from(currentItem.word)[0];
+      if (letter === correct) {
+        solved = true;
+        btn.classList.add('correct');
+        renderWord(true);
+        addStar();
+        playTone(523.25, 0.15);
+        setTimeout(() => playTone(659.25, 0.25), 120);
+        document.getElementById('feedback').textContent = `🎉 כל הכבוד! המילה היא "${currentItem.word}" (+1 ⭐)`;
+        document.getElementById('nextBtn').style.display = 'inline-block';
+      } else {
+        mistakes++;
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        playTone(220, 0.2, 'sawtooth');
+        document.getElementById('feedback').textContent = 'לא בדיוק, נסו אות אחרת!';
+        document.getElementById('hintArea').innerHTML = `<div class="hint-box">💡 רמז: ${currentItem.hint}</div>`;
+      }
+    }
+
+    document.getElementById('starsPill').textContent = `⭐ כוכבים: ${getStars()}`;
+    nextWord();
+  </script>
+</body>
+</html>

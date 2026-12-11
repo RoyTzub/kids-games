@@ -3,13 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>??????? ????</title>
+  <title>המשחקים שלנו</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%);
@@ -18,18 +14,28 @@
       color: #1e293b;
       text-align: center;
     }
-    header {
-      max-width: 720px;
-      margin: 0 auto 32px;
+    header { max-width: 720px; margin: 0 auto 24px; }
+    h1 { font-size: 2.3rem; color: #0369a1; margin-bottom: 8px; }
+    p.subtitle { font-size: 1.15rem; color: #475569; margin-bottom: 14px; }
+    .progress-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      font-weight: 700;
+      color: #b45309;
     }
-    h1 {
-      font-size: 2.3rem;
-      color: #0369a1;
-      margin-bottom: 8px;
-    }
-    p.subtitle {
-      font-size: 1.15rem;
-      color: #475569;
+    .reset-btn {
+      background: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      color: #64748b;
+      cursor: pointer;
     }
     .games-grid {
       display: grid;
@@ -57,22 +63,9 @@
       box-shadow: 0 16px 32px rgba(15, 23, 42, 0.14);
       border-color: #38bdf8;
     }
-    .game-icon {
-      font-size: 3.6rem;
-      margin-bottom: 12px;
-    }
-    .game-title {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 8px;
-    }
-    .game-desc {
-      font-size: 1rem;
-      color: #64748b;
-      margin-bottom: 18px;
-      line-height: 1.4;
-    }
+    .game-icon { font-size: 3.6rem; margin-bottom: 12px; }
+    .game-title { font-size: 1.4rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    .game-desc { font-size: 1rem; color: #64748b; margin-bottom: 18px; line-height: 1.4; }
     .play-btn {
       background: #0284c7;
       color: #ffffff;
@@ -86,25 +79,53 @@
 <body>
 
   <header>
-    <h1>?? ??????? ????</h1>
-    <p class="subtitle">???? ???? ??????? ????!</p>
+    <h1>🎮 המשחקים שלנו</h1>
+    <p class="subtitle">בחרו משחק והתחילו לשחק!</p>
+    <div class="progress-badge">
+      <span id="starsSummary">⭐ הכוכבים שלי במכשיר: 0</span>
+      <button class="reset-btn" onclick="resetStars()">איפוס</button>
+    </div>
   </header>
 
   <main class="games-grid">
 
-    <!-- ???? 1 -->
-    <a class="game-card" href="animals-math.html">
+    <a class="game-card" href="animals-math.html" onclick="addVisitStar()">
       <div>
-        <div class="game-icon">?????</div>
-        <div class="game-title">????? ?????? ?? ????</div>
-        <div class="game-desc">????? ????? ???? ?? ???? ??????</div>
+        <div class="game-icon">🦁➕🐼</div>
+        <div class="game-title">חיבור וחיסור עם חיות</div>
+        <div class="game-desc">תרגול חשבון מהנה עם חיות חמודות</div>
       </div>
-      <span class="play-btn">???? ?????</span>
+      <span class="play-btn">שחקו עכשיו</span>
     </a>
 
-    <!-- ?????? ???? ??? ?????: ???? ?? ????? ?????, ???? ??? ???? ?? ?? ?????, ??????? ??????? -->
+    <a class="game-card" href="first-letter.html">
+      <div>
+        <div class="game-icon">🔤🍎</div>
+        <div class="game-title">האות הראשונה</div>
+        <div class="game-desc">זהו את האות החסרה בתחילת המילה עם חיות, פירות וטבע</div>
+      </div>
+      <span class="play-btn">שחקו עכשיו</span>
+    </a>
 
   </main>
+
+  <script>
+    function renderStars() {
+      const stars = Number(localStorage.getItem('kids_games_stars') || 0);
+      document.getElementById('starsSummary').textContent = `⭐ הכוכבים שלי במכשיר: ${stars}`;
+    }
+    function addVisitStar() {
+      const stars = Number(localStorage.getItem('kids_games_stars') || 0);
+      localStorage.setItem('kids_games_stars', stars + 1);
+    }
+    function resetStars() {
+      if (confirm('לאפס את הכוכבים שנשמרו במכשיר הזה?')) {
+        localStorage.removeItem('kids_games_stars');
+        renderStars();
+      }
+    }
+    renderStars();
+  </script>
 
 </body>
 </html>
