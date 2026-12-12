@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>חיבור וחיסור ארוך · Berry Games</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%);
+      min-height: 100vh;
+      padding: 18px 12px 40px;
+      color: #1e293b;
+      text-align: center;
+      overflow-x: clip;
+    }
+    button { font: inherit; }
+    button:focus-visible, .cell:focus-visible { outline: 4px solid #facc15; outline-offset: 2px; }
+
+    .top-bar { max-width: 680px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; background: #fff; color: #6d28d9; font-weight: 700;
+      padding: 8px 16px; border-radius: 999px; border: 0; font-size: 0.95rem; cursor: pointer;
+      box-shadow: 0 3px 10px rgba(131, 24, 67, 0.10);
+    }
+    .pill.stars { color: #be185d; cursor: default; }
+    h1 { font-size: clamp(1.8rem, 7vw, 2.3rem); color: #be185d; margin-bottom: 4px; }
+    .subtitle { color: #6b4a6e; margin-bottom: 14px; font-size: 1rem; }
+
+    .row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      border: 2px solid #7c3aed; background: #fff; color: #6d28d9; font-weight: 700; font-size: 0.95rem;
+      padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+    .chip.small { font-size: 0.85rem; padding: 5px 12px; border-color: #db2777; color: #be185d; }
+    .chip.small[aria-pressed="true"] { background: #db2777; color: #fff; }
+
+    .card {
+      max-width: 580px; margin: 8px auto 0; background: #fff; border-radius: 26px;
+      padding: 22px 16px 20px; box-shadow: 0 12px 30px rgba(131, 24, 67, 0.12);
+    }
+    .streak { font-size: 0.9rem; color: #6b4a6e; margin-bottom: 8px; min-height: 1.2em; }
+    .question { font-size: clamp(1.15rem, 4.6vw, 1.4rem); font-weight: 700; line-height: 1.6; margin-bottom: 16px; }
+    .eq { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; font-size: 1.25em; color: #4c1d95; }
+
+    /* multiple choice */
+    .choices { display: grid; gap: 10px; max-width: 360px; margin: 0 auto 12px; }
+    .choice {
+      background: #f5f3ff; border: 2px solid #c4b5fd; color: #3b0764; font-weight: 700; font-size: 1.15rem;
+      border-radius: 16px; padding: 12px; cursor: pointer;
+    }
+    .choice:hover:not(:disabled) { background: #ede9fe; }
+    .choice.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .choice.correct { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .choice.correct .eq { color: #fff; }
+    .choice.wrong .eq { color: #991b1b; }
+    .choices.inline { grid-template-columns: repeat(3, 1fr); }
+    .choices.inline .choice { font-size: 1.6rem; padding: 8px; }
+
+    /* typed answer */
+    .answer-box {
+      direction: ltr; min-width: 160px; display: inline-block; min-height: 64px; padding: 8px 18px;
+      border: 3px dashed #a78bfa; border-radius: 16px; font-size: 2.2rem; font-weight: 800; color: #3b0764;
+      margin-bottom: 12px; background: #faf5ff;
+    }
+    .answer-box.ok { border: 3px solid #16a34a; background: #dcfce7; color: #166534; }
+    .answer-box.bad { border-color: #ef4444; background: #fef2f2; }
+
+    /* column (long) addition / subtraction */
+    .col-wrap { display: flex; justify-content: center; margin-bottom: 8px; }
+    .col-grid { direction: ltr; display: grid; gap: 4px 6px; align-items: center; }
+    .col-head { font-size: 0.7rem; color: #94a3b8; font-weight: 700; }
+    .digit { font-size: 2rem; font-weight: 800; color: #1e1b4b; height: 48px; line-height: 48px; position: relative; }
+    .digit.strike { color: #94a3b8; }
+    .digit.strike::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; border-top: 3px solid #db2777; transform: rotate(-20deg); }
+    .op { font-size: 2rem; font-weight: 800; color: #db2777; }
+    .line { grid-column: 1 / -1; border-top: 4px solid #1e1b4b; border-radius: 2px; }
+    .cell {
+      height: 54px; border-radius: 12px; border: 3px solid #c4b5fd; background: #faf5ff; cursor: pointer;
+      font-size: 2rem; font-weight: 800; color: #3b0764; display: flex; align-items: center; justify-content: center;
+    }
+    .cell.help { height: 34px; font-size: 1.05rem; border-width: 2px; border-style: dashed; color: #be185d; background: #fff; }
+    .cell.active { border-color: #7c3aed; background: #ede9fe; box-shadow: 0 0 0 3px #ddd6fe; }
+    .cell.bad { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+    .cell.ok { border-color: #16a34a; background: #dcfce7; color: #166534; }
+    .help-note { font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; }
+
+    .feedback { min-height: 30px; font-size: 1.1rem; font-weight: 700; color: #6d28d9; margin: 6px 0 8px; line-height: 1.5; }
+    .feedback.ok { color: #15803d; }
+    .feedback.no { color: #b91c1c; }
+    .hint-box {
+      font-size: 1rem; color: #92400e; background: #fef3c7; padding: 8px 14px; border-radius: 12px;
+      display: inline-block; margin-bottom: 10px; line-height: 1.6; max-width: 100%;
+    }
+    .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 999px; padding: 11px 24px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+    .btn.next { background: #16a34a; color: #fff; }
+    .btn.reveal { background: #fff; color: #6d28d9; border: 2px solid #c4b5fd; }
+
+    /* keypad */
+    .keypad { direction: ltr; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 14px auto 0; }
+    .key {
+      height: 56px; border: 0; border-radius: 14px; background: #7c3aed; color: #fff; font-size: 1.6rem; font-weight: 800;
+      cursor: pointer; box-shadow: 0 4px 0 #5b21b6;
+    }
+    .key:active { transform: translateY(3px); box-shadow: 0 1px 0 #5b21b6; }
+    .key.back { background: #f1f5f9; color: #475569; box-shadow: 0 4px 0 #cbd5e1; }
+    .key.check { background: #16a34a; box-shadow: 0 4px 0 #166534; font-size: 1.15rem; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .key:active { transform: none; } }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a class="pill" href="index.html">🏠 לתפריט הראשי</a>
+    <div class="pill stars" id="starsPill">⭐ כוכבים: 0</div>
+    <button class="pill" id="soundBtn" type="button">🔊 צליל פעיל</button>
+  </div>
+
+  <h1>🧮 חיבור וחיסור ארוך</h1>
+  <p class="subtitle">מבנה עשרוני, השוואה ועיגול, חיבור וחיסור במאונך, חשבון באלפים ובעיות מילוליות – כיתה ג'</p>
+
+  <div class="row" id="modeRow"></div>
+  <div class="row" id="levelRow"></div>
+
+  <div class="card">
+    <div class="streak" id="streak"></div>
+    <div class="question" id="question"></div>
+    <div id="work"></div>
+    <div id="hintArea"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions">
+      <button class="btn reveal" id="revealBtn" type="button" hidden>הראו לי את הפתרון</button>
+      <button class="btn next" id="nextBtn" type="button" hidden>לשאלה הבאה ⬅️</button>
+    </div>
+    <div class="keypad" id="keypad" hidden></div>
+  </div>
+
+  <script>
+  {
+    // ---------- helpers ----------
+    const PLACE = ['יחידות', 'עשרות', 'מאות', 'אלפים', 'עשרות אלפים'];
+    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = arr => arr[R(0, arr.length - 1)];
+    const fmt = n => Number(n).toLocaleString('en-US');
+    const eq = s => `<span class="eq">${s}</span>`;
+    const $ = id => document.getElementById(id);
+    const digitsOf = n => String(n).split('').reverse().map(Number); // index 0 = units
+    const POW = { 1: 0, 10: 1, 100: 2, 1000: 3 };
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+    function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+    function load(key, def) { try { return localStorage.getItem(key) || def; } catch (e) { return def; } }
+
+    const MODES = [
+      { key: 'place', label: '🏛️ מבנה המספר' },
+      { key: 'add', label: '➕ חיבור במאונך' },
+      { key: 'sub', label: '➖ חיסור במאונך' },
+      { key: 'mental', label: '💭 חשבון באלפים' },
+      { key: 'story', label: '📖 בעיות מילוליות' },
+      { key: 'mix', label: '🌟 מעורב' }
+    ];
+    const LEVELS = [{ key: '1000', label: 'עד 1,000' }, { key: '10000', label: 'עד 10,000' }];
+
+    let mode = load('longmath_mode', 'place');
+    let level = Number(load('longmath_level', '1000'));
+    let soundOn = true, audioCtx = null;
+    let q = null;          // current question
+    let tries = 0, done = false, streak = 0;
+    let typed = '';        // typed answer for number questions
+
+    // A random number with exactly n digits (first digit not 0).
+    function numWithDigits(n, allowZeros = true) {
+      let s = String(R(1, 9));
+      for (let i = 1; i < n; i++) s += allowZeros ? R(0, 9) : R(1, 9);
+      return Number(s);
+    }
+    const maxDigits = () => (level === 1000 ? 3 : 4);
+
+    // ---------- question generators: place value ----------
+    function genDigitMeaning(askPlaceOnly) {
+      const nd = level === 1000 ? 3 : pick([3, 4, 4]);
+      let n, p, d;
+      for (;;) {
+        n = numWithDigits(nd);
+        const ds = digitsOf(n);
+        p = R(0, nd - 1); d = ds[p];
+        if (d >= 2 && ds.filter(x => x === d).length === 1) break;
+      }
+      const opts = PLACE.slice(0, nd);
+      return {
+        kind: 'choice',
+        text: askPlaceOnly
+          ? `מהו מקום הספרה ${d} במספר ${eq(fmt(n))}?`
+          : `מה מייצגת הספרה ${d} במספר ${eq(fmt(n))}?`,
+        options: askPlaceOnly ? opts : opts.map(pl => `${d} ${pl}`),
+        answer: p,
+        hint: `ספרו מימין לשמאל: ${opts.join(', ')}.`,
+        explain: `במספר ${eq(fmt(n))} הספרה ${d} נמצאת במקום ה${PLACE[p]}, לכן היא מייצגת ${eq(fmt(d * 10 ** p))}.`
+      };
+    }
+
+    function genExpanded() {
+      const nd = maxDigits();
+      const n = numWithDigits(nd);
+      const ds = digitsOf(n);
+      const parts = [];
+      for (let p = nd - 1; p >= 0; p--) if (ds[p]) parts.push({ d: ds[p], p });
+      const asProducts = Math.random() < 0.6;
+      const left = parts.map(t => asProducts ? `${t.d} × ${fmt(10 ** t.p)}` : fmt(t.d * 10 ** t.p)).join(' + ');
+      const hasZero = parts.length < nd;
+      return {
+        kind: 'number',
+        text: `${eq(left + ' = ?')}`,
+        answer: n,
+        hint: hasZero ? 'שימו לב: יש מקום שאין בו כלום – כותבים בו 0.' : 'כל חלק נכנס למקום שלו: אלפים, מאות, עשרות ויחידות.',
+        explain: parts.map(t => eq(`${t.d} × ${fmt(10 ** t.p)} = ${fmt(t.d * 10 ** t.p)}`)).join('<br>') + `<br>ביחד: ${eq(fmt(n))}`
+      };
+    }
+
+    function placeWords(d, p) {
+      if (p === 3) return d === 1 ? 'אלף אחד' : `${d} אלפים`;
+      if (p === 2) return d === 1 ? 'מאה אחת' : `${d} מאות`;
+      if (p === 1) return d === 1 ? 'עשרת אחת' : `${d} עשרות`;
+      return d === 1 ? 'יחידה אחת' : `${d} יחידות`;
+    }
+
+    function genWords() {
+      const nd = maxDigits();
+      let n;
+      // About a third of the time, put a 0 inside the number (the tricky case).
+      if (Math.random() < 0.35) {
+        const ds = digitsOf(numWithDigits(nd, false));
+        ds[R(0, nd - 2)] = 0;
+        n = Number(ds.slice().reverse().join(''));
+      } else n = numWithDigits(nd, false);
+      const ds = digitsOf(n);
+      let parts = [];
+      for (let p = nd - 1; p >= 0; p--) if (ds[p]) parts.push({ d: ds[p], p });
+      const mixed = Math.random() < 0.25;
+      if (mixed) parts = shuffle(parts);
+      const words = parts.map(t => placeWords(t.d, t.p));
+      const last = words.pop();
+      const text = (words.length ? words.join(', ') + ' ' : '') + (/^\d/.test(last) ? 'ו-' : 'ו') + last;
+      const hasZero = ds.slice(0, nd).includes(0);
+      return {
+        kind: 'number',
+        text: `כתבו בספרות את המספר:<br>${text}.`,
+        answer: n,
+        hint: hasZero
+          ? 'שימו לב: יש מקום שלא מופיע במשפט – כותבים בו 0.'
+          : (mixed ? 'הסדר במשפט מבולבל! כתבו כל חלק במקום שלו.' : 'כתבו כל חלק במקום שלו: אלפים, מאות, עשרות, יחידות.'),
+        explain: parts.map(t => `${placeWords(t.d, t.p)} = ${eq(fmt(t.d * 10 ** t.p))}`).join('<br>') + `<br>המספר: ${eq(fmt(n))}`
+      };
+    }
+
+    function genValueOf() {
+      const nd = maxDigits();
+      let n, p, d;
+      for (;;) {
+        n = numWithDigits(nd);
+        const ds = digitsOf(n);
+        p = R(0, nd - 1); d = ds[p];
+        if (d >= 1 && ds.filter(x => x === d).length === 1) break;
+      }
+      return {
+        kind: 'number',
+        text: `מה הערך של הספרה ${d} במספר ${eq(fmt(n))}?`,
+        answer: d * 10 ** p,
+        hint: 'מצאו באיזה מקום נמצאת הספרה: יחידות, עשרות, מאות או אלפים.',
+        explain: `הספרה ${d} נמצאת במקום ה${PLACE[p]}, לכן הערך שלה ${eq(fmt(d * 10 ** p))}.`
+      };
+    }
+
+    const ZERO_OPTS = ['לא ישתנה', 'יקטן פי 10', 'יגדל פי 10', 'יקטן פי 100', 'יגדל פי 100'];
+    function genZero() {
+      const v = pick(['removeEnd', 'removeEnd', 'removeTwo', 'add', 'middle']);
+      let n, newN, action, t, ans;
+      const two = () => { let a, b; do { a = R(1, 9); b = R(1, 9); } while (a === b); return [a, b]; };
+      if (v === 'removeEnd') {
+        const [a, b] = two(); n = a * 100 + b * 10; newN = n / 10; t = pick([a, b]);
+        action = 'אם נסיר את האפס שבסוף המספר'; ans = 1;
+      } else if (v === 'removeTwo') {
+        const [a, b] = two(); n = level === 1000 ? a * 100 : (a * 10 + b) * 100; newN = n / 100; t = a;
+        action = 'אם נסיר את שני האפסים שבסוף המספר'; ans = 3;
+      } else if (v === 'add') {
+        const [a, b] = two(); n = a * 10 + b;
+        const twoZeros = level !== 1000 && Math.random() < 0.4;
+        newN = n * (twoZeros ? 100 : 10); t = pick([a, b]);
+        action = twoZeros ? 'אם נוסיף שני אפסים בסוף המספר' : 'אם נוסיף 0 בסוף המספר'; ans = twoZeros ? 4 : 2;
+      } else {
+        const [a, b] = two(); n = a * 100 + b; newN = a * 10 + b; t = pick([a, b]);
+        action = 'אם נסיר את האפס שבאמצע המספר'; ans = t === a ? 1 : 0;
+      }
+      const pOld = digitsOf(n).indexOf(t), pNew = digitsOf(newN).indexOf(t);
+      const change = ans === 0 ? 'לכן הערך שלה לא השתנה.' : `לכן הערך שלה ${ZERO_OPTS[ans]}.`;
+      return {
+        kind: 'choice',
+        text: `נתון המספר ${eq(fmt(n))}.<br>${action}, הערך של הספרה ${t}:`,
+        options: ZERO_OPTS,
+        answer: ans,
+        hint: `כתבו את המספר החדש ובדקו באיזה מקום עומדת עכשיו הספרה ${t}.`,
+        explain: `${eq(fmt(n) + ' → ' + fmt(newN))}<br>הספרה ${t} הייתה במקום ה${PLACE[pOld]} (${eq(fmt(t * 10 ** pOld))}) ועכשיו היא במקום ה${PLACE[pNew]} (${eq(fmt(t * 10 ** pNew))}), ${change}`
+      };
+    }
+
+    function permutations(arr, k) {
+      if (k === 0) return [[]];
+      const out = [];
+      arr.forEach((x, i) => permutations(arr.filter((_, j) => j !== i), k - 1).forEach(p => out.push([x, ...p])));
+      return out;
+    }
+
+    function genDigits() {
+      const k = level === 1000 ? 2 : 3;
+      const set = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, k + 1).sort((a, b) => a - b);
+      const all = permutations(set, k).map(p => Number(p.join('')));
+      const v = pick(['>', '<', '>', '<', 'max', 'min']);
+      const unit = 10 ** (k - 1);
+      let T, ok, task;
+      if (v === 'max' || v === 'min') {
+        const target = v === 'max' ? Math.max(...all) : Math.min(...all);
+        ok = x => x === target;
+        task = v === 'max' ? 'הקלידו את המספר הגדול ביותר שאפשר לבנות.' : 'הקלידו את המספר הקטן ביותר שאפשר לבנות.';
+      } else {
+        const cands = [];
+        for (let m = 2; m <= 9; m++) {
+          const t = m * unit;
+          const c = all.filter(x => (v === '>' ? x > t : x < t)).length;
+          if (c >= 1 && c < all.length) cands.push(t);
+        }
+        T = pick(cands);
+        ok = x => (v === '>' ? x > T : x < T);
+        task = `הקלידו מספר ${v === '>' ? 'גדול' : 'קטן'} מ-${fmt(T)}.`;
+      }
+      const examples = all.filter(ok);
+      const countWord = k === 2 ? 'בשתיים' : 'בשלוש';
+      return {
+        kind: 'open',
+        text: `השתמשו רק ${countWord} מהספרות ${eq(set.join(', '))}, כל ספרה פעם אחת.<br>${task}`,
+        validate(str) {
+          if (str.length !== k) return `צריך מספר עם ${k} ספרות בדיוק.`;
+          const ds = str.split('').map(Number);
+          if (ds.some(d => !set.includes(d))) return `אפשר להשתמש רק בספרות ${set.join(', ')}.`;
+          if (new Set(ds).size !== k) return 'כל ספרה אפשר להשתמש רק פעם אחת.';
+          if (!ok(Number(str))) {
+            if (v === 'max') return 'אפשר לבנות מספר גדול יותר!';
+            if (v === 'min') return 'אפשר לבנות מספר קטן יותר!';
+            return `${fmt(Number(str))} לא ${v === '>' ? 'גדול' : 'קטן'} מ-${fmt(T)}.`;
+          }
+          return '';
+        },
+        example: examples[0],
+        hint: v === 'max' ? 'שימו את הספרה הגדולה ביותר במקום הכי שמאלי.'
+          : v === 'min' ? 'שימו את הספרה הקטנה ביותר במקום הכי שמאלי.'
+          : `הספרה השמאלית קובעת הכי הרבה. התחילו בספרה ${v === '>' ? `גדולה מ-${T / unit} או שווה לה` : `קטנה מ-${T / unit}`}.`,
+        explain: `למשל: ${examples.slice(0, 3).map(x => eq(fmt(x))).join(', ')}`
+      };
+    }
+
+    // ---------- column addition / subtraction ----------
+    function hasCarry(a, b) {
+      const A = digitsOf(a), B = digitsOf(b);
+      for (let i = 0; i < A.length; i++) if ((A[i] || 0) + (B[i] || 0) >= 10) return true;
+      return false;
+    }
+    function hasBorrow(a, b) {
+      const A = digitsOf(a), B = digitsOf(b);
+      for (let i = 0; i < A.length; i++) if ((A[i] || 0) < (B[i] || 0)) return true;
+      return false;
+    }
+
+    function genColumn(op) {
+      const nd = maxDigits();
+      const limit = 10 ** nd;
+      let a, b;
+      for (;;) {
+        if (op === '+') {
+          a = numWithDigits(nd);
+          b = numWithDigits(pick([nd, nd, nd - 1]));
+          if (a + b > limit) continue;
+          if (hasCarry(a, b) || Math.random() < 0.15) break;
+        } else {
+          const r = Math.random();
+          if (r < 0.1) a = limit;                                   // e.g. 1,000 − 357
+          else if (r < 0.35) {                                      // a zero inside, e.g. 503 or 4,006
+            const ds = digitsOf(numWithDigits(nd, false)); ds[R(0, nd - 2)] = 0; if (nd === 4 && Math.random() < 0.4) ds[R(0, 2)] = 0;
+            a = Number(ds.slice().reverse().join(''));
+          } else a = numWithDigits(nd);
+          b = numWithDigits(pick([nd, nd, nd - 1]));
+          if (b >= a) continue;
+          if (hasBorrow(a, b) || Math.random() < 0.15) break;
+        }
+      }
+      const result = op === '+' ? a + b : a - b;
+      const width = Math.max(String(a).length, String(b).length, String(result).length) + (op === '+' ? 1 : 0);
+      return { kind: 'column', op, a, b, answer: result, width, text: `פתרו ב${op === '+' ? 'חיבור' : 'חיסור'} במאונך: ${eq(`${fmt(a)} ${op === '+' ? '+' : '−'} ${fmt(b)}`)}` };
+    }
+
+    // The school method for subtraction: returns the top digits after borrowing (index 0 = units).
+    function borrowSteps(a, b) {
+      const A = digitsOf(a), B = digitsOf(b);
+      const cur = A.slice();
+      const into = A.map(() => false);
+      for (let i = 0; i < A.length; i++) {
+        const bi = B[i] || 0;
+        if (cur[i] < bi) {
+          let j = i + 1;
+          while (cur[j] === 0) j++;
+          cur[j]--;
+          for (let k = j - 1; k > i; k--) cur[k] = 9;
+          cur[i] += 10; into[i] = true;
+        }
+      }
+      return { A, B, cur, into };
+    }
+    function carries(a, b) {
+      const A = digitsOf(a), B = digitsOf(b), c = [0];
+      for (let i = 0; i < Math.max(A.length, B.length); i++) c[i + 1] = ((A[i] || 0) + (B[i] || 0) + c[i]) >= 10 ? 1 : 0;
+      return c; // c[i] = carry into column i
+    }
+
+    function columnHint(i) {
+      const { op, a, b } = q;
+      const P = PLACE[i];
+      if (op === '+') {
+        const A = digitsOf(a), B = digitsOf(b), c = carries(a, b);
+        if (i >= Math.max(A.length, B.length)) return `בעמודת ה${P}: יש 1 שהעברנו – כותבים 1.`;
+        const s = (A[i] || 0) + (B[i] || 0) + c[i];
+        return `בעמודת ה${P}: ${eq(`${A[i] || 0} + ${B[i] || 0}${c[i] ? ' + 1' : ''} = ${s}`)}${c[i] ? ' (כולל ה-1 שהעברנו)' : ''}. ` +
+          `כותבים ${s % 10}${s >= 10 ? ` ומעבירים 1 לעמודת ה${PLACE[i + 1]}` : ''}.`;
+      }
+      const { A, B, cur, into } = borrowSteps(a, b);
+      const bi = B[i] || 0, res = cur[i] - bi;
+      if (into[i]) {
+        const before = cur[i] - 10;
+        return `בעמודת ה${P}: ${before} קטן מ-${bi}, לכן לווים 1 מהעמודה שמשמאל. עכשיו ${eq(`${cur[i]} − ${bi} = ${res}`)}.`;
+      }
+      if (cur[i] !== A[i]) return `בעמודת ה${P}: אחרי שהשאלנו מכאן נשארו ${cur[i]}. ${eq(`${cur[i]} − ${bi} = ${res}`)}.`;
+      return `בעמודת ה${P}: ${eq(`${A[i]} − ${bi} = ${res}`)}.`;
+    }
+
+    // ---------- mental math in hundreds / thousands ----------
+    function genMental() {
+      const big = level !== 1000;
+      const unit = big ? 1000 : 100, unitName = big ? 'אלפים' : 'מאות';
+      const v = pick(['round', 'compose', 'cross', 'step', 'missing', 'minusSmall']);
+      let text, answer, hint;
+      if (v === 'round') {
+        const plus = Math.random() < 0.5;
+        let x = R(1, 8), y = R(1, 9 - x);
+        if (!plus) { const s = x + y; x = s; }
+        answer = plus ? (x + y) * unit : (x - y) * unit;
+        text = eq(`${fmt(x * unit)} ${plus ? '+' : '−'} ${fmt(y * unit)} = ?`);
+        hint = `חשבו ב${unitName}: ${x} ${unitName} ${plus ? 'ועוד' : 'פחות'} ${y} ${unitName} = ${plus ? x + y : x - y} ${unitName}.`;
+      } else if (v === 'compose') {
+        const n = big ? numWithDigits(4) : numWithDigits(3);
+        const ds = digitsOf(n), parts = [];
+        for (let p = ds.length - 1; p >= 0; p--) if (ds[p]) parts.push(fmt(ds[p] * 10 ** p));
+        answer = n;
+        text = eq(`${(Math.random() < 0.3 ? shuffle(parts) : parts).join(' + ')} = ?`);
+        hint = 'כל מספר נכנס למקום שלו בטבלה: אלפים, מאות, עשרות, יחידות.';
+      } else if (v === 'cross') {
+        const small = unit / 10;
+        const x = R(1, 8) * unit + R(1, 9) * small, y = R(2, 9) * small;
+        const plus = Math.random() < 0.5 && x + y < 10 * unit;
+        answer = plus ? x + y : x - y;
+        text = eq(`${fmt(x)} ${plus ? '+' : '−'} ${fmt(y)} = ?`);
+        hint = `אפשר לפרק: ${eq(plus ? `${fmt(x)} + ${fmt(Math.ceil(x / unit) * unit - x)} = ${fmt(Math.ceil(x / unit) * unit)}` : `${fmt(x)} − ${fmt(x % unit)} = ${fmt(x - x % unit)}`)} ומשם ממשיכים.`;
+      } else if (v === 'step') {
+        const step = pick(big ? [10, 100, 1000] : [1, 10, 100]);
+        const more = Math.random() < 0.5;
+        let n;
+        do {
+          n = big ? numWithDigits(4) : numWithDigits(3);
+          if (Math.random() < 0.5) { // make it cross over, like 3,950 + 100
+            const ds = digitsOf(n), p = POW[step];
+            ds[p] = more ? 9 : 0; n = Number(ds.slice().reverse().join(''));
+          }
+        } while (more ? n + step >= 10 * unit : n - step < 1);
+        answer = more ? n + step : n - step;
+        text = `מהו המספר ש${more ? 'גדול' : 'קטן'} ב-${fmt(step)} מ-${eq(fmt(n))}?`;
+        hint = `שנו רק את מקום ה${PLACE[POW[step]]} – ${more ? 'הוסיפו' : 'הורידו'} 1 שם. אם עוברים את ה-${more ? '9' : '0'}, משנים גם את המקום שמשמאל.`;
+      } else if (v === 'missing') {
+        const total = big ? R(2, 9) * 1000 : 1000;
+        const part = big ? R(1, total / 100 - 1) * 100 : R(1, 99) * 10;
+        answer = total - part;
+        text = eq(`${fmt(part)} + ? = ${fmt(total)}`);
+        hint = `כמה חסר ל-${fmt(part)} כדי להגיע ל-${fmt(total)}? אפשר לחשב ${eq(`${fmt(total)} − ${fmt(part)}`)}.`;
+      } else {
+        const top = big ? R(1, 9) * 1000 : 1000;
+        const s = pick(big ? [1, 10, 100, R(2, 9)] : [1, 10, R(2, 9), R(2, 9) * 10]);
+        answer = top - s;
+        text = eq(`${fmt(top)} − ${fmt(s)} = ?`);
+        hint = `${fmt(top)} פחות 1 זה ${fmt(top - 1)}. השתמשו בזה כדי לחשב.`;
+      }
+      return { kind: 'number', text, answer, hint, explain: `התשובה: ${eq(fmt(answer))}` };
+    }
+
+    // ---------- comparing numbers ----------
+    function genCompare() {
+      const nd = maxDigits();
+      let a = numWithDigits(nd), b, left, right, va, vb;
+      const v = pick(['close', 'close', 'equal', 'expr', 'digits']);
+      if (v === 'equal') {
+        b = a;
+        const ds = digitsOf(a), parts = [];
+        for (let p = ds.length - 1; p >= 0; p--) if (ds[p]) parts.push(fmt(ds[p] * 10 ** p));
+        left = parts.join(' + '); right = fmt(a); va = vb = a;
+      } else if (v === 'expr') {
+        const ds = digitsOf(a), parts = [];
+        for (let p = ds.length - 1; p >= 0; p--) if (ds[p]) parts.push(fmt(ds[p] * 10 ** p));
+        b = a + pick([-10, 10, -1, 1, 100, -100].filter(d => a + d > 0 && a + d < 10 ** nd));
+        left = parts.join(' + '); right = fmt(b); va = a; vb = b;
+      } else if (v === 'digits') {
+        // Same digits in a different order, like 368 and 386.
+        const ds = String(a).split('');
+        let t, tries = 0;
+        do { t = shuffle(ds).join(''); tries++; } while (tries < 30 && ((t === String(a) && new Set(ds).size > 1) || t[0] === '0'));
+        if (t[0] === '0') t = String(a); // e.g. 100 has no other order: compare it with itself
+        b = Number(t); left = fmt(a); right = fmt(b); va = a; vb = b;
+      } else {
+        // Differ in just one place.
+        const ds = digitsOf(a), p = R(0, nd - 1);
+        let d; do { d = R(p === nd - 1 ? 1 : 0, 9); } while (d === ds[p]);
+        ds[p] = d; b = Number(ds.slice().reverse().join(''));
+        left = fmt(a); right = fmt(b); va = a; vb = b;
+      }
+      if (Math.random() < 0.5) { [left, right] = [right, left]; [va, vb] = [vb, va]; }
+      const ans = va > vb ? 0 : va < vb ? 1 : 2;
+      return {
+        kind: 'choice',
+        text: `איזה סימן מתאים?<br>${eq(`${left} ◯ ${right}`)}`,
+        options: [eq('&gt;'), eq('&lt;'), eq('=')],
+        inline: true,
+        answer: ans,
+        hint: 'משווים מהספרה השמאלית: קודם האלפים, אחר כך המאות, העשרות והיחידות. הפה של הסימן פתוח אל המספר הגדול.',
+        explain: `${eq(`${fmt(va)} ${['&gt;', '&lt;', '='][ans]} ${fmt(vb)}`)}`
+      };
+    }
+
+    // ---------- rounding ----------
+    function genRound() {
+      const opts = level === 1000 ? [10, 10, 100] : [10, 100, 100, 1000];
+      const to = pick(opts);
+      let n;
+      do { n = numWithDigits(maxDigits()); } while (n % to === 0 || n < to);
+      const ans = Math.round(n / to) * to;
+      const name = { 10: 'לעשרת הקרובה', 100: 'למאה הקרובה', 1000: 'לאלף הקרוב' }[to];
+      const look = PLACE[POW[to] - 1];
+      const d = digitsOf(n)[POW[to] - 1];
+      return {
+        kind: 'number',
+        text: `עגלו את המספר ${eq(fmt(n))} ${name}.`,
+        answer: ans,
+        hint: `הסתכלו על ספרת ה${look}: 5 ומעלה – מעגלים למעלה, 4 ומטה – מעגלים למטה.`,
+        explain: `ספרת ה${look} היא ${d}, ${d >= 5 ? 'לכן מעגלים למעלה' : 'לכן מעגלים למטה'}: ${eq(`${fmt(n)} ≈ ${fmt(ans)}`)}`
+      };
+    }
+
+    // ---------- word problems ----------
+    const STORIES = [
+      { op: '+', t: (a, b) => `בספרייה היו ${a} ספרים. הגיעו עוד ${b} ספרים חדשים. כמה ספרים יש עכשיו בספרייה?` },
+      { op: '+', t: (a, b) => `בחוות התותים קטפו ביום ראשון ${a} תותים וביום שני ${b} תותים. כמה תותים קטפו בסך הכול?` },
+      { op: '+', t: (a, b) => `מטוס טס ${a} קילומטרים, ואחר כך עוד ${b} קילומטרים. כמה קילומטרים טס המטוס בסך הכול?` },
+      { op: '+', t: (a, b) => `בבוקר נכנסו לגן החיות ${a} מבקרים, ואחר הצהריים נכנסו עוד ${b}. כמה מבקרים היו בגן החיות באותו יום?` },
+      { op: '-', t: (a, b) => `לנועה היו ${a} ש"ח בקופה. היא קנתה אופניים ב-${b} ש"ח. כמה כסף נשאר לנועה?` },
+      { op: '-', t: (a, b) => `באצטדיון יש ${a} כיסאות. ${b} כיסאות תפוסים. כמה כיסאות פנויים?` },
+      { op: '-', t: (a, b) => `בבית הספר לומדים ${a} תלמידים. ${b} מהם בנים. כמה בנות לומדות בבית הספר?` },
+      { op: '-', t: (a, b) => `כיתה ג'1 אספה ${a} פקקים לתחרות, וכיתה ג'2 אספה ${b} פקקים. בכמה פקקים אספה ג'1 יותר?` },
+      { op: '-', t: (a, b) => `יואב צריך לקרוא ספר של ${a} עמודים. הוא כבר קרא ${b} עמודים. כמה עמודים נשאר לו לקרוא?` },
+      { op: '+', t: (a, b) => `בחנות היו ${a} בלונים. הגיע משלוח של עוד ${b} בלונים. כמה בלונים יש עכשיו בחנות?` }
+    ];
+    function genStory() {
+      const s = pick(STORIES), nd = maxDigits(), limit = 10 ** nd;
+      let a, b;
+      do {
+        a = numWithDigits(nd); b = numWithDigits(pick([nd, nd - 1]));
+      } while (s.op === '+' ? a + b > limit : b >= a);
+      const ans = s.op === '+' ? a + b : a - b;
+      return {
+        kind: 'number',
+        text: `<span style="font-weight:600">${s.t(fmt(a), fmt(b))}</span>`,
+        answer: ans,
+        hint: `האם מוסיפים (חיבור) או מורידים (חיסור)? כתבו תרגיל ופתרו במאונך על דף.`,
+        explain: `${s.op === '+' ? 'מחברים' : 'מחסרים'}: ${eq(`${fmt(a)} ${s.op === '+' ? '+' : '−'} ${fmt(b)} = ${fmt(ans)}`)}`
+      };
+    }
+
+    // ---------- choosing a question ----------
+    function newQuestion() {
+      let m = mode;
+      if (m === 'mix') m = pick(['place', 'place', 'add', 'sub', 'mental', 'story']);
+      if (m === 'story') return genStory();
+      if (m === 'add') return genColumn('+');
+      if (m === 'sub') return genColumn('-');
+      if (m === 'mental') return genMental();
+      return pick([() => genDigitMeaning(false), () => genDigitMeaning(true), genExpanded, genWords, genValueOf, genZero, genZero, genDigits, genCompare, genCompare, genRound, genRound])();
+    }
+
+    // ---------- sound & stars ----------
+    function playTone(freq, duration, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    const getStars = () => Number(load('kids_games_stars', '0'));
+    function showStars() { $('starsPill').textContent = `⭐ כוכבים: ${getStars()}`; }
+    function addStar() { store('kids_games_stars', getStars() + 1); showStars(); }
+
+    // ---------- rendering ----------
+    let cells = null, active = null; // column state
+
+    function render() {
+      tries = 0; done = false; typed = '';
+      $('question').innerHTML = q.text;
+      $('hintArea').innerHTML = '';
+      setFeedback(q.kind === 'column' ? 'מלאו את התשובה מימין לשמאל – מתחילים ביחידות.' : '', '');
+      $('nextBtn').hidden = true; $('revealBtn').hidden = true;
+      $('streak').textContent = streak >= 2 ? `🔥 ${streak} תשובות נכונות ברצף!` : '';
+      const work = $('work');
+      $('keypad').hidden = q.kind === 'choice';
+
+      if (q.kind === 'choice') {
+        work.innerHTML = `<div class="choices${q.inline ? ' inline' : ''}">${q.options.map((o, i) => `<button class="choice" type="button" data-i="${i}">${o}</button>`).join('')}</div>`;
+        work.querySelectorAll('.choice').forEach(b => b.onclick = () => guessChoice(Number(b.dataset.i), b));
+      } else if (q.kind === 'column') {
+        renderColumn();
+      } else {
+        work.innerHTML = `<div class="answer-box" id="answerBox"></div>`;
+        showTyped();
+      }
+    }
+
+    function renderColumn(solution) {
+      const W = q.width;
+      if (!solution) {
+        cells = { help: Array(W).fill(''), ans: Array(W).fill('') };
+        active = { row: 'ans', c: W - 1 };
+      }
+      const pad = n => String(n).padStart(W, ' ').split('');
+      const A = pad(q.a), B = pad(q.b);
+      let strikeCols = [];
+      if (solution) {
+        if (q.op === '+') {
+          const c = carries(q.a, q.b);
+          cells.help = Array(W).fill('').map((_, col) => (c[W - 1 - col] ? '1' : ''));
+        } else {
+          const { A: Ad, cur } = borrowSteps(q.a, q.b);
+          cells.help = Array(W).fill('').map((_, col) => {
+            const i = W - 1 - col;
+            if (i < Ad.length && cur[i] !== Ad[i]) { strikeCols.push(col); return String(cur[i]); }
+            return '';
+          });
+        }
+      }
+      let h = '<div class="col-head"></div>' + Array(W).fill(0).map((_, col) => `<div class="col-head">${PLACE[W - 1 - col] || ''}</div>`).join('');
+      h += '<div></div>' + cells.help.map((v, col) => `<div class="cell help" data-row="help" data-c="${col}" role="button" tabindex="0" aria-label="עזר – ${PLACE[W - 1 - col]}">${v}</div>`).join('');
+      h += '<div></div>' + A.map((d, col) => `<div class="digit${strikeCols.includes(col) ? ' strike' : ''}">${d.trim()}</div>`).join('');
+      h += `<div class="op">${q.op === '+' ? '+' : '−'}</div>` + B.map(d => `<div class="digit">${d.trim()}</div>`).join('');
+      h += '<div class="line"></div>';
+      h += '<div></div>' + cells.ans.map((v, col) => `<div class="cell ans" data-row="ans" data-c="${col}" role="button" tabindex="0" aria-label="תשובה – ${PLACE[W - 1 - col]}">${v}</div>`).join('');
+      $('work').innerHTML =
+        `<div class="col-wrap"><div class="col-grid" style="grid-template-columns: 34px repeat(${W}, 50px)">${h}</div></div>` +
+        `<div class="help-note">בשורה המקווקוות למעלה אפשר לכתוב מה ${q.op === '+' ? 'מעבירים' : 'לווים'} (לא חובה)</div>`;
+      $('work').querySelectorAll('.cell').forEach(el => {
+        const sel = () => { if (done) return; active = { row: el.dataset.row, c: Number(el.dataset.c) }; markActive(); };
+        el.onclick = sel;
+        el.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); sel(); } };
+      });
+      markActive();
+    }
+
+    function markActive() {
+      $('work').querySelectorAll('.cell').forEach(el => {
+        const on = !done && active && el.dataset.row === active.row && Number(el.dataset.c) === active.c;
+        el.classList.toggle('active', on);
+        el.textContent = cells[el.dataset.row][Number(el.dataset.c)];
+      });
+    }
+
+    function showTyped() {
+      const box = $('answerBox');
+      if (box) box.textContent = typed ? fmt(Number(typed)) : '?';
+    }
+
+    function setFeedback(text, cls) {
+      const f = $('feedback');
+      f.className = 'feedback' + (cls ? ' ' + cls : '');
+      f.innerHTML = text;
+    }
+    function showHint(html) { $('hintArea').innerHTML = `<div class="hint-box">💡 ${html}</div>`; }
+
+    // ---------- input ----------
+    function pressDigit(d) {
+      if (done || q.kind === 'choice') return;
+      if (q.kind === 'column') {
+        const row = cells[active.row];
+        if (active.row === 'help') {
+          row[active.c] = row[active.c].length < 2 ? row[active.c] + d : String(d);
+        } else {
+          row[active.c] = String(d);
+          if (active.c > 0) active.c--;
+        }
+        $('work').querySelectorAll('.cell.bad').forEach(el => el.classList.remove('bad'));
+        markActive();
+      } else {
+        if (typed.length >= 6) return;
+        typed = (typed === '0' ? '' : typed) + d;
+        $('answerBox').classList.remove('bad');
+        showTyped();
+      }
+    }
+
+    function pressBack() {
+      if (done || q.kind === 'choice') return;
+      if (q.kind === 'column') {
+        const row = cells[active.row];
+        if (row[active.c]) row[active.c] = active.row === 'help' ? row[active.c].slice(0, -1) : '';
+        else if (active.row === 'ans' && active.c < q.width - 1) { active.c++; row[active.c] = ''; }
+        markActive();
+      } else { typed = typed.slice(0, -1); showTyped(); }
+    }
+
+    function moveActive(dir) {
+      if (q.kind !== 'column' || done) return;
+      active.c = Math.min(q.width - 1, Math.max(0, active.c + dir));
+      markActive();
+    }
+
+    // ---------- checking ----------
+    function correct(msg) {
+      done = true; streak++;
+      addStar();
+      playTone(523.25, 0.15); setTimeout(() => playTone(659.25, 0.25), 120);
+      setFeedback(`🎉 ${pick(['כל הכבוד!', 'מצוין!', 'נכון מאוד!', 'אלופים!', 'יפה מאוד!'])} ${msg || ''} (+1 ⭐)`, 'ok');
+      $('revealBtn').hidden = true; $('nextBtn').hidden = false;
+      $('streak').textContent = streak >= 2 ? `🔥 ${streak} תשובות נכונות ברצף!` : '';
+      $('nextBtn').focus();
+    }
+
+    function wrong(msg, hint) {
+      tries++; streak = 0;
+      playTone(220, 0.2, 'sawtooth');
+      setFeedback(msg || 'לא בדיוק, נסו שוב!', 'no');
+      if (hint) showHint(hint);
+      if (tries >= 2) $('revealBtn').hidden = false;
+      $('streak').textContent = '';
+    }
+
+    function guessChoice(i, btn) {
+      if (done) return;
+      if (i === q.answer) {
+        btn.classList.add('correct');
+        $('work').querySelectorAll('.choice').forEach(b => b.disabled = true);
+        correct();
+        showHint(q.explain);
+      } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        wrong('לא בדיוק, נסו תשובה אחרת!', q.hint);
+      }
+    }
+
+    function check() {
+      if (done || q.kind === 'choice') return;
+      if (q.kind === 'number' || q.kind === 'open') {
+        if (!typed) { setFeedback('הקלידו תשובה ואז לחצו על ✔', ''); return; }
+        if (q.kind === 'open') {
+          const err = q.validate(typed);
+          if (!err) { $('answerBox').classList.add('ok'); correct(); showHint(q.explain); }
+          else { $('answerBox').classList.add('bad'); wrong(err, q.hint); }
+          return;
+        }
+        if (Number(typed) === q.answer) { $('answerBox').classList.add('ok'); correct(); }
+        else { $('answerBox').classList.add('bad'); wrong('לא בדיוק, נסו שוב!', q.hint); }
+        return;
+      }
+      // column
+      const W = q.width, exp = String(q.answer).padStart(W, ' ');
+      const missing = [];
+      for (let col = 0; col < W; col++) if (exp[col] !== ' ' && !cells.ans[col]) missing.push(col);
+      if (missing.length) {
+        setFeedback('חסרות ספרות בתשובה – מלאו את כל המשבצות של התשובה.', '');
+        active = { row: 'ans', c: missing[missing.length - 1] }; markActive();
+        return;
+      }
+      const bad = [];
+      for (let col = 0; col < W; col++) {
+        const got = cells.ans[col], e = exp[col];
+        const ok = e === ' ' ? (got === '' || got === '0') : got === e;
+        if (!ok) bad.push(col);
+      }
+      const els = $('work').querySelectorAll('.cell.ans');
+      if (!bad.length) {
+        els.forEach((el, col) => { if (exp[col] !== ' ') el.classList.add('ok'); });
+        markActive();
+        correct(`${eq(`${fmt(q.a)} ${q.op === '+' ? '+' : '−'} ${fmt(q.b)} = ${fmt(q.answer)}`)}`);
+      } else {
+        bad.forEach(col => els[col].classList.add('bad'));
+        const firstBad = bad[bad.length - 1]; // the rightmost wrong column
+        active = { row: 'ans', c: firstBad };
+        markActive();
+        bad.forEach(col => els[col].classList.add('bad'));
+        wrong(bad.length === 1 ? 'כמעט! יש ספרה אחת שצריך לתקן (באדום).' : 'יש כמה ספרות לתקן (באדום). נסו שוב!', columnHint(W - 1 - firstBad));
+      }
+    }
+
+    function reveal() {
+      if (done) return;
+      done = true; streak = 0;
+      if (q.kind === 'choice') {
+        const btns = $('work').querySelectorAll('.choice');
+        btns.forEach(b => b.disabled = true);
+        btns[q.answer].classList.add('correct');
+        showHint(q.explain);
+      } else if (q.kind === 'column') {
+        cells.ans = String(q.answer).padStart(q.width, ' ').split('').map(ch => ch.trim());
+        renderColumn(true);
+        const n = String(q.op === '+' ? q.answer : q.a).length, steps = [];
+        for (let i = 0; i < n; i++) steps.push(columnHint(i));
+        showHint(steps.join('<br>'));
+      } else {
+        typed = String(q.kind === 'open' ? q.example : q.answer);
+        showTyped();
+        $('answerBox').classList.remove('bad');
+        showHint(q.explain);
+      }
+      setFeedback('זה הפתרון. בשאלה הבאה תצליחו! 💪', '');
+      $('revealBtn').hidden = true; $('nextBtn').hidden = false;
+    }
+
+    // ---------- controls ----------
+    function renderControls() {
+      $('modeRow').innerHTML = MODES.map(m => `<button class="chip" type="button" data-m="${m.key}" aria-pressed="${m.key === mode}">${m.label}</button>`).join('');
+      $('levelRow').innerHTML = LEVELS.map(l => `<button class="chip small" type="button" data-l="${l.key}" aria-pressed="${Number(l.key) === level}">${l.label}</button>`).join('');
+      $('modeRow').querySelectorAll('.chip').forEach(b => b.onclick = () => { mode = b.dataset.m; store('longmath_mode', mode); renderControls(); next(); });
+      $('levelRow').querySelectorAll('.chip').forEach(b => b.onclick = () => { level = Number(b.dataset.l); store('longmath_level', String(level)); renderControls(); next(); });
+    }
+
+    function next() { q = newQuestion(); render(); }
+
+    $('keypad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key" type="button" data-d="${d}">${d}</button>`).join('') +
+      '<button class="key back" type="button" data-k="back" aria-label="מחיקה">⌫</button>' +
+      '<button class="key" type="button" data-d="0">0</button>' +
+      '<button class="key check" type="button" data-k="check">✔ בדיקה</button>';
+    $('keypad').querySelectorAll('.key').forEach(k => k.onclick = () => {
+      if (k.dataset.d != null) pressDigit(Number(k.dataset.d));
+      else if (k.dataset.k === 'back') pressBack();
+      else check();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) { pressDigit(Number(e.key)); e.preventDefault(); }
+      else if (e.key === 'Backspace') { pressBack(); e.preventDefault(); }
+      else if (e.key === 'Enter') {
+        const btn = e.target.closest && e.target.closest('button');
+        if (btn && !btn.classList.contains('key')) return; // buttons like "next" handle Enter themselves
+        if (done) next(); else check();
+        e.preventDefault();
+      }
+      else if (e.key === 'ArrowLeft') moveActive(-1);
+      else if (e.key === 'ArrowRight') moveActive(1);
+      else if (e.key === 'ArrowUp' && q.kind === 'column' && !done) { active.row = 'help'; markActive(); }
+      else if (e.key === 'ArrowDown' && q.kind === 'column' && !done) { active.row = 'ans'; markActive(); }
+    });
+    $('nextBtn').onclick = next;
+    $('revealBtn').onclick = reveal;
+    $('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔊 צליל פעיל' : '🔇 מושתק'; };
+
+    if (!MODES.some(m => m.key === mode)) mode = 'place';
+    if (level !== 1000 && level !== 10000) level = 1000;
+    showStars();
+    renderControls();
+    next();
+
+    // Used by automated tests only.
+    window.__longMath = { get q() { return q; }, newQuestion, setLevel(l) { level = l; } };
+  }
+  </script>
+</body>
+</html>

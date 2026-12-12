@@ -39,5 +39,23 @@ const GAMES = [
     subject: 'reading',
     ages: [4, 7],
     added: '2026-12-11'
+  },
+  {
+    file: 'long-math.html',
+    icon: '🧮➕➖',
+    title: 'חיבור וחיסור ארוך',
+    description: 'מבנה עשרוני, השוואה ועיגול, חיבור וחיסור במאונך, חשבון באלפים ובעיות מילוליות – לכיתה ג\'',
+    subject: 'math',
+    ages: [8, 9],
+    added: '2026-12-12'
+  },
+  {
+    file: 'hear-number.html',
+    icon: '👂🔢',
+    title: 'איזה מספר שמעתי?',
+    description: 'שומעים מספר בקול (עד 20) ולוחצים על המספר הנכון',
+    subject: 'math',
+    ages: [4, 5],
+    added: '2026-12-12'
   }
 ];

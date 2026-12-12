@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>איזה מספר שמעתי? · Berry Games</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%);
+      min-height: 100vh;
+      padding: 16px 12px 32px;
+      color: #1e293b;
+      text-align: center;
+      overflow-x: clip;
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 4px solid #facc15; outline-offset: 3px; }
+
+    .top-bar { max-width: 640px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; background: #fff; color: #6d28d9; font-weight: 700; border: 0;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.95rem; box-shadow: 0 3px 10px rgba(131, 24, 67, 0.10);
+    }
+    .pill.stars { color: #be185d; }
+    h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); color: #be185d; margin-bottom: 10px; }
+
+    .row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip {
+      border: 2px solid #7c3aed; background: #fff; color: #6d28d9; font-weight: 700; font-size: 0.95rem;
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .chip[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+
+    .stage { max-width: 600px; margin: 10px auto 0; background: #fff; border-radius: 30px; padding: 20px 14px 24px; box-shadow: 0 12px 30px rgba(131, 24, 67, 0.12); position: relative; overflow: hidden; }
+    .progress { font-size: 2rem; letter-spacing: 4px; margin-bottom: 8px; min-height: 2.4rem; }
+    .speak-btn {
+      width: 120px; height: 120px; border-radius: 50%; border: 0; background: #db2777; color: #fff;
+      font-size: 3.4rem; box-shadow: 0 8px 0 #9d174d; margin: 4px auto 6px; display: flex; align-items: center; justify-content: center;
+    }
+    .speak-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #9d174d; }
+    .speak-btn.talking { animation: pulse 0.9s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.08); } }
+    .speak-label { font-weight: 700; color: #9d174d; margin-bottom: 14px; font-size: 1.05rem; }
+
+    .tiles { display: grid; gap: 14px; margin: 0 auto; max-width: 520px; padding: 8px; }
+    .tiles.n3 { grid-template-columns: repeat(3, 1fr); }
+    .tiles.n4 { grid-template-columns: repeat(2, 1fr); }
+    .tiles.n6 { grid-template-columns: repeat(3, 1fr); }
+    .tile {
+      border: 0; border-radius: 26px; color: #fff; font-weight: 900; direction: ltr;
+      font-size: clamp(3.2rem, 17vw, 5rem); line-height: 1; aspect-ratio: 1 / 1;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .tile:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); }
+    .tile.c0 { background: #db2777; } .tile.c1 { background: #7c3aed; } .tile.c2 { background: #2563eb; }
+    .tile.c3 { background: #059669; } .tile.c4 { background: #ea580c; } .tile.c5 { background: #0891b2; }
+    .tile.wrong { animation: shake 0.4s; opacity: 0.35; }
+    .tile.right { background: #16a34a; transform: scale(1.05); box-shadow: 0 0 0 6px #bbf7d0; }
+    .tile.dim { opacity: 0.25; }
+    .tile.glow { animation: glow 1s ease-in-out infinite; }
+    @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    @keyframes glow { 50% { box-shadow: 0 0 0 10px #fde68a; } }
+
+    .berries { min-height: 3rem; font-size: 1.8rem; line-height: 1.5; margin: 14px auto 0; max-width: 420px; direction: ltr; }
+    .party { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 7rem; opacity: 0; }
+    .party.show { animation: pop 1.2s ease-out; }
+    @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.6); } }
+
+    .start {
+      position: fixed; inset: 0; background: rgba(76, 29, 149, 0.55); display: flex; align-items: center; justify-content: center; z-index: 5; padding: 20px;
+    }
+    .start-card { background: #fff; border-radius: 30px; padding: 30px 24px; max-width: 360px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+    .start-card .big { font-size: 4rem; margin-bottom: 8px; }
+    .start-card p { color: #6b4a6e; margin-bottom: 18px; line-height: 1.5; font-size: 1.05rem; }
+    .go-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; font-size: 1.6rem; font-weight: 800; padding: 14px 40px; box-shadow: 0 6px 0 #166534; }
+    .back-link { display: block; margin-top: 16px; color: #6d28d9; font-weight: 700; text-decoration: none; padding: 8px; }
+    .notice { font-size: 0.9rem; color: #92400e; background: #fef3c7; border-radius: 12px; padding: 8px 12px; margin: 12px auto 0; max-width: 520px; line-height: 1.5; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .speak-btn.talking, .tile.wrong, .tile.glow, .party.show { animation: none; }
+      .party.show { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a class="pill" href="index.html">🏠 לתפריט</a>
+    <div class="pill stars" id="starsPill">⭐ 0</div>
+  </div>
+
+  <h1>👂 איזה מספר שמעתי?</h1>
+
+  <div class="row" id="levelRow" aria-label="עד איזה מספר"></div>
+  <div class="row" id="kidRow" aria-label="פנייה לילדה או לילד"></div>
+
+  <div class="stage">
+    <div class="progress" id="progress" aria-label="התקדמות"></div>
+    <button class="speak-btn" id="speakBtn" type="button" aria-label="שמיעה שוב">🔊</button>
+    <div class="speak-label" id="speakLabel"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="berries" id="berries" aria-hidden="true"></div>
+    <div class="party" id="party" aria-hidden="true">🎉</div>
+  </div>
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="start" id="start">
+    <div class="start-card">
+      <div class="big">🔊🔢</div>
+      <p id="startText"></p>
+      <button class="go-btn" id="goBtn" type="button">▶ מתחילים!</button>
+      <a class="back-link" href="index.html">🏠 חזרה לתפריט</a>
+    </div>
+  </div>
+
+  <script>
+  {
+    // Number words with niqqud, so the speech voice reads them right (counting form).
+    const WORDS = ['', 'אַחַת', 'שְׁתַּיִם', 'שָׁלוֹשׁ', 'אַרְבַּע', 'חָמֵשׁ', 'שֵׁשׁ', 'שֶׁבַע', 'שְׁמוֹנֶה', 'תֵּשַׁע', 'עֶשֶׂר',
+      'אַחַת עֶשְׂרֵה', 'שְׁתֵּים עֶשְׂרֵה', 'שְׁלוֹשׁ עֶשְׂרֵה', 'אַרְבַּע עֶשְׂרֵה', 'חֲמֵשׁ עֶשְׂרֵה', 'שֵׁשׁ עֶשְׂרֵה',
+      'שְׁבַע עֶשְׂרֵה', 'שְׁמוֹנֶה עֶשְׂרֵה', 'תְּשַׁע עֶשְׂרֵה', 'עֶשְׂרִים'];
+    const LEVELS = [5, 10, 20];
+    const TILE_COUNT = { 5: 3, 10: 4, 20: 6 };
+    const TEXT = {
+      girl: { again: 'שִׁמְעִי שׁוּב', tryAgain: 'נַסִּי שׁוּב!', champ: 'אַתְּ אַלּוּפָה!', label: 'לחצי על הרמקול כדי לשמוע שוב', start: 'תשמעי מספר – ותלחצי על המספר הנכון!' },
+      boy: { again: 'שְׁמַע שׁוּב', tryAgain: 'נַסֵּה שׁוּב!', champ: 'אַתָּה אַלּוּף!', label: 'לחץ על הרמקול כדי לשמוע שוב', start: 'תשמע מספר – ותלחץ על המספר הנכון!' }
+    };
+    const PRAISE = ['כׇּל הַכָּבוֹד!', 'יוֹפִי!', 'מְצֻיָּן!', 'נָכוֹן מְאוֹד!'];
+
+    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = arr => arr[R(0, arr.length - 1)];
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const $ = id => document.getElementById(id);
+    const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+    const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+    let max = Number(load('hear_max', '10'));
+    if (!LEVELS.includes(max)) max = 10;
+    let kid = load('hear_kid', 'girl') === 'boy' ? 'boy' : 'girl';
+    let target = 0, last = 0, wrongs = 0, locked = false, correctCount = 0;
+    let heVoice = null, audioCtx = null;
+
+    // ---------- speech ----------
+    const canSpeak = 'speechSynthesis' in window;
+    function findVoice() {
+      if (!canSpeak) return;
+      const vs = speechSynthesis.getVoices();
+      heVoice = vs.find(v => /^he|^iw/i.test(v.lang)) || null;
+      if (vs.length && !heVoice) showNotice();
+    }
+    if (canSpeak) { findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
+
+    function showNotice() {
+      const n = $('notice');
+      n.hidden = false;
+      n.textContent = canSpeak
+        ? 'להורים: במכשיר הזה לא נמצא קול בעברית, אז ההקראה אולי לא תישמע טוב. אפשר להוסיף קול עברי בהגדרות המכשיר (שפה ← המרת טקסט לדיבור). בינתיים, אחרי טעות יופיעו פירות לספירה כרמז.'
+        : 'להורים: הדפדפן הזה לא תומך בהקראה. אחרי טעות יופיעו פירות לספירה כרמז.';
+    }
+
+    function say(text, onEnd) {
+      let finished = false;
+      const end = () => { if (finished) return; finished = true; $('speakBtn').classList.remove('talking'); if (onEnd) onEnd(); };
+      if (!canSpeak) { setTimeout(end, 600); return; }
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'he-IL'; u.rate = 0.85; u.pitch = 1.1;
+        if (heVoice) u.voice = heVoice;
+        u.onend = end; u.onerror = end;
+        $('speakBtn').classList.add('talking');
+        speechSynthesis.speak(u);
+        setTimeout(end, 1500 + text.length * 120); // in case the browser never reports the end
+      } catch (e) { setTimeout(end, 600); }
+    }
+
+    function tone(freq, dur) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // ---------- stars ----------
+    const getStars = () => Number(load('kids_games_stars', '0'));
+    function showStars() { $('starsPill').textContent = `⭐ ${getStars()}`; }
+    function showProgress() {
+      const n = correctCount % 5;
+      $('progress').textContent = '⭐'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+    // ---------- rounds ----------
+    function distractors(t, count) {
+      // Prefer numbers that are easy to mix up: neighbours, and 6 / 16 style pairs.
+      const near = [t - 1, t + 1, t + 10, t - 10, t - 2, t + 2].filter(n => n >= 1 && n <= max);
+      const pool = shuffle(near).concat(shuffle(Array.from({ length: max }, (_, i) => i + 1)));
+      const out = [];
+      for (const n of pool) { if (n !== t && !out.includes(n)) out.push(n); if (out.length === count) break; }
+      return out;
+    }
+
+    function newRound(speakNow = true) {
+      wrongs = 0; locked = false;
+      do { target = R(1, max); } while (target === last && max > 1);
+      last = target;
+      const count = TILE_COUNT[max];
+      const nums = shuffle([target, ...distractors(target, count - 1)]);
+      const colors = shuffle([0, 1, 2, 3, 4, 5]);
+      const box = $('tiles');
+      box.className = `tiles n${count}`;
+      box.innerHTML = nums.map((n, i) => `<button class="tile c${colors[i]}" type="button" data-n="${n}" aria-label="${n}">${n}</button>`).join('');
+      box.querySelectorAll('.tile').forEach(b => b.onclick = () => tap(Number(b.dataset.n), b));
+      $('berries').textContent = '';
+      if (speakNow) ask();
+    }
+
+    function ask() { say(`אֵיפֹה הַמִּסְפָּר ${WORDS[target]}?`); }
+
+    function tap(n, btn) {
+      if (locked || btn.classList.contains('wrong')) return;
+      if (n === target) {
+        locked = true;
+        btn.classList.add('right');
+        document.querySelectorAll('.tile').forEach(b => { if (b !== btn) b.classList.add('dim'); });
+        correctCount++;
+        store('kids_games_stars', getStars() + 1);
+        showStars(); showProgress();
+        tone(523, 0.15); setTimeout(() => tone(784, 0.25), 130);
+        const party = $('party');
+        party.textContent = correctCount % 5 === 0 ? '🏆' : pick(['🎉', '🍓', '🌟', '🫐', '🎈']);
+        party.classList.remove('show'); void party.offsetWidth; party.classList.add('show');
+        const msg = correctCount % 5 === 0
+          ? `חֲמִשָּׁה כּוֹכָבִים! ${TEXT[kid].champ}`
+          : `${pick(PRAISE)} זֶה ${WORDS[target]}!`;
+        say(msg, () => setTimeout(() => newRound(), 300));
+      } else {
+        wrongs++;
+        btn.classList.add('wrong');
+        tone(200, 0.2);
+        say(`זֶה הַמִּסְפָּר ${WORDS[n]}. ${TEXT[kid].tryAgain} אֵיפֹה ${WORDS[target]}?`);
+        if (wrongs >= 2) {
+          // Help: show that many berries to count, and make the right tile glow.
+          $('berries').textContent = '🍓'.repeat(target);
+          document.querySelector(`.tile[data-n="${target}"]`).classList.add('glow');
+        }
+      }
+    }
+
+    // ---------- controls ----------
+    function renderControls() {
+      $('levelRow').innerHTML = LEVELS.map(l => `<button class="chip" type="button" data-l="${l}" aria-pressed="${l === max}">1 עד ${l}</button>`).join('');
+      $('kidRow').innerHTML =
+        `<button class="chip" type="button" data-k="girl" aria-pressed="${kid === 'girl'}">👧 ילדה</button>` +
+        `<button class="chip" type="button" data-k="boy" aria-pressed="${kid === 'boy'}">👦 ילד</button>`;
+      $('levelRow').querySelectorAll('.chip').forEach(b => b.onclick = () => { max = Number(b.dataset.l); store('hear_max', String(max)); renderControls(); newRound(); });
+      $('kidRow').querySelectorAll('.chip').forEach(b => b.onclick = () => { kid = b.dataset.k; store('hear_kid', kid); renderControls(); });
+      $('speakLabel').textContent = TEXT[kid].label;
+      $('startText').textContent = TEXT[kid].start;
+    }
+
+    $('speakBtn').onclick = () => { if (!locked) ask(); };
+    $('goBtn').onclick = () => {
+      $('start').hidden = true;
+      tone(660, 0.01); // unlock audio on phones
+      newRound();
+    };
+
+    showStars(); showProgress(); renderControls();
+    newRound(false);
+
+    // Used by automated tests only.
+    window.__hear = { get target() { return target; } };
+  }
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# 🎮 kids-games – המשחקים שלנו
+# 🍓🫐 Berry Games
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -8,6 +8,8 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 |------|------|---------|------|
 | 🦁➕🐼 חיבור וחיסור עם חיות | `animals-math.html` | Math | 4–7 |
 | 🔤🍎 האות הראשונה | `first-letter.html` | Reading | 4–7 |
+| 🧮➕➖ חיבור וחיסור ארוך | `long-math.html` | Math (grade 3) | 8–9 |
+| 👂🔢 איזה מספר שמעתי? | `hear-number.html` | Math (numbers to 20, spoken) | 4–5 |
 
 ## How it's built
 
