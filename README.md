@@ -15,7 +15,8 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
 - Every game is **one HTML file** that works on its own (no build step, no server).
 - `index.html` is the landing page. It reads the list of games from `games.js` and makes a card for each one, with filters by subject and age.
-- Stars are saved in the browser of each device (`localStorage`, key `kids_games_stars`), so nothing is sent anywhere.
+- The score is **blueberries 🫐**, kept per player by `berries.js`: a correct answer adds one, the first mistake in a question takes one away (never below 0).
+- Players (name + animal) and their blueberries are saved in the browser of each device (`localStorage`, key `berry_profiles`), so nothing is sent anywhere.
 
 ## How to add a new game
 
@@ -23,10 +24,12 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
    Inside it, please add:
    - a link back to the menu: `<a href="index.html">🏠 לתפריט הראשי</a>`
    - `<html lang="he" dir="rtl">` and `<meta charset="UTF-8">` at the top (so the Hebrew shows correctly)
-   - optional – give a star for each correct answer, so it shows on the menu:
+   - the blueberries: load `<script src="berries.js"></script>` before your game's script, then
      ```js
-     localStorage.setItem('kids_games_stars', Number(localStorage.getItem('kids_games_stars') || 0) + 1);
+     Berries.add(1);   // correct answer
+     Berries.add(-1);  // first mistake in a question
      ```
+     and show the score anywhere with `<span data-berries></span>` (it updates by itself).
 2. **Add it to the list** in `games.js`: copy one block inside `GAMES`, paste it at the end and change the details:
    ```js
    {

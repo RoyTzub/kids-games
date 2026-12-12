@@ -22,7 +22,8 @@ main{width:100%;max-width:640px;padding:14px 14px 28px;display:flex;flex-directi
 #home:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #snd{font-size:24px;background:var(--btn);border:3px solid var(--btnb);border-radius:50%;width:48px;height:48px;cursor:pointer}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-.stars{text-align:center;font-size:24px;letter-spacing:2px}
+.stars{text-align:center;font-size:24px;letter-spacing:2px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.bpill{font-size:18px;letter-spacing:0;font-weight:800;background:var(--card);border:3px solid var(--ink);border-radius:999px;padding:4px 14px}
 .field{background:var(--card);border:4px solid var(--ink);border-radius:28px;padding:14px 8px;border-bottom:14px solid var(--grass);display:flex;flex-direction:column;gap:10px;align-items:center}
 .row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;direction:ltr}
 .grp{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:46%;min-width:60px}
@@ -54,7 +55,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
     </div>
     <button id="snd" aria-label="הקראה">🔊</button>
   </div>
-  <div class="stars" id="stars">☆☆☆☆☆</div>
+  <div class="stars"><span id="stars">⚪⚪⚪⚪⚪</span> <span class="bpill" data-berries="short">🫐 0</span></div>
   <div class="field">
     <div class="row" id="pics"></div>
     <div class="eq" id="eq"></div>
@@ -62,16 +63,17 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
   <div class="opts" id="opts"></div>
   <div id="msg" aria-live="polite"></div>
 </main>
+<script src="berries.js"></script>
 <script>
 var ANIMALS=["🐶","🐱","🐰","🐻","🐘","🐟","🐥","🐢","🦋","🐸"];
 var W=["אפס","אחת","שתיים","שלוש","ארבע","חמש","שש","שבע","שמונה","תשע","עשר"];
 var OKS=["כל הכבוד!","יפה מאוד!","מעולה!","את אלופה!","נכון מאוד!"];
 var NOS=["לא נורא, נסי שוב","כמעט! נסי לספור שוב","אוי, זו לא התשובה. נסי עוד פעם"];
-var mode="add",correct=0,ans,answered,last=-1,sound=true,a,b;
+var mode="add",correct=0,ans,answered,missed,last=-1,sound=true,a,b;
 var $=function(i){return document.getElementById(i)};
 function rnd(x,y){return x+Math.floor(Math.random()*(y-x+1))}
 function say(t){if(!sound)return;try{var u=new SpeechSynthesisUtterance(t);u.lang="he-IL";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function stars(){var n=correct%5,s="";for(var i=0;i<5;i++)s+=i<n?"⭐":"☆";$("stars").textContent=s}
+function stars(){var n=correct%5,s="";for(var i=0;i<5;i++)s+=i<n?"🫐":"⚪";$("stars").textContent=s}
 function show(cls,ic,txt){var m=$("msg");m.className=cls;m.innerHTML='<span class="ic">'+ic+'</span><span></span>';m.lastChild.textContent=txt}
 function grp(n,sym,goneFrom){
   var g=document.createElement("div");g.className="grp";
@@ -79,7 +81,7 @@ function grp(n,sym,goneFrom){
   return g}
 function opEl(t){var o=document.createElement("span");o.className="op";o.textContent=t;return o}
 function round(){
-  answered=false;$("msg").className="";$("msg").innerHTML="";
+  answered=false;missed=false;$("msg").className="";$("msg").innerHTML="";
   var max=Math.min(10,5+Math.floor(correct/3));
   var k;do{k=rnd(0,ANIMALS.length-1)}while(k===last);last=k;
   var sym=ANIMALS[k],p=$("pics"),e=$("eq");p.innerHTML="";
@@ -104,14 +106,15 @@ function pick(x,n){
   if(answered||x.classList.contains("bad"))return;
   if(n===ans){
     answered=true;x.classList.add("good");correct++;stars();
-    try{localStorage.setItem("kids_games_stars",Number(localStorage.getItem("kids_games_stars")||0)+1)}catch(e){}
+    Berries.add(1);
     var t=OKS[rnd(0,OKS.length-1)];
     var full=mode==="add"?W[a]+" ועוד "+W[b]+" זה "+W[ans]:W[a]+" פחות "+W[b]+" זה "+W[ans];
-    if(correct%5===0)t="חמישה כוכבים! ניצחת!";
+    if(correct%5===0)t="חמש אוכמניות! ניצחת!";
     show("ok","✅",t+" "+full);say(t+" "+full);
     setTimeout(round,2800);
   }else{
     x.classList.add("bad");
+    if(!missed){missed=true;Berries.add(-1)}
     var t2=NOS[rnd(0,NOS.length-1)];
     show("no","❌",t2);say(t2);
   }

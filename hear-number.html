@@ -89,7 +89,7 @@
 
   <div class="top-bar">
     <a class="pill" href="index.html">🏠 לתפריט</a>
-    <div class="pill stars" id="starsPill">⭐ 0</div>
+    <div class="pill stars" id="starsPill" data-berries>🫐 0</div>
   </div>
 
   <h1>👂 איזה מספר שמעתי?</h1>
@@ -116,6 +116,7 @@
     </div>
   </div>
 
+  <script src="berries.js"></script>
   <script>
   {
     // Number words with niqqud, so the speech voice reads them right (counting form).
@@ -189,11 +190,9 @@
     }
 
     // ---------- stars ----------
-    const getStars = () => Number(load('kids_games_stars', '0'));
-    function showStars() { $('starsPill').textContent = `⭐ ${getStars()}`; }
     function showProgress() {
       const n = correctCount % 5;
-      $('progress').textContent = '⭐'.repeat(n) + '☆'.repeat(5 - n);
+      $('progress').textContent = '🫐'.repeat(n) + '⚪'.repeat(5 - n);
     }
 
     // ---------- rounds ----------
@@ -230,18 +229,19 @@
         btn.classList.add('right');
         document.querySelectorAll('.tile').forEach(b => { if (b !== btn) b.classList.add('dim'); });
         correctCount++;
-        store('kids_games_stars', getStars() + 1);
-        showStars(); showProgress();
+        Berries.add(1);
+        showProgress();
         tone(523, 0.15); setTimeout(() => tone(784, 0.25), 130);
         const party = $('party');
         party.textContent = correctCount % 5 === 0 ? '🏆' : pick(['🎉', '🍓', '🌟', '🫐', '🎈']);
         party.classList.remove('show'); void party.offsetWidth; party.classList.add('show');
         const msg = correctCount % 5 === 0
-          ? `חֲמִשָּׁה כּוֹכָבִים! ${TEXT[kid].champ}`
+          ? `חָמֵשׁ אוּכְמָנִיּוֹת! ${TEXT[kid].champ}`
           : `${pick(PRAISE)} זֶה ${WORDS[target]}!`;
         say(msg, () => setTimeout(() => newRound(), 300));
       } else {
         wrongs++;
+        if (wrongs === 1) Berries.add(-1);
         btn.classList.add('wrong');
         tone(200, 0.2);
         say(`זֶה הַמִּסְפָּר ${WORDS[n]}. ${TEXT[kid].tryAgain} אֵיפֹה ${WORDS[target]}?`);
@@ -272,7 +272,7 @@
       newRound();
     };
 
-    showStars(); showProgress(); renderControls();
+    showProgress(); renderControls();
     newRound(false);
 
     // Used by automated tests only.
