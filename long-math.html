@@ -54,6 +54,10 @@
     .choice:hover:not(:disabled) { background: #ede9fe; }
     .choice.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
     .choice.correct { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .choice.correct .eq { color: #fff; }
+    .choice.wrong .eq { color: #991b1b; }
+    .choices.inline { grid-template-columns: repeat(3, 1fr); }
+    .choices.inline .choice { font-size: 1.6rem; padding: 8px; }
 
     /* typed answer */
     .answer-box {
@@ -117,7 +121,7 @@
   </div>
 
   <h1>🧮 חיבור וחיסור ארוך</h1>
-  <p class="subtitle">מבנה עשרוני, חיבור וחיסור במאונך וחשבון באלפים – כיתה ג'</p>
+  <p class="subtitle">מבנה עשרוני, השוואה ועיגול, חיבור וחיסור במאונך, חשבון באלפים ובעיות מילוליות – כיתה ג'</p>
 
   <div class="row" id="modeRow"></div>
   <div class="row" id="levelRow"></div>
@@ -156,6 +160,7 @@
       { key: 'add', label: '➕ חיבור במאונך' },
       { key: 'sub', label: '➖ חיסור במאונך' },
       { key: 'mental', label: '💭 חשבון באלפים' },
+      { key: 'story', label: '📖 בעיות מילוליות' },
       { key: 'mix', label: '🌟 מעורב' }
     ];
     const LEVELS = [{ key: '1000', label: 'עד 1,000' }, { key: '10000', label: 'עד 10,000' }];
@@ -495,14 +500,105 @@
       return { kind: 'number', text, answer, hint, explain: `התשובה: ${eq(fmt(answer))}` };
     }
 
+    // ---------- comparing numbers ----------
+    function genCompare() {
+      const nd = maxDigits();
+      let a = numWithDigits(nd), b, left, right, va, vb;
+      const v = pick(['close', 'close', 'equal', 'expr', 'digits']);
+      if (v === 'equal') {
+        b = a;
+        const ds = digitsOf(a), parts = [];
+        for (let p = ds.length - 1; p >= 0; p--) if (ds[p]) parts.push(fmt(ds[p] * 10 ** p));
+        left = parts.join(' + '); right = fmt(a); va = vb = a;
+      } else if (v === 'expr') {
+        const ds = digitsOf(a), parts = [];
+        for (let p = ds.length - 1; p >= 0; p--) if (ds[p]) parts.push(fmt(ds[p] * 10 ** p));
+        b = a + pick([-10, 10, -1, 1, 100, -100].filter(d => a + d > 0 && a + d < 10 ** nd));
+        left = parts.join(' + '); right = fmt(b); va = a; vb = b;
+      } else if (v === 'digits') {
+        // Same digits in a different order, like 368 and 386.
+        const ds = String(a).split('');
+        let t, tries = 0;
+        do { t = shuffle(ds).join(''); tries++; } while (tries < 30 && ((t === String(a) && new Set(ds).size > 1) || t[0] === '0'));
+        if (t[0] === '0') t = String(a); // e.g. 100 has no other order: compare it with itself
+        b = Number(t); left = fmt(a); right = fmt(b); va = a; vb = b;
+      } else {
+        // Differ in just one place.
+        const ds = digitsOf(a), p = R(0, nd - 1);
+        let d; do { d = R(p === nd - 1 ? 1 : 0, 9); } while (d === ds[p]);
+        ds[p] = d; b = Number(ds.slice().reverse().join(''));
+        left = fmt(a); right = fmt(b); va = a; vb = b;
+      }
+      if (Math.random() < 0.5) { [left, right] = [right, left]; [va, vb] = [vb, va]; }
+      const ans = va > vb ? 0 : va < vb ? 1 : 2;
+      return {
+        kind: 'choice',
+        text: `איזה סימן מתאים?<br>${eq(`${left} ◯ ${right}`)}`,
+        options: [eq('&gt;'), eq('&lt;'), eq('=')],
+        inline: true,
+        answer: ans,
+        hint: 'משווים מהספרה השמאלית: קודם האלפים, אחר כך המאות, העשרות והיחידות. הפה של הסימן פתוח אל המספר הגדול.',
+        explain: `${eq(`${fmt(va)} ${['&gt;', '&lt;', '='][ans]} ${fmt(vb)}`)}`
+      };
+    }
+
+    // ---------- rounding ----------
+    function genRound() {
+      const opts = level === 1000 ? [10, 10, 100] : [10, 100, 100, 1000];
+      const to = pick(opts);
+      let n;
+      do { n = numWithDigits(maxDigits()); } while (n % to === 0 || n < to);
+      const ans = Math.round(n / to) * to;
+      const name = { 10: 'לעשרת הקרובה', 100: 'למאה הקרובה', 1000: 'לאלף הקרוב' }[to];
+      const look = PLACE[POW[to] - 1];
+      const d = digitsOf(n)[POW[to] - 1];
+      return {
+        kind: 'number',
+        text: `עגלו את המספר ${eq(fmt(n))} ${name}.`,
+        answer: ans,
+        hint: `הסתכלו על ספרת ה${look}: 5 ומעלה – מעגלים למעלה, 4 ומטה – מעגלים למטה.`,
+        explain: `ספרת ה${look} היא ${d}, ${d >= 5 ? 'לכן מעגלים למעלה' : 'לכן מעגלים למטה'}: ${eq(`${fmt(n)} ≈ ${fmt(ans)}`)}`
+      };
+    }
+
+    // ---------- word problems ----------
+    const STORIES = [
+      { op: '+', t: (a, b) => `בספרייה היו ${a} ספרים. הגיעו עוד ${b} ספרים חדשים. כמה ספרים יש עכשיו בספרייה?` },
+      { op: '+', t: (a, b) => `בחוות התותים קטפו ביום ראשון ${a} תותים וביום שני ${b} תותים. כמה תותים קטפו בסך הכול?` },
+      { op: '+', t: (a, b) => `מטוס טס ${a} קילומטרים, ואחר כך עוד ${b} קילומטרים. כמה קילומטרים טס המטוס בסך הכול?` },
+      { op: '+', t: (a, b) => `בבוקר נכנסו לגן החיות ${a} מבקרים, ואחר הצהריים נכנסו עוד ${b}. כמה מבקרים היו בגן החיות באותו יום?` },
+      { op: '-', t: (a, b) => `לנועה היו ${a} ש"ח בקופה. היא קנתה אופניים ב-${b} ש"ח. כמה כסף נשאר לנועה?` },
+      { op: '-', t: (a, b) => `באצטדיון יש ${a} כיסאות. ${b} כיסאות תפוסים. כמה כיסאות פנויים?` },
+      { op: '-', t: (a, b) => `בבית הספר לומדים ${a} תלמידים. ${b} מהם בנים. כמה בנות לומדות בבית הספר?` },
+      { op: '-', t: (a, b) => `כיתה ג'1 אספה ${a} פקקים לתחרות, וכיתה ג'2 אספה ${b} פקקים. בכמה פקקים אספה ג'1 יותר?` },
+      { op: '-', t: (a, b) => `יואב צריך לקרוא ספר של ${a} עמודים. הוא כבר קרא ${b} עמודים. כמה עמודים נשאר לו לקרוא?` },
+      { op: '+', t: (a, b) => `בחנות היו ${a} בלונים. הגיע משלוח של עוד ${b} בלונים. כמה בלונים יש עכשיו בחנות?` }
+    ];
+    function genStory() {
+      const s = pick(STORIES), nd = maxDigits(), limit = 10 ** nd;
+      let a, b;
+      do {
+        a = numWithDigits(nd); b = numWithDigits(pick([nd, nd - 1]));
+      } while (s.op === '+' ? a + b > limit : b >= a);
+      const ans = s.op === '+' ? a + b : a - b;
+      return {
+        kind: 'number',
+        text: `<span style="font-weight:600">${s.t(fmt(a), fmt(b))}</span>`,
+        answer: ans,
+        hint: `האם מוסיפים (חיבור) או מורידים (חיסור)? כתבו תרגיל ופתרו במאונך על דף.`,
+        explain: `${s.op === '+' ? 'מחברים' : 'מחסרים'}: ${eq(`${fmt(a)} ${s.op === '+' ? '+' : '−'} ${fmt(b)} = ${fmt(ans)}`)}`
+      };
+    }
+
     // ---------- choosing a question ----------
     function newQuestion() {
       let m = mode;
-      if (m === 'mix') m = pick(['place', 'place', 'add', 'sub', 'mental']);
+      if (m === 'mix') m = pick(['place', 'place', 'add', 'sub', 'mental', 'story']);
+      if (m === 'story') return genStory();
       if (m === 'add') return genColumn('+');
       if (m === 'sub') return genColumn('-');
       if (m === 'mental') return genMental();
-      return pick([() => genDigitMeaning(false), () => genDigitMeaning(true), genExpanded, genWords, genValueOf, genZero, genZero, genDigits])();
+      return pick([() => genDigitMeaning(false), () => genDigitMeaning(true), genExpanded, genWords, genValueOf, genZero, genZero, genDigits, genCompare, genCompare, genRound, genRound])();
     }
 
     // ---------- sound & stars ----------
@@ -537,7 +633,7 @@
       $('keypad').hidden = q.kind === 'choice';
 
       if (q.kind === 'choice') {
-        work.innerHTML = `<div class="choices">${q.options.map((o, i) => `<button class="choice" type="button" data-i="${i}">${o}</button>`).join('')}</div>`;
+        work.innerHTML = `<div class="choices${q.inline ? ' inline' : ''}">${q.options.map((o, i) => `<button class="choice" type="button" data-i="${i}">${o}</button>`).join('')}</div>`;
         work.querySelectorAll('.choice').forEach(b => b.onclick = () => guessChoice(Number(b.dataset.i), b));
       } else if (q.kind === 'column') {
         renderColumn();
