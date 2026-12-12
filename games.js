@@ -39,5 +39,14 @@ const GAMES = [
     subject: 'reading',
     ages: [4, 7],
     added: '2026-12-11'
+  },
+  {
+    file: 'long-math.html',
+    icon: '🧮➕➖',
+    title: 'חיבור וחיסור ארוך',
+    description: 'מבנה עשרוני, חיבור וחיסור במאונך וחשבון באלפים – לכיתה ג\'',
+    subject: 'math',
+    ages: [8, 9],
+    added: '2026-12-12'
   }
 ];
