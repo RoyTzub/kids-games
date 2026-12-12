@@ -69,7 +69,7 @@ var ANIMALS=["🐶","🐱","🐰","🐻","🐘","🐟","🐥","🐢","🦋","�
 var W=["אפס","אחת","שתיים","שלוש","ארבע","חמש","שש","שבע","שמונה","תשע","עשר"];
 var OKS=["כל הכבוד!","יפה מאוד!","מעולה!","את אלופה!","נכון מאוד!"];
 var NOS=["לא נורא, נסי שוב","כמעט! נסי לספור שוב","אוי, זו לא התשובה. נסי עוד פעם"];
-var mode="add",correct=0,ans,answered,missed,last=-1,sound=true,a,b;
+var mode="add",curMax=5,correct=0,ans,answered,missed,last=-1,sound=true,a,b;
 var $=function(i){return document.getElementById(i)};
 function rnd(x,y){return x+Math.floor(Math.random()*(y-x+1))}
 function say(t){if(!sound)return;try{var u=new SpeechSynthesisUtterance(t);u.lang="he-IL";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -82,7 +82,7 @@ function grp(n,sym,goneFrom){
 function opEl(t){var o=document.createElement("span");o.className="op";o.textContent=t;return o}
 function round(){
   answered=false;missed=false;$("msg").className="";$("msg").innerHTML="";
-  var max=Math.min(10,5+Math.floor(correct/3));
+  var max=Math.min(10,5+Math.floor(correct/3));curMax=max;
   var k;do{k=rnd(0,ANIMALS.length-1)}while(k===last);last=k;
   var sym=ANIMALS[k],p=$("pics"),e=$("eq");p.innerHTML="";
   if(mode==="add"){
@@ -102,11 +102,12 @@ function round(){
   var o=$("opts");o.innerHTML="";
   set.forEach(function(n){var x=document.createElement("button");x.className="opt";x.textContent=n;x.onclick=function(){pick(x,n)};o.appendChild(x)});
 }
+function info(){return {level:(mode==="add"?"חיבור":"חיסור")+" עד "+curMax,q:a+(mode==="add"?" + ":" − ")+b}}
 function pick(x,n){
   if(answered||x.classList.contains("bad"))return;
   if(n===ans){
     answered=true;x.classList.add("good");correct++;stars();
-    Berries.add(1);
+    Berries.add(1,info());
     var t=OKS[rnd(0,OKS.length-1)];
     var full=mode==="add"?W[a]+" ועוד "+W[b]+" זה "+W[ans]:W[a]+" פחות "+W[b]+" זה "+W[ans];
     if(correct%5===0)t="חמש אוכמניות! ניצחת!";
@@ -114,7 +115,7 @@ function pick(x,n){
     setTimeout(round,2800);
   }else{
     x.classList.add("bad");
-    if(!missed){missed=true;Berries.add(-1)}
+    if(!missed){missed=true;Berries.add(-1,info())}
     var t2=NOS[rnd(0,NOS.length-1)];
     show("no","❌",t2);say(t2);
   }

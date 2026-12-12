@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>איזו אות שמעתי? · Berry Games</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%);
+      min-height: 100vh;
+      padding: 16px 12px 32px;
+      color: #1e293b;
+      text-align: center;
+      overflow-x: clip;
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 4px solid #facc15; outline-offset: 3px; }
+
+    .top-bar { max-width: 640px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; background: #fff; color: #6d28d9; font-weight: 700; border: 0;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.95rem; box-shadow: 0 3px 10px rgba(131, 24, 67, 0.10);
+    }
+    .pill.stars { color: #be185d; }
+    h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); color: #be185d; margin-bottom: 10px; }
+
+    .row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip {
+      border: 2px solid #7c3aed; background: #fff; color: #6d28d9; font-weight: 700; font-size: 0.95rem;
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .chip[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+
+    .stage { max-width: 600px; margin: 10px auto 0; background: #fff; border-radius: 30px; padding: 20px 14px 24px; box-shadow: 0 12px 30px rgba(131, 24, 67, 0.12); position: relative; overflow: hidden; }
+    .progress { font-size: 2rem; letter-spacing: 4px; margin-bottom: 8px; min-height: 2.4rem; }
+    .speak-btn {
+      width: 120px; height: 120px; border-radius: 50%; border: 0; background: #db2777; color: #fff;
+      font-size: 3.4rem; box-shadow: 0 8px 0 #9d174d; margin: 4px auto 6px; display: flex; align-items: center; justify-content: center;
+    }
+    .speak-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #9d174d; }
+    .speak-btn.talking { animation: pulse 0.9s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.08); } }
+    .speak-label { font-weight: 700; color: #9d174d; margin-bottom: 14px; font-size: 1.05rem; }
+
+    .tiles { display: grid; gap: 14px; margin: 0 auto; max-width: 520px; padding: 8px; }
+    .tiles.n3 { grid-template-columns: repeat(3, 1fr); }
+    .tiles.n4 { grid-template-columns: repeat(2, 1fr); }
+    .tiles.n6 { grid-template-columns: repeat(3, 1fr); }
+    .tile { font-family: "Arial Rounded MT Bold", "Varela Round", system-ui, sans-serif; }
+    .tile {
+      border: 0; border-radius: 26px; color: #fff; font-weight: 900; direction: ltr;
+      font-size: clamp(3.2rem, 17vw, 5rem); line-height: 1; aspect-ratio: 1 / 1;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .tile:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); }
+    .tile.c0 { background: #db2777; } .tile.c1 { background: #7c3aed; } .tile.c2 { background: #2563eb; }
+    .tile.c3 { background: #059669; } .tile.c4 { background: #ea580c; } .tile.c5 { background: #0891b2; }
+    .tile.wrong { animation: shake 0.4s; opacity: 0.35; }
+    .tile.right { background: #16a34a; transform: scale(1.05); box-shadow: 0 0 0 6px #bbf7d0; }
+    .tile.dim { opacity: 0.25; }
+    .tile.glow { animation: glow 1s ease-in-out infinite; }
+    @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    @keyframes glow { 50% { box-shadow: 0 0 0 10px #fde68a; } }
+
+    .berries { min-height: 3rem; font-size: 1.8rem; line-height: 1.5; margin: 14px auto 0; max-width: 420px; direction: ltr; }
+    .party { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 7rem; opacity: 0; }
+    .party.show { animation: pop 1.2s ease-out; }
+    @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.6); } }
+
+    .start {
+      position: fixed; inset: 0; background: rgba(76, 29, 149, 0.55); display: flex; align-items: center; justify-content: center; z-index: 5; padding: 20px;
+    }
+    .start-card { background: #fff; border-radius: 30px; padding: 30px 24px; max-width: 360px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+    .start-card .big { font-size: 4rem; margin-bottom: 8px; }
+    .start-card p { color: #6b4a6e; margin-bottom: 18px; line-height: 1.5; font-size: 1.05rem; }
+    .go-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; font-size: 1.6rem; font-weight: 800; padding: 14px 40px; box-shadow: 0 6px 0 #166534; }
+    .back-link { display: block; margin-top: 16px; color: #6d28d9; font-weight: 700; text-decoration: none; padding: 8px; }
+    .notice { font-size: 0.9rem; color: #92400e; background: #fef3c7; border-radius: 12px; padding: 8px 12px; margin: 12px auto 0; max-width: 520px; line-height: 1.5; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .speak-btn.talking, .tile.wrong, .tile.glow, .party.show { animation: none; }
+      .party.show { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a class="pill" href="index.html">🏠 לתפריט</a>
+    <div class="pill stars" id="starsPill" data-berries>🫐 0</div>
+  </div>
+
+  <h1>👂 איזו אות שמעתי?</h1>
+
+  <div class="row" id="langRow" aria-label="שפה"></div>
+  <div class="row" id="levelRow" aria-label="אילו אותיות"></div>
+  <div class="row" id="kidRow" aria-label="פנייה לילדה או לילד"></div>
+
+  <div class="stage">
+    <div class="progress" id="progress" aria-label="התקדמות"></div>
+    <button class="speak-btn" id="speakBtn" type="button" aria-label="שמיעה שוב">🔊</button>
+    <div class="speak-label" id="speakLabel"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="berries" id="berries" aria-hidden="true"></div>
+    <div class="party" id="party" aria-hidden="true">🎉</div>
+  </div>
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="start" id="start">
+    <div class="start-card">
+      <div class="big">🔊🔤</div>
+      <p id="startText"></p>
+      <button class="go-btn" id="goBtn" type="button">▶ מתחילים!</button>
+      <a class="back-link" href="index.html">🏠 חזרה לתפריט</a>
+    </div>
+  </div>
+
+  <script src="berries.js"></script>
+  <script>
+  {
+    // Hebrew letters: the letter, its name with niqqud (so the voice reads it right), an example word and picture.
+    const HE = [
+      ['א', 'אָלֶף', 'אַרְיֵה', '🦁'], ['ב', 'בֵּית', 'בָּנָנָה', '🍌'], ['ג', 'גִּימֶל', 'גֶּזֶר', '🥕'], ['ד', 'דָּלֶת', 'דָּג', '🐟'],
+      ['ה', 'הֵא', 'הַר', '⛰️'], ['ו', 'וָו', 'וֶרֶד', '🌹'], ['ז', 'זַיִן', 'זֶבְּרָה', '🦓'], ['ח', 'חֵית', 'חָתוּל', '🐱'],
+      ['ט', 'טֵית', 'טֶלֶפוֹן', '📱'], ['י', 'יוֹד', 'יָרֵחַ', '🌙'], ['כ', 'כַּף', 'כֶּלֶב', '🐶'], ['ל', 'לָמֶד', 'לִימוֹן', '🍋'],
+      ['מ', 'מֵם', 'מָטוֹס', '✈️'], ['נ', 'נוּן', 'נָמֵר', '🐯'], ['ס', 'סָמֶךְ', 'סוּס', '🐴'], ['ע', 'עַיִן', 'עֵץ', '🌳'],
+      ['פ', 'פֵּא', 'פִּיל', '🐘'], ['צ', 'צָדִי', 'צָב', '🐢'], ['ק', 'קוֹף', 'קַקְטוּס', '🌵'], ['ר', 'רֵישׁ', 'רַכֶּבֶת', '🚂'],
+      ['ש', 'שִׁין', 'שֶׁמֶשׁ', '☀️'], ['ת', 'תָּו', 'תַּפּוּחַ', '🍎']
+    ].map(([ch, name, word, pic]) => ({ ch, name, word, pic }));
+    // English letters: the name spelled the way the English voice should say it.
+    const EN = [
+      ['a', 'ay', 'apple', '🍎'], ['b', 'bee', 'ball', '⚽'], ['c', 'see', 'cat', '🐱'], ['d', 'dee', 'dog', '🐶'], ['e', 'ee', 'egg', '🥚'],
+      ['f', 'ef', 'fish', '🐟'], ['g', 'gee', 'grapes', '🍇'], ['h', 'aitch', 'house', '🏠'], ['i', 'eye', 'ice cream', '🍦'], ['j', 'jay', 'juice', '🧃'],
+      ['k', 'kay', 'kite', '🪁'], ['l', 'el', 'lion', '🦁'], ['m', 'em', 'moon', '🌙'], ['n', 'en', 'nose', '👃'], ['o', 'oh', 'orange', '🍊'],
+      ['p', 'pee', 'pig', '🐷'], ['q', 'cue', 'queen', '👸'], ['r', 'ar', 'rainbow', '🌈'], ['s', 'ess', 'sun', '☀️'], ['t', 'tee', 'tree', '🌳'],
+      ['u', 'you', 'umbrella', '☂️'], ['v', 'vee', 'violin', '🎻'], ['w', 'double you', 'watermelon', '🍉'], ['x', 'ex', 'box', '📦'],
+      ['y', 'why', 'yellow', '💛'], ['z', 'zee', 'zebra', '🦓']
+    ].map(([ch, name, word, pic]) => ({ ch, name, word, pic }));
+
+    // Letters that are easy to mix up, offered as wrong choices first.
+    const LOOK_ALIKE = {
+      'ב': 'כפ', 'כ': 'בפ', 'פ': 'כב', 'ד': 'רה', 'ר': 'דו', 'ה': 'חת', 'ח': 'הת', 'ת': 'חה', 'ו': 'זנר', 'ז': 'ונ', 'נ': 'וז',
+      'ט': 'מצ', 'מ': 'טס', 'ס': 'מט', 'ע': 'צש', 'צ': 'עש', 'ש': 'עצ', 'י': 'ו', 'ג': 'נ', 'ק': 'ה',
+      b: 'dpq', d: 'bpq', p: 'qbd', q: 'pdb', m: 'nw', n: 'mu', w: 'mv', u: 'vn', v: 'uw', i: 'jl', j: 'il', l: 'it',
+      c: 'eo', e: 'ca', o: 'cq', a: 'eo', f: 't', t: 'fl', h: 'n', g: 'q', y: 'v', s: 'z', z: 's', k: 'x', x: 'k', r: 'n'
+    };
+
+    const LEVELS = {
+      he: [{ key: 'he1', label: 'א – י', from: 0, to: 9 }, { key: 'he2', label: 'כ – ת', from: 10, to: 21 }, { key: 'he3', label: 'כל האותיות', from: 0, to: 21 }],
+      en: [{ key: 'en1', label: 'A – M', from: 0, to: 12 }, { key: 'en2', label: 'N – Z', from: 13, to: 25 }, { key: 'en3', label: 'A – Z', from: 0, to: 25 }]
+    };
+    const TEXT = {
+      girl: { tryAgain: 'נַסִּי שׁוּב!', champ: 'אַתְּ אַלּוּפָה!', label: 'לחצי על הרמקול כדי לשמוע שוב', start: 'תשמעי אות – ותלחצי על האות הנכונה!' },
+      boy: { tryAgain: 'נַסֵּה שׁוּב!', champ: 'אַתָּה אַלּוּף!', label: 'לחץ על הרמקול כדי לשמוע שוב', start: 'תשמע אות – ותלחץ על האות הנכונה!' }
+    };
+    const PRAISE = ['כׇּל הַכָּבוֹד!', 'יוֹפִי!', 'מְצֻיָּן!', 'נָכוֹן מְאוֹד!'];
+
+    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = arr => arr[R(0, arr.length - 1)];
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const $ = id => document.getElementById(id);
+    const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+    const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+    let lang = load('hearl_lang', 'he') === 'en' ? 'en' : 'he';
+    let levelKey = load('hearl_level_' + lang, LEVELS[lang][0].key);
+    let upper = load('hearl_upper', '1') === '1';
+    let kid = load('hear_kid', 'girl') === 'boy' ? 'boy' : 'girl';
+    let target = null, last = null, wrongs = 0, locked = false, correctCount = 0;
+    let voices = { he: null, en: null }, audioCtx = null;
+
+    const level = () => LEVELS[lang].find(l => l.key === levelKey) || LEVELS[lang][0];
+    const pool = () => { const L = level(); return (lang === 'he' ? HE : EN).slice(L.from, L.to + 1); };
+    const show = item => lang === 'en' && upper ? item.ch.toUpperCase() : item.ch;
+    const berryInfo = () => ({ level: `${lang === 'he' ? 'עברית' : 'אנגלית'} · ${level().label}`, q: `האות ${show(target)}` });
+
+    // ---------- speech ----------
+    const canSpeak = 'speechSynthesis' in window;
+    function findVoices() {
+      if (!canSpeak) return;
+      const vs = speechSynthesis.getVoices();
+      voices.he = vs.find(v => /^he|^iw/i.test(v.lang)) || null;
+      voices.en = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+      updateNotice(vs.length > 0);
+    }
+    function updateNotice(known) {
+      const n = $('notice');
+      if (!canSpeak) { n.hidden = false; n.textContent = 'להורים: הדפדפן הזה לא תומך בהקראה. אחרי טעות תופיע תמונה של מילה שמתחילה באות.'; return; }
+      const missing = known && !voices[lang];
+      n.hidden = !missing;
+      if (missing) n.textContent = `להורים: במכשיר הזה לא נמצא קול ב${lang === 'he' ? 'עברית' : 'אנגלית'}, אז ההקראה אולי לא תישמע טוב. אפשר להוסיף קול בהגדרות המכשיר (שפה ← המרת טקסט לדיבור).`;
+    }
+    if (canSpeak) { findVoices(); speechSynthesis.onvoiceschanged = findVoices; }
+
+    // Speak several parts in a row, each in its own language: [['he', 'אֵיפֹה הָאוֹת'], ['en', 'bee']].
+    function say(parts, onEnd) {
+      let finished = false;
+      const end = () => { if (finished) return; finished = true; $('speakBtn').classList.remove('talking'); if (onEnd) onEnd(); };
+      if (!canSpeak) { setTimeout(end, 600); return; }
+      try {
+        speechSynthesis.cancel();
+        $('speakBtn').classList.add('talking');
+        let chars = 0;
+        parts.forEach(([code, text], i) => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = code === 'en' ? 'en-US' : 'he-IL';
+          if (voices[code]) u.voice = voices[code];
+          u.rate = 0.85; u.pitch = 1.1;
+          if (i === parts.length - 1) { u.onend = end; u.onerror = end; }
+          chars += text.length;
+          speechSynthesis.speak(u);
+        });
+        setTimeout(end, 2000 + chars * 120); // in case the browser never reports the end
+      } catch (e) { setTimeout(end, 600); }
+    }
+    const letterName = item => [lang, item.name];
+    const example = item => lang === 'he'
+      ? [['he', `כְּמוֹ ${item.word}`]]
+      : [['he', 'כְּמוֹ'], ['en', item.word]];
+
+    function tone(freq, dur) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function showProgress() {
+      const n = correctCount % 5;
+      $('progress').textContent = '🫐'.repeat(n) + '⚪'.repeat(5 - n);
+    }
+
+    // ---------- rounds ----------
+    function choices(t) {
+      const p = pool(), count = p.length > 12 ? 6 : 4;
+      const similar = (LOOK_ALIKE[t.ch] || '').split('').map(ch => p.find(x => x.ch === ch)).filter(Boolean);
+      const out = [];
+      for (const x of shuffle(similar).concat(shuffle(p))) {
+        if (x !== t && !out.includes(x)) out.push(x);
+        if (out.length === count - 1) break;
+      }
+      return shuffle([t, ...out]);
+    }
+
+    function newRound(speakNow = true) {
+      wrongs = 0; locked = false;
+      const p = pool();
+      do { target = pick(p); } while (target === last && p.length > 1);
+      last = target;
+      const items = choices(target);
+      const colors = shuffle([0, 1, 2, 3, 4, 5]);
+      const box = $('tiles');
+      box.className = `tiles n${items.length}`;
+      box.innerHTML = items.map((x, i) => `<button class="tile c${colors[i]}" type="button" data-ch="${x.ch}" aria-label="${show(x)}">${show(x)}</button>`).join('');
+      box.querySelectorAll('.tile').forEach(b => b.onclick = () => tap(b.dataset.ch, b));
+      $('berries').textContent = '';
+      if (speakNow) ask();
+    }
+
+    function ask() { say([['he', 'אֵיפֹה הָאוֹת'], letterName(target)]); }
+
+    function tap(ch, btn) {
+      if (locked || btn.classList.contains('wrong')) return;
+      const item = (lang === 'he' ? HE : EN).find(x => x.ch === ch);
+      if (item === target) {
+        locked = true;
+        btn.classList.add('right');
+        document.querySelectorAll('.tile').forEach(b => { if (b !== btn) b.classList.add('dim'); });
+        correctCount++;
+        Berries.add(1, berryInfo());
+        showProgress();
+        tone(523, 0.15); setTimeout(() => tone(784, 0.25), 130);
+        const party = $('party');
+        party.textContent = correctCount % 5 === 0 ? '🏆' : target.pic;
+        party.classList.remove('show'); void party.offsetWidth; party.classList.add('show');
+        const praise = correctCount % 5 === 0 ? `חָמֵשׁ אוּכְמָנִיּוֹת! ${TEXT[kid].champ}` : pick(PRAISE);
+        say([['he', praise], letterName(target), ...example(target)], () => setTimeout(() => newRound(), 300));
+      } else {
+        wrongs++;
+        if (wrongs === 1) Berries.add(-1, { ...berryInfo(), q: `האות ${show(target)} (נלחץ ${show(item)})` });
+        btn.classList.add('wrong');
+        tone(200, 0.2);
+        // Say which letter was tapped, then give the example word as a hint.
+        $('berries').textContent = `${target.pic}`;
+        say([['he', 'זֹאת הָאוֹת'], letterName(item), ['he', TEXT[kid].tryAgain + ' אֵיפֹה'], letterName(target), ...example(target)]);
+        if (wrongs >= 2) document.querySelector(`.tile[data-ch="${target.ch}"]`).classList.add('glow');
+      }
+    }
+
+    // ---------- controls ----------
+    function renderControls() {
+      $('langRow').innerHTML =
+        `<button class="chip" type="button" data-lang="he" aria-pressed="${lang === 'he'}">🇮🇱 עברית</button>` +
+        `<button class="chip" type="button" data-lang="en" aria-pressed="${lang === 'en'}">🇬🇧 English</button>`;
+      $('levelRow').innerHTML = LEVELS[lang].map(l => `<button class="chip" type="button" data-l="${l.key}" aria-pressed="${l.key === level().key}"><bdi>${l.label}</bdi></button>`).join('') +
+        (lang === 'en' ? `<button class="chip" type="button" data-case="1" aria-pressed="${upper}">ABC</button><button class="chip" type="button" data-case="0" aria-pressed="${!upper}">abc</button>` : '');
+      $('kidRow').innerHTML =
+        `<button class="chip" type="button" data-k="girl" aria-pressed="${kid === 'girl'}">👧 ילדה</button>` +
+        `<button class="chip" type="button" data-k="boy" aria-pressed="${kid === 'boy'}">👦 ילד</button>`;
+      $('langRow').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+        lang = b.dataset.lang; store('hearl_lang', lang);
+        levelKey = load('hearl_level_' + lang, LEVELS[lang][0].key);
+        renderControls(); findVoices(); newRound();
+      });
+      $('levelRow').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { levelKey = b.dataset.l; store('hearl_level_' + lang, levelKey); renderControls(); newRound(); });
+      $('levelRow').querySelectorAll('[data-case]').forEach(b => b.onclick = () => {
+        upper = b.dataset.case === '1'; store('hearl_upper', upper ? '1' : '0'); renderControls();
+        document.querySelectorAll('.tile').forEach(t => { const x = EN.find(e => e.ch === t.dataset.ch); if (x) { t.textContent = show(x); t.setAttribute('aria-label', show(x)); } });
+      });
+      $('kidRow').querySelectorAll('.chip').forEach(b => b.onclick = () => { kid = b.dataset.k; store('hear_kid', kid); renderControls(); });
+      $('speakLabel').textContent = TEXT[kid].label;
+      $('startText').textContent = TEXT[kid].start;
+    }
+
+    $('speakBtn').onclick = () => { if (!locked) ask(); };
+    $('goBtn').onclick = () => {
+      $('start').hidden = true;
+      tone(660, 0.01); // unlock audio on phones
+      newRound();
+    };
+
+    showProgress(); renderControls();
+    newRound(false);
+
+    // Used by automated tests only.
+    window.__hearLetter = { get target() { return target; }, get lang() { return lang; } };
+  }
+  </script>
+</body>
+</html>

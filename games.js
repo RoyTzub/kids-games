@@ -35,7 +35,7 @@ const GAMES = [
     file: 'first-letter.html',
     icon: '🔤🍎',
     title: 'האות הראשונה',
-    description: 'זהו את האות החסרה בתחילת המילה עם חיות, פירות וטבע',
+    description: 'זהו את האות החסרה בתחילת המילה – בעברית ובאנגלית, עם חיות, פירות וטבע',
     subject: 'reading',
     ages: [4, 7],
     added: '2026-12-11'
@@ -56,6 +56,15 @@ const GAMES = [
     description: 'שומעים מספר בקול (עד 20) ולוחצים על המספר הנכון',
     subject: 'math',
     ages: [4, 5],
+    added: '2026-12-12'
+  },
+  {
+    file: 'hear-letter.html',
+    icon: '👂🔤',
+    title: 'איזו אות שמעתי?',
+    description: 'שומעים אות בעברית או באנגלית ולוחצים על האות הנכונה',
+    subject: 'reading',
+    ages: [4, 6],
     added: '2026-12-12'
   }
 ];

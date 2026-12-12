@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>סטטיסטיקה להורים · Berry Games</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%);
+      min-height: 100vh; padding: 18px 14px 48px; color: #1e293b; overflow-x: clip;
+    }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .pill { text-decoration: none; background: #fff; color: #6d28d9; font-weight: 700; padding: 8px 16px; border-radius: 999px; box-shadow: 0 3px 10px rgba(131, 24, 67, .10); }
+    h1 { font-size: clamp(1.7rem, 6vw, 2.3rem); color: #be185d; line-height: 1.1; margin-bottom: 6px; }
+    .lead { color: #6b4a6e; margin-bottom: 16px; line-height: 1.55; max-width: 62ch; }
+    h2 { font-size: 1.25rem; color: #4c1d95; margin: 26px 0 6px; }
+    .sub { color: #6b4a6e; font-size: .95rem; margin-bottom: 12px; line-height: 1.5; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .row-label { font-weight: 700; color: #6b4a6e; margin-inline-end: 2px; }
+    .chip { border: 2px solid #7c3aed; background: #fff; color: #6d28d9; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+    .chip[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 8px; }
+    .kpi { background: #fff; border-radius: 20px; padding: 14px 16px; box-shadow: 0 8px 20px rgba(131, 24, 67, .08); }
+    .kpi .label { color: #6b4a6e; font-size: .9rem; font-weight: 600; }
+    .kpi .value { font-size: 2.2rem; font-weight: 800; color: #1e1b4b; line-height: 1.15; margin-top: 4px; }
+    .kpi .note { color: #64748b; font-size: .82rem; margin-top: 2px; }
+    .kpi.main { background: #4c1d95; }
+    .kpi.main .label, .kpi.main .note { color: #ddd6fe; }
+    .kpi.main .value { color: #fff; }
+
+    .legend { display: flex; gap: 14px; font-size: .9rem; color: #475569; margin-bottom: 10px; flex-wrap: wrap; }
+    .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-inline-end: 5px; }
+    .sw.ok { background: #16a34a; } .sw.no { background: #f43f5e; }
+
+    .groups { display: grid; gap: 10px; }
+    .group { background: #fff; border-radius: 18px; padding: 12px 14px; box-shadow: 0 6px 16px rgba(131, 24, 67, .07); border: 2px solid transparent; }
+    .group.off { background: #f8fafc; border-color: #e2e8f0; }
+    .group.off .g-title, .group.off .g-nums { color: #94a3b8; }
+    .g-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+    .g-title { font-weight: 800; font-size: 1.05rem; }
+    .g-level { color: #6d28d9; font-weight: 700; }
+    .bar { display: flex; gap: 2px; height: 8px; margin: 10px 0 8px; }
+    .bar span { border-radius: 999px; height: 100%; }
+    .bar .ok { background: #16a34a; } .bar .no { background: #f43f5e; }
+    .group.off .bar span { opacity: .35; }
+    .g-nums { color: #475569; font-size: .92rem; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .g-nums b { color: #1e293b; }
+    .off-tag { color: #b45309; font-weight: 700; }
+
+    /* switch */
+    .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; font-size: .9rem; color: #475569; white-space: nowrap; }
+    .switch input { appearance: none; width: 44px; height: 26px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .15s; flex: none; }
+    .switch input::after { content: ""; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: right .15s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .switch input:checked { background: #7c3aed; }
+    .switch input:checked::after { right: 21px; }
+
+    .events { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 16px rgba(131, 24, 67, .07); }
+    .ev { display: grid; grid-template-columns: 92px minmax(0, 1fr) 52px auto; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid #f1f5f9; }
+    .ev:first-child { border-top: 0; }
+    .ev.off { color: #94a3b8; }
+    .ev .when { color: #64748b; font-size: .85rem; }
+    .ev .what { line-height: 1.35; }
+    .ev .what small { display: block; color: #6d28d9; font-weight: 600; }
+    .ev.off .what small { color: #94a3b8; }
+    .ev .q { overflow-wrap: anywhere; }
+    .delta { font-weight: 800; text-align: center; border-radius: 999px; padding: 2px 0; font-size: .95rem; direction: ltr; }
+    .delta.up { color: #166534; background: #dcfce7; }
+    .delta.down { color: #9f1239; background: #ffe4e6; }
+    .ev.off .delta { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; }
+    .more { display: block; margin: 12px auto 0; border: 2px solid #c4b5fd; background: #fff; color: #6d28d9; font-weight: 700; padding: 8px 20px; border-radius: 999px; cursor: pointer; }
+    .empty { background: #fff; border-radius: 18px; padding: 24px; text-align: center; color: #64748b; }
+    .base-note { margin-top: 10px; color: #64748b; font-size: .9rem; }
+    @media (max-width: 560px) {
+      .ev { grid-template-columns: minmax(0, 1fr) 48px auto; }
+      .ev .when { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .switch input, .switch input::after { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a class="pill" href="index.html">🏠 לתפריט</a>
+    </div>
+
+    <h1>📊 על מה קיבלו אוכמניות?</h1>
+    <p class="lead">כאן רואים כל אוכמנייה שנצברה או ירדה, לפי משחק ושלב. שלב קל מדי? כבו את "נספר": האוכמניות שלו יורדו מהסכום, וגם תשובות חדשות בשלב הזה לא ייספרו עד שתדליקו שוב.</p>
+
+    <div class="row" id="playerRow"></div>
+    <div class="row" id="rangeRow"></div>
+
+    <div id="content"></div>
+  </div>
+
+  <script src="berries.js"></script>
+  <script src="games.js"></script>
+  <script>
+  {
+    const RANGES = [
+      { key: 'today', label: 'היום' },
+      { key: '7', label: '7 ימים' },
+      { key: '30', label: '30 יום' },
+      { key: 'all', label: 'הכל' }
+    ];
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const titleOf = g => { const x = (typeof GAMES !== 'undefined' ? GAMES : []).find(v => v.file === g); return x ? `${x.icon} ${x.title}` : (g || 'משחק'); };
+    const pct = (a, b) => (a + b ? Math.round((100 * a) / (a + b)) : 0);
+    const two = n => String(n).padStart(2, '0');
+    const when = t => { const d = new Date(t); return `${two(d.getDate())}/${two(d.getMonth() + 1)} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+    const day = t => { const d = new Date(t); return `${two(d.getDate())}/${two(d.getMonth() + 1)}`; };
+
+    let playerId = (Berries.current() || {}).id || null;
+    let range = 'all';
+    let shown = 40;
+
+    function since() {
+      if (range === 'all') return 0;
+      const d = new Date(); d.setHours(0, 0, 0, 0);
+      if (range === 'today') return d.getTime();
+      return d.getTime() - (Number(range) - 1) * 86400000;
+    }
+
+    function renderControls() {
+      const players = Berries.list();
+      if (!players.some(p => p.id === playerId)) playerId = players.length ? players[0].id : null;
+      const pr = $('playerRow'); pr.innerHTML = '';
+      if (players.length) pr.appendChild(el('span', 'row-label', 'שחקן:'));
+      players.forEach(p => {
+        const b = el('button', 'chip', `${p.avatar} ${p.name}`);
+        b.type = 'button'; b.setAttribute('aria-pressed', p.id === playerId);
+        b.onclick = () => { playerId = p.id; shown = 40; render(); };
+        pr.appendChild(b);
+      });
+      const rr = $('rangeRow'); rr.innerHTML = '';
+      rr.appendChild(el('span', 'row-label', 'תקופה:'));
+      RANGES.forEach(r => {
+        const b = el('button', 'chip', r.label);
+        b.type = 'button'; b.setAttribute('aria-pressed', r.key === range);
+        b.onclick = () => { range = r.key; shown = 40; render(); };
+        rr.appendChild(b);
+      });
+    }
+
+    function kpi(box, label, value, note, main) {
+      const k = el('div', 'kpi' + (main ? ' main' : ''));
+      k.appendChild(el('div', 'label', label));
+      k.appendChild(el('div', 'value', value));
+      if (note) k.appendChild(el('div', 'note', note));
+      box.appendChild(k);
+    }
+
+    function render() {
+      renderControls();
+      const c = $('content'); c.innerHTML = '';
+      if (!playerId) { c.appendChild(el('div', 'empty', 'עוד אין שחקנים. בחרו "מי משחק?" בדף הבית ושחקו קצת – והנתונים יופיעו כאן.')); return; }
+      const player = Berries.list().find(p => p.id === playerId);
+      const all = Berries.history(playerId);
+      const from = since();
+      const evs = all.filter(e => e.t >= from);
+      const counted = evs.filter(e => !e.x);
+      const ok = counted.filter(e => e.d > 0).length, no = counted.filter(e => e.d < 0).length;
+
+      // ---- headline numbers ----
+      const k = el('div', 'kpis');
+      kpi(k, 'אוכמניות עכשיו', `🫐 ${player.berries}`, 'סך הכול, רק מה שנספר', true);
+      kpi(k, 'תשובות נכונות', String(ok), RANGES.find(r => r.key === range).label);
+      kpi(k, 'טעויות', String(no), 'טעות ראשונה בשאלה');
+      kpi(k, 'אחוז הצלחה', ok + no ? `${pct(ok, no)}%` : '–', 'נכונות מתוך נכונות + טעויות');
+      c.appendChild(k);
+      const skippedCount = evs.filter(e => e.x).length;
+      if (skippedCount) c.appendChild(el('p', 'base-note', `${skippedCount} תשובות בתקופה הזו מסומנות "לא נספר" ולא נכללות במספרים.`));
+
+      // ---- by game and level ----
+      c.appendChild(el('h2', null, 'לפי משחק ושלב'));
+      c.appendChild(el('p', 'sub', 'שלב שהילד מצליח בו כמעט תמיד הוא כנראה קל מדי. אפשר לכבות את "נספר" ולבקש לשחק בשלב קשה יותר.'));
+      const groups = new Map();
+      evs.forEach(e => {
+        const key = e.g + '|' + e.l;
+        if (!groups.has(key)) groups.set(key, { g: e.g, l: e.l, ok: 0, no: 0, net: 0, last: 0 });
+        const gr = groups.get(key);
+        if (e.d > 0) gr.ok++; else gr.no++;
+        if (!e.x) gr.net += e.d;
+        gr.last = Math.max(gr.last, e.t);
+      });
+      if (!groups.size) {
+        c.appendChild(el('div', 'empty', range === 'all' ? 'עוד לא נצברו אוכמניות לשחקן הזה.' : 'לא שיחקו בתקופה הזו.'));
+      } else {
+        const lg = el('div', 'legend');
+        const a = el('span'); a.appendChild(el('span', 'sw ok')); a.appendChild(document.createTextNode('נכונות'));
+        const b = el('span'); b.appendChild(el('span', 'sw no')); b.appendChild(document.createTextNode('טעויות'));
+        lg.appendChild(a); lg.appendChild(b); c.appendChild(lg);
+        const list = el('div', 'groups');
+        [...groups.values()].sort((x, y) => y.last - x.last).forEach(gr => {
+          const on = !Berries.isSkipped(playerId, gr.g, gr.l);
+          const card = el('div', 'group' + (on ? '' : ' off'));
+          const head = el('div', 'g-head');
+          const t = el('div');
+          t.appendChild(el('div', 'g-title', titleOf(gr.g)));
+          t.appendChild(el('div', 'g-level', gr.l || 'בלי שלב'));
+          head.appendChild(t);
+          const sw = el('label', 'switch');
+          const box = el('input'); box.type = 'checkbox'; box.checked = on;
+          box.setAttribute('aria-label', `לספור את ${titleOf(gr.g)} – ${gr.l}`);
+          box.onchange = () => { Berries.setLevelCounted(playerId, gr.g, gr.l, box.checked); render(); };
+          sw.appendChild(box); sw.appendChild(document.createTextNode(on ? 'נספר' : 'לא נספר'));
+          head.appendChild(sw);
+          card.appendChild(head);
+          const bar = el('div', 'bar');
+          bar.setAttribute('role', 'img');
+          bar.setAttribute('aria-label', `${gr.ok} נכונות, ${gr.no} טעויות`);
+          bar.title = `${gr.ok} נכונות, ${gr.no} טעויות (${pct(gr.ok, gr.no)}%)`;
+          if (gr.ok) { const s = el('span', 'ok'); s.style.flex = String(gr.ok); bar.appendChild(s); }
+          if (gr.no) { const s = el('span', 'no'); s.style.flex = String(gr.no); bar.appendChild(s); }
+          card.appendChild(bar);
+          const nums = el('div', 'g-nums');
+          const add = (label, v) => { const s = el('span'); s.appendChild(el('b', null, v)); s.appendChild(document.createTextNode(' ' + label)); nums.appendChild(s); };
+          add('נכונות', String(gr.ok));
+          add('טעויות', String(gr.no));
+          add('הצלחה', `${pct(gr.ok, gr.no)}%`);
+          if (on) add('אוכמניות', `🫐 ${gr.net >= 0 ? '' : '−'}${Math.abs(gr.net)}`);
+          else nums.appendChild(el('span', 'off-tag', 'לא נכנס לסכום'));
+          add('שיחקו לאחרונה', day(gr.last));
+          card.appendChild(nums);
+          list.appendChild(card);
+        });
+        c.appendChild(list);
+      }
+
+      // ---- recent answers ----
+      if (evs.length) {
+        c.appendChild(el('h2', null, 'כל התשובות'));
+        c.appendChild(el('p', 'sub', 'אפשר גם לבטל תשובה בודדת, למשל אם מישהו אחר לחץ במקום הילד.'));
+        const box = el('div', 'events');
+        evs.slice().reverse().slice(0, shown).forEach(e => {
+          const row = el('div', 'ev' + (e.x ? ' off' : ''));
+          row.appendChild(el('div', 'when', when(e.t)));
+          const what = el('div', 'what');
+          what.appendChild(el('small', null, `${titleOf(e.g)} · ${e.l}`));
+          const q = el('bdi', 'q', e.q || ''); q.dir = 'auto'; what.appendChild(q); // keeps "603 + 279" in order
+          row.appendChild(what);
+          row.appendChild(el('div', 'delta ' + (e.d > 0 ? 'up' : 'down'), e.d > 0 ? '+1' : '−1'));
+          const sw = el('label', 'switch');
+          const cb = el('input'); cb.type = 'checkbox'; cb.checked = !e.x;
+          cb.setAttribute('aria-label', 'לספור את התשובה הזו');
+          cb.onchange = () => { Berries.setCounted(playerId, e.i, cb.checked); render(); };
+          sw.appendChild(cb);
+          row.appendChild(sw);
+          box.appendChild(row);
+        });
+        c.appendChild(box);
+        if (evs.length > shown) {
+          const more = el('button', 'more', `הצג עוד (${evs.length - shown})`);
+          more.type = 'button';
+          more.onclick = () => { shown += 60; render(); };
+          c.appendChild(more);
+        }
+      }
+      const base = Berries.baseOf(playerId);
+      if (base > 0) c.appendChild(el('p', 'base-note', `🫐 ${base} אוכמניות (או כוכבים) נצברו לפני שהתחלנו לשמור על מה הן התקבלו, והן כלולות בסכום.`));
+    }
+
+    window.addEventListener('storage', render);
+    render();
+  }
+  </script>
+</body>
+</html>

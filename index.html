@@ -43,6 +43,7 @@
       color: #be185d;
     }
     button.progress-badge { border: 0; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+    .stats-link { display: inline-block; margin-top: 10px; color: #6d28d9; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.6); }
     .switch { font-size: 0.85rem; color: #6d28d9; background: #f3e8ff; padding: 3px 10px; border-radius: 999px; }
 
     .overlay { position: fixed; inset: 0; background: rgba(76, 29, 149, 0.45); z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -190,6 +191,7 @@
       <span data-berries>🫐 0</span>
       <span class="switch">מי משחק?</span>
     </button>
+    <div><a class="stats-link" href="stats.html">📊 סטטיסטיקה להורים</a></div>
   </header>
 
   <section class="filters" aria-label="סינון משחקים">
@@ -217,6 +219,7 @@
         <button class="big-btn" type="submit">שמירה ומשחק</button>
       </form>
       <button class="link-btn" id="guestBtn" type="button" hidden>לשחק בלי שם (אורח)</button>
+      <a class="link-btn" href="stats.html" style="display:block">📊 על מה קיבלו אוכמניות? (להורים)</a>
     </div>
   </div>
 
