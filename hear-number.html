@@ -229,7 +229,7 @@
         btn.classList.add('right');
         document.querySelectorAll('.tile').forEach(b => { if (b !== btn) b.classList.add('dim'); });
         correctCount++;
-        Berries.add(1);
+        Berries.add(1, { level: `1 עד ${max}`, q: `המספר ${target}` });
         showProgress();
         tone(523, 0.15); setTimeout(() => tone(784, 0.25), 130);
         const party = $('party');
@@ -241,7 +241,7 @@
         say(msg, () => setTimeout(() => newRound(), 300));
       } else {
         wrongs++;
-        if (wrongs === 1) Berries.add(-1);
+        if (wrongs === 1) Berries.add(-1, { level: `1 עד ${max}`, q: `המספר ${target} (נלחץ ${n})` });
         btn.classList.add('wrong');
         tone(200, 0.2);
         say(`זֶה הַמִּסְפָּר ${WORDS[n]}. ${TEXT[kid].tryAgain} אֵיפֹה ${WORDS[target]}?`);

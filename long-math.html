@@ -595,6 +595,17 @@
     function newQuestion() {
       let m = mode;
       if (m === 'mix') m = pick(['place', 'place', 'add', 'sub', 'mental', 'story']);
+      const made = makeQuestion(m);
+      made.m = m;
+      return made;
+    }
+    // What the parents' statistics page shows for this question.
+    function berryInfo() {
+      const label = (MODES.find(x => x.key === q.m) || MODES[0]).label.replace(/^\S+\s/, '');
+      const text = q.kind === 'column' ? `${fmt(q.a)} ${q.op === '+' ? '+' : '−'} ${fmt(q.b)}` : q.text.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      return { level: `${label} · עד ${fmt(level)}`, q: text };
+    }
+    function makeQuestion(m) {
       if (m === 'story') return genStory();
       if (m === 'add') return genColumn('+');
       if (m === 'sub') return genColumn('-');
@@ -740,7 +751,7 @@
     // ---------- checking ----------
     function correct(msg) {
       done = true; streak++;
-      Berries.add(1);
+      Berries.add(1, berryInfo());
       playTone(523.25, 0.15); setTimeout(() => playTone(659.25, 0.25), 120);
       setFeedback(`🎉 ${pick(['כל הכבוד!', 'מצוין!', 'נכון מאוד!', 'אלופים!', 'יפה מאוד!'])} ${msg ? msg + ' ' : ''}קיבלתם אוכמנייה 🫐`, 'ok');
       $('revealBtn').hidden = true; $('nextBtn').hidden = false;
@@ -750,7 +761,7 @@
 
     function wrong(msg, hint) {
       tries++; streak = 0;
-      const lost = tries === 1 ? Berries.add(-1) : 0;
+      const lost = tries === 1 ? Berries.add(-1, berryInfo()) : 0;
       playTone(220, 0.2, 'sawtooth');
       setFeedback((msg || 'לא בדיוק, נסו שוב!') + (lost ? ' (הפסדתם אוכמנייה אחת)' : ''), 'no');
       if (hint) showHint(hint);
