@@ -1,4 +1,4 @@
-# 🎮 kids-games – המשחקים שלנו
+# 🍓🫐 Berry Games
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
