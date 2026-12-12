@@ -167,7 +167,7 @@
 
   <div class="top-bar">
     <a class="back-btn" href="index.html">🏠 לתפריט הראשי</a>
-    <div class="stats-pill" id="starsPill">⭐ כוכבים: 0</div>
+    <div class="stats-pill" id="starsPill" data-berries="short">🫐 0</div>
     <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊 צליל פעיל</button>
   </div>
 
@@ -190,6 +190,7 @@
     <button class="next-btn" id="nextBtn" style="display:none" onclick="nextWord()">המילה הבאה ⬅️</button>
   </div>
 
+  <script src="berries.js"></script>
   <script>
     const WORDS = [
       { word: 'אריה', emoji: '🦁', cat: 'animals', hint: 'מלך החיות עם רעמה גדולה' },
@@ -266,15 +267,6 @@
       document.getElementById('soundBtn').textContent = soundOn ? '🔊 צליל פעיל' : '🔇 מושתק';
     }
 
-    function getStars() {
-      return Number(localStorage.getItem('kids_games_stars') || 0);
-    }
-
-    function addStar() {
-      const total = getStars() + 1;
-      localStorage.setItem('kids_games_stars', total);
-      document.getElementById('starsPill').textContent = `⭐ כוכבים: ${total}`;
-    }
 
     function setTopic(topic, btn) {
       currentTopic = topic;
@@ -342,22 +334,22 @@
         solved = true;
         btn.classList.add('correct');
         renderWord(true);
-        addStar();
+        Berries.add(1);
         playTone(523.25, 0.15);
         setTimeout(() => playTone(659.25, 0.25), 120);
-        document.getElementById('feedback').textContent = `🎉 כל הכבוד! המילה היא "${currentItem.word}" (+1 ⭐)`;
+        document.getElementById('feedback').textContent = `🎉 כל הכבוד! המילה היא "${currentItem.word}". קיבלתם אוכמנייה 🫐`;
         document.getElementById('nextBtn').style.display = 'inline-block';
       } else {
         mistakes++;
+        const lost = mistakes === 1 ? Berries.add(-1) : 0;
         btn.classList.add('wrong');
         btn.disabled = true;
         playTone(220, 0.2, 'sawtooth');
-        document.getElementById('feedback').textContent = 'לא בדיוק, נסו אות אחרת!';
+        document.getElementById('feedback').textContent = 'לא בדיוק, נסו אות אחרת!' + (lost ? ' (הפסדתם אוכמנייה אחת)' : '');
         document.getElementById('hintArea').innerHTML = `<div class="hint-box">💡 רמז: ${currentItem.hint}</div>`;
       }
     }
 
-    document.getElementById('starsPill').textContent = `⭐ כוכבים: ${getStars()}`;
     nextWord();
   </script>
 </body>

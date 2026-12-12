@@ -116,7 +116,7 @@
 
   <div class="top-bar">
     <a class="pill" href="index.html">🏠 לתפריט הראשי</a>
-    <div class="pill stars" id="starsPill">⭐ כוכבים: 0</div>
+    <div class="pill stars" id="starsPill" data-berries>🫐 0</div>
     <button class="pill" id="soundBtn" type="button">🔊 צליל פעיל</button>
   </div>
 
@@ -139,6 +139,7 @@
     <div class="keypad" id="keypad" hidden></div>
   </div>
 
+  <script src="berries.js"></script>
   <script>
   {
     // ---------- helpers ----------
@@ -615,9 +616,6 @@
         osc.start(); osc.stop(audioCtx.currentTime + duration);
       } catch (e) {}
     }
-    const getStars = () => Number(load('kids_games_stars', '0'));
-    function showStars() { $('starsPill').textContent = `⭐ כוכבים: ${getStars()}`; }
-    function addStar() { store('kids_games_stars', getStars() + 1); showStars(); }
 
     // ---------- rendering ----------
     let cells = null, active = null; // column state
@@ -742,9 +740,9 @@
     // ---------- checking ----------
     function correct(msg) {
       done = true; streak++;
-      addStar();
+      Berries.add(1);
       playTone(523.25, 0.15); setTimeout(() => playTone(659.25, 0.25), 120);
-      setFeedback(`🎉 ${pick(['כל הכבוד!', 'מצוין!', 'נכון מאוד!', 'אלופים!', 'יפה מאוד!'])} ${msg || ''} (+1 ⭐)`, 'ok');
+      setFeedback(`🎉 ${pick(['כל הכבוד!', 'מצוין!', 'נכון מאוד!', 'אלופים!', 'יפה מאוד!'])} ${msg ? msg + ' ' : ''}קיבלתם אוכמנייה 🫐`, 'ok');
       $('revealBtn').hidden = true; $('nextBtn').hidden = false;
       $('streak').textContent = streak >= 2 ? `🔥 ${streak} תשובות נכונות ברצף!` : '';
       $('nextBtn').focus();
@@ -752,8 +750,9 @@
 
     function wrong(msg, hint) {
       tries++; streak = 0;
+      const lost = tries === 1 ? Berries.add(-1) : 0;
       playTone(220, 0.2, 'sawtooth');
-      setFeedback(msg || 'לא בדיוק, נסו שוב!', 'no');
+      setFeedback((msg || 'לא בדיוק, נסו שוב!') + (lost ? ' (הפסדתם אוכמנייה אחת)' : ''), 'no');
       if (hint) showHint(hint);
       if (tries >= 2) $('revealBtn').hidden = false;
       $('streak').textContent = '';
@@ -880,7 +879,6 @@
 
     if (!MODES.some(m => m.key === mode)) mode = 'place';
     if (level !== 1000 && level !== 10000) level = 1000;
-    showStars();
     renderControls();
     next();
 
