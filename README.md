@@ -1,1 +1,46 @@
-# kids-games
+# 🎮 kids-games – המשחקים שלנו
+
+Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
+
+**Play:** https://roytzub.github.io/kids-games/
+
+| Game | File | Subject | Ages |
+|------|------|---------|------|
+| 🦁➕🐼 חיבור וחיסור עם חיות | `animals-math.html` | Math | 4–7 |
+| 🔤🍎 האות הראשונה | `first-letter.html` | Reading | 4–7 |
+
+## How it's built
+
+- Every game is **one HTML file** that works on its own (no build step, no server).
+- `index.html` is the landing page. It reads the list of games from `games.js` and makes a card for each one, with filters by subject and age.
+- Stars are saved in the browser of each device (`localStorage`, key `kids_games_stars`), so nothing is sent anywhere.
+
+## How to add a new game
+
+1. **Make the game** as a single `.html` file and put it in this folder, e.g. `colors.html`.
+   Inside it, please add:
+   - a link back to the menu: `<a href="index.html">🏠 לתפריט הראשי</a>`
+   - `<html lang="he" dir="rtl">` and `<meta charset="UTF-8">` at the top (so the Hebrew shows correctly)
+   - optional – give a star for each correct answer, so it shows on the menu:
+     ```js
+     localStorage.setItem('kids_games_stars', Number(localStorage.getItem('kids_games_stars') || 0) + 1);
+     ```
+2. **Add it to the list** in `games.js`: copy one block inside `GAMES`, paste it at the end and change the details:
+   ```js
+   {
+     file: 'colors.html',
+     icon: '🎨🌈',
+     title: 'משחק הצבעים',
+     description: 'מתאימים כל חפץ לצבע שלו',
+     subject: 'other',     // math, reading, english, logic or other
+     ages: [3, 5],         // youngest and oldest age
+     added: '2027-01-15'   // shows a "חדש!" badge for 30 days
+   },
+   ```
+   A new subject? Add it to `SUBJECTS` at the top of `games.js` and a filter button appears by itself.
+3. **Upload both files** to GitHub (Add file → Upload files → Commit changes).
+   The site updates by itself about a minute later.
+
+## Sharing
+
+Send the link above. On a phone, open it and choose **Share → Add to Home Screen** to get an app icon.
