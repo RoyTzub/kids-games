@@ -48,5 +48,14 @@ const GAMES = [
     subject: 'math',
     ages: [8, 9],
     added: '2026-12-12'
+  },
+  {
+    file: 'hear-number.html',
+    icon: '👂🔢',
+    title: 'איזה מספר שמעתי?',
+    description: 'שומעים מספר בקול (עד 20) ולוחצים על המספר הנכון',
+    subject: 'math',
+    ages: [4, 5],
+    added: '2026-12-12'
   }
 ];
