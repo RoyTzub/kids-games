@@ -11,6 +11,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | 🧮➕➖ חיבור וחיסור ארוך | `long-math.html` | Math (grade 3) | 8–9 |
 | 👂🔢 איזה מספר שמעתי? | `hear-number.html` | Math (numbers to 20, spoken) | 4–5 |
 | 👂🔤 איזו אות שמעתי? | `hear-letter.html` | Reading (Hebrew + English letters, spoken) | 4–6 |
+| 📝✏️ חשבון כיתה ג' | `math-grade3.html` | Math (grade 3 test review: words, sequences, place value, rounding, angles) | 8–9 |
 
 **For parents:** `stats.html` shows what each blueberry was earned or lost on, by game and level, and lets you stop counting a level that is too easy.
 
