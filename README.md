@@ -17,7 +17,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
 ## How it's built
 
-- Every game is **one HTML file** that works on its own (no build step, no server).
+- Every game is **one HTML file** that works on its own (no server needed; open it straight in a browser).
 - `index.html` is the landing page. It reads the list of games from `games.js` and makes a card for each one, with filters by subject and age.
 - The score is **blueberries 🫐**, kept per player by `berries.js`: a correct answer adds one, the first mistake in a question takes one away (never below 0).
 - Every blueberry is kept in the player's history (game, level, question), shown on `stats.html`; a level marked "not counted" is taken out of the total, now and for new answers.
@@ -49,7 +49,19 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
    ```
    A new subject? Add it to `SUBJECTS` at the top of `games.js` and a filter button appears by itself.
 3. **Upload both files** to GitHub (Add file → Upload files → Commit changes).
-   The site updates by itself about a minute later.
+   The hosted site rebuilds and updates by itself a minute or two later.
+
+## Hosting and the build step
+
+The site is published from `dist/`, which `npm run build` (`build.mjs`) makes from the files here:
+the HTML and CSS are minified and all JavaScript is obfuscated, so the code is hard to read in the browser.
+The files in this folder stay readable and are the ones to edit; `dist/` is never committed.
+
+- **Netlify:** `netlify.toml` already sets the build command (`npm run build`) and publish folder (`dist`).
+- **Cloudflare Pages:** build command `npm run build`, build output directory `dist`.
+
+Every page shows "© כל הזכויות שמורות לרועי צוברי" at the bottom; a new game should add the same line
+(copy the `<p class="copyright">` line from any game).
 
 ## Sharing
 
