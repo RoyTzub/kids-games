@@ -1,0 +1,12 @@
+{
+  "name": "berry-games",
+  "private": true,
+  "description": "Berry Games – build step that minifies and obfuscates the games into dist/ for hosting",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "html-minifier-terser": "^7.2.0",
+    "javascript-obfuscator": "^5.12.0"
+  }
+}
