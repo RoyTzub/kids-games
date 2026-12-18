@@ -1,7 +1,7 @@
 {
   "name": "berry-games",
   "private": true,
-  "description": "Berry Games – build step that minifies and obfuscates the games into dist/ for hosting",
+  "description": "Berries - משחקי פירות יער – build step that minifies and obfuscates the games into dist/ for hosting",
   "scripts": {
     "build": "node build.mjs"
   },

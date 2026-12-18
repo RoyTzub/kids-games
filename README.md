@@ -1,4 +1,6 @@
-# 🍓🫐 Berry Games
+# 🍓🫐 Berries - משחקי פירות יער
+
+**Version 1.4** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -7,11 +9,12 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | Game | File | Subject | Ages |
 |------|------|---------|------|
 | 🦁➕🐼 חיבור וחיסור עם חיות | `animals-math.html` | Math | 4–7 |
-| 🔤🍎 האות הראשונה | `first-letter.html` | Reading (Hebrew + English) | 4–7 |
+| 🔤🍎 האות הראשונה | `first-letter.html` | Language (Hebrew) | 4–7 |
 | 🧮➕➖ חיבור וחיסור ארוך | `long-math.html` | Math (grade 3) | 8–9 |
 | 👂🔢 איזה מספר שמעתי? | `hear-number.html` | Math (numbers to 20, spoken) | 4–5 |
-| 👂🔤 איזו אות שמעתי? | `hear-letter.html` | Reading (Hebrew + English letters, spoken) | 4–6 |
+| 👂🔤 איזו אות שמעתי? | `hear-letter.html` | Language (Hebrew + English letters, spoken) | 4–6 |
 | 📝✏️ חשבון כיתה ג' | `math-grade3.html` | Math (grade 3 test review: words, sequences, place value, rounding, angles) | 8–9 |
+| 🇬🇧🍎 מילים באנגלית | `english-words.html` | English (first letter, missing letter, pick the word) | 6–9 |
 
 **For parents:** `stats.html` shows what each blueberry was earned or lost on, by game and level, and lets you stop counting a level that is too easy.
 
@@ -42,13 +45,14 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
      icon: '🎨🌈',
      title: 'משחק הצבעים',
      description: 'מתאימים כל חפץ לצבע שלו',
-     subject: 'other',     // math, reading, english, logic or other
+     subject: 'other',     // math, reading (shown as שפה), english, logic or other
      ages: [3, 5],         // youngest and oldest age
-     added: '2027-01-15'   // shows a "חדש!" badge for 30 days
+     added: '2027-01-15'   // the date you added it
    },
    ```
    A new subject? Add it to `SUBJECTS` at the top of `games.js` and a filter button appears by itself.
-3. **Upload both files** to GitHub (Add file → Upload files → Commit changes).
+3. **Raise the version** in `games.js` (`VERSION = '1.5'` and so on).
+4. **Upload the files** to GitHub (Add file → Upload files → Commit changes).
    The hosted site rebuilds and updates by itself a minute or two later.
 
 ## Hosting and the build step

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Berry Games</title>
-  <meta name="claude:search" content="Berry Games: a Hebrew landing page of free learning games for young kids, decorated with strawberries, blueberries and cherries in pink and purple. Kids pick a game card, filter by subject and age, and collect stars.">
-  <meta name="description" content="Berry Games – משחקים לימודיים בחינם לילדים – חשבון, קריאה ועוד. בלי פרסומות ובלי הרשמה.">
+  <title>Berries - משחקי פירות יער</title>
+  <meta name="claude:search" content="Berries - משחקי פירות יער: a Hebrew landing page of free learning games for young kids, decorated with strawberries, blueberries and cherries in pink and purple. Kids pick a game card, filter by subject and age, and collect stars.">
+  <meta name="description" content="Berries – משחקי פירות יער: משחקים לימודיים בחינם לילדים – חשבון, קריאה שפה ואנגלית. בלי פרסומות ובלי הרשמה.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +28,7 @@
     .berries span:nth-child(5) { animation-delay: 1.2s; }
     @keyframes bob { 50% { transform: translateY(-8px) rotate(-6deg); } }
     h1 { font-size: clamp(2.4rem, 10vw, 3.4rem); line-height: 1.05; color: #be185d; margin-bottom: 8px; letter-spacing: -0.5px; }
-    h1 .blue { color: #4f46e5; }
+    h1 .blue { color: #4f46e5; display: block; font-size: .55em; margin-top: 4px; }
     .bg-berry { position: fixed; z-index: 0; pointer-events: none; opacity: .18; user-select: none; }
     p.subtitle { font-size: 1.15rem; color: #6b4a6e; margin-bottom: 16px; line-height: 1.5; }
     .progress-badge {
@@ -79,7 +79,7 @@
       cursor: pointer;
     }
 
-    .filters { max-width: 820px; margin: 0 auto 22px; display: grid; gap: 10px; }
+    .filters { max-width: 1000px; margin: 0 auto 22px; display: grid; gap: 10px; }
     .filter-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
     .filter-label { font-weight: 700; color: #6b4a6e; margin-inline-end: 4px; }
     .chip {
@@ -100,19 +100,19 @@
 
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 20px;
-      max-width: 820px;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+      max-width: 1000px;
       margin: 0 auto;
     }
     .game-card {
       position: relative;
       background: #ffffff;
-      border-radius: 22px;
-      padding: 26px 20px 22px;
+      border-radius: 18px;
+      padding: 14px 10px 12px;
       text-decoration: none;
       color: inherit;
-      box-shadow: 0 10px 24px rgba(131, 24, 67, 0.10);
+      box-shadow: 0 6px 16px rgba(131, 24, 67, 0.10);
       border: 3px solid transparent;
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
       display: flex;
@@ -121,41 +121,35 @@
       justify-content: space-between;
     }
     .game-card:hover, .game-card:focus-visible {
-      transform: translateY(-5px);
-      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.14);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
       border-color: #f472b6;
     }
-    .new-badge {
-      position: absolute;
-      top: 12px;
-      inset-inline-start: 12px;
-      background: #f43f5e;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.8rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      transform: rotate(-6deg);
+    .game-icon { font-size: 2.3rem; margin-bottom: 6px; }
+    .game-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; line-height: 1.25; }
+    .game-desc {
+      font-size: 0.82rem; color: #64748b; margin-bottom: 8px; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .game-icon { font-size: 3.4rem; margin-bottom: 12px; }
-    .game-title { font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-    .game-desc { font-size: 1rem; color: #64748b; margin-bottom: 12px; line-height: 1.4; }
-    .tags { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tags { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
     .tag {
       background: #fdf2f8;
       color: #6b2155;
-      font-size: 0.85rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
     }
     .play-btn {
       background: #7c3aed;
       color: #ffffff;
       font-weight: 700;
-      font-size: 1.1rem;
-      padding: 10px 28px;
+      font-size: 0.95rem;
+      padding: 6px 18px;
       border-radius: 999px;
+    }
+    @media (max-width: 380px) {
+      .games-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     }
     .empty {
       grid-column: 1 / -1;
@@ -165,6 +159,7 @@
       color: #64748b;
       font-size: 1.1rem;
     }
+    .version { font-size: 0.8rem; opacity: .75; }
     footer { margin-top: 36px; color: #6b4a6e; font-size: 0.9rem; line-height: 1.6; }
     @media (prefers-reduced-motion: reduce) {
       .game-card, .chip { transition: none; }
@@ -185,7 +180,7 @@
 
   <header>
     <div class="berries" aria-hidden="true"><span>🍓</span><span>🫐</span><span>🍒</span><span>🍇</span><span>🫐</span></div>
-    <h1>Berry <span class="blue">Games</span></h1>
+    <h1>Berries <span class="blue">משחקי פירות יער</span></h1>
     <p class="subtitle">משחקים לימודיים לילדים – בחרו משחק והתחילו לשחק!</p>
     <button class="progress-badge" id="playerBtn" type="button" aria-haspopup="dialog">
       <span data-berries>🫐 0</span>
@@ -205,6 +200,7 @@
   <footer>
     בחינם, בלי פרסומות. השחקנים והאוכמניות 🫐 נשמרים רק במכשיר הזה.
     <br>© כל הזכויות שמורות לרועי צוברי
+    <br><span class="version" id="version"></span>
   </footer>
 
   <div class="overlay" id="playersDlg" hidden>
@@ -234,7 +230,6 @@
       { key: '7-8', label: '7–8', min: 7, max: 8 },
       { key: '9+',  label: '9 ומעלה', min: 9, max: 99 }
     ];
-    const NEW_DAYS = 30;
     // Keep numbers like "4–7" and "9+" left-to-right inside Hebrew text.
     const ltr = t => '\u2066' + t + '\u2069';
 
@@ -279,12 +274,6 @@
       renderGames();
     }
 
-    function isNew(game) {
-      if (!game.added) return false;
-      const days = (Date.now() - new Date(game.added).getTime()) / 86400000;
-      return days >= 0 && days <= NEW_DAYS;
-    }
-
     function renderGames() {
       const group = AGE_GROUPS.find(g => g.key === age) || AGE_GROUPS[0];
       const list = GAMES.filter(g =>
@@ -297,7 +286,6 @@
       list.forEach(game => {
         const card = el('a', 'game-card');
         card.href = game.file;
-        if (isNew(game)) card.appendChild(el('span', 'new-badge', 'חדש!'));
 
         const top = el('div');
         top.appendChild(el('div', 'game-icon', game.icon));
@@ -315,7 +303,7 @@
       });
 
       if (list.length === 0) {
-        grid.appendChild(el('div', 'empty', '🙈 עוד אין משחקים כאלה – נסו נושא או גיל אחר. משחקים חדשים בדרך!'));
+        grid.appendChild(el('div', 'empty', '🙈 עוד אין משחקים כאלה – נסו נושא או גיל אחר.'));
       }
       document.getElementById('count').textContent =
         list.length === GAMES.length ? `${GAMES.length} משחקים` : `מציג ${list.length} מתוך ${GAMES.length} משחקים`;
@@ -388,6 +376,7 @@
     // First visit: ask who is playing.
     if (Berries.list().length === 0) openDlg();
 
+    document.getElementById('version').textContent = `גרסה ${ltr(VERSION)}`;
     renderFilters();
     renderGames();
   </script>
