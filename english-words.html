@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מילים באנגלית · Berries</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      color: #1e293b;
+      text-align: center;
+    }
+    .top-bar {
+      max-width: 680px;
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-btn, .sound-btn {
+      text-decoration: none;
+      background: #ffffff;
+      color: #0369a1;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 0;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .stats-pill {
+      background: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #b45309;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    h1 { font-size: 2.1rem; color: #0369a1; margin-bottom: 6px; }
+    .subtitle { color: #475569; margin-bottom: 16px; font-size: 1.05rem; }
+    .topics {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .topic-btn {
+      border: 2px solid #0284c7;
+      background: #ffffff;
+      color: #0284c7;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .topic-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .card {
+      max-width: 580px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 28px 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+    }
+    .emoji-box {
+      font-size: 5.5rem;
+      line-height: 1.1;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+    .word-row {
+      --tile: 56px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 22px;
+      direction: ltr;
+    }
+    .letter-tile {
+      width: var(--tile);
+      height: calc(var(--tile) * 1.14);
+      flex: none;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--tile) * 0.55);
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .lang-row .topic-btn { border-color: #db2777; color: #be185d; }
+    .lang-row .topic-btn.active { background: #db2777; color: #fff; }
+    .say-btn {
+      border: 0; background: #ede9fe; color: #5b21b6; border-radius: 999px; font-size: 1.05rem; font-weight: 700;
+      padding: 8px 18px; cursor: pointer; margin: -6px 0 16px;
+    }
+    .word-choices { grid-template-columns: repeat(2, 1fr); }
+    .word-choices .choice-btn { font-size: 1.5rem; direction: ltr; height: 60px; }
+    .letter-tile.missing {
+      background: #fef9c3;
+      border: 3px dashed #eab308;
+      color: #ca8a04;
+    }
+    .letter-tile.solved {
+      background: #dcfce7;
+      border: 3px solid #22c55e;
+      color: #166534;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+    .choice-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: 0;
+      border-radius: 16px;
+      height: 68px;
+      font-size: 2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(2, 132, 199, 0.25);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .choice-btn:hover:not(:disabled) { transform: translateY(-2px); background: #0369a1; }
+    .choice-btn.wrong { background: #ef4444; box-shadow: none; }
+    .choice-btn.correct { background: #16a34a; box-shadow: none; }
+    .feedback {
+      min-height: 30px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 10px;
+    }
+    .hint-box {
+      font-size: 0.95rem;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 8px 14px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .next-btn {
+      background: #16a34a;
+      color: #ffffff;
+      border: 0;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a class="back-btn" href="index.html">🏠 לתפריט הראשי</a>
+    <div class="stats-pill" id="starsPill" data-berries="short">🫐 0</div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊 צליל פעיל</button>
+  </div>
+
+  <h1>🇬🇧 מילים באנגלית</h1>
+  <p class="subtitle" id="subtitle">איזו אות חסרה בתחילת המילה באנגלית?</p>
+
+  <div class="topics lang-row" id="modeRow">
+    <button class="topic-btn" data-mode="first" onclick="setMode('first')">🔤 האות הראשונה</button>
+    <button class="topic-btn" data-mode="missing" onclick="setMode('missing')">❓ האות החסרה</button>
+    <button class="topic-btn" data-mode="word" onclick="setMode('word')">📖 איזו מילה?</button>
+  </div>
+
+  <div class="topics" id="topicRow">
+    <button class="topic-btn active" onclick="setTopic('all', this)">🌟 הכל</button>
+    <button class="topic-btn" onclick="setTopic('animals', this)">🦁 חיות</button>
+    <button class="topic-btn" onclick="setTopic('food', this)">🍎 אוכל</button>
+    <button class="topic-btn" onclick="setTopic('nature', this)">🌈 חפצים וטבע</button>
+  </div>
+
+  <div class="card">
+    <div class="emoji-box" id="emojiBox">🐱</div>
+    <button class="say-btn" id="sayBtn" type="button" onclick="sayWord()">🔊 שמעו את המילה</button>
+    <div class="word-row" id="wordRow"></div>
+    <div class="choices" id="choicesBox"></div>
+    <div id="hintArea"></div>
+    <div class="feedback" id="feedback">בחרו את התשובה!</div>
+    <button class="next-btn" id="nextBtn" style="display:none" onclick="nextWord()">המילה הבאה ⬅️</button>
+  </div>
+
+  <script src="berries.js"></script>
+  <script>
+    const EN_WORDS = [
+      { word: 'cat', emoji: '🐱', cat: 'animals', he: 'חתול' },
+      { word: 'dog', emoji: '🐶', cat: 'animals', he: 'כלב' },
+      { word: 'lion', emoji: '🦁', cat: 'animals', he: 'אריה' },
+      { word: 'elephant', emoji: '🐘', cat: 'animals', he: 'פיל' },
+      { word: 'fish', emoji: '🐟', cat: 'animals', he: 'דג' },
+      { word: 'bee', emoji: '🐝', cat: 'animals', he: 'דבורה' },
+      { word: 'frog', emoji: '🐸', cat: 'animals', he: 'צפרדע' },
+      { word: 'horse', emoji: '🐴', cat: 'animals', he: 'סוס' },
+      { word: 'monkey', emoji: '🐵', cat: 'animals', he: 'קוף' },
+      { word: 'owl', emoji: '🦉', cat: 'animals', he: 'ינשוף' },
+      { word: 'pig', emoji: '🐷', cat: 'animals', he: 'חזיר' },
+      { word: 'rabbit', emoji: '🐰', cat: 'animals', he: 'ארנב' },
+      { word: 'turtle', emoji: '🐢', cat: 'animals', he: 'צב' },
+      { word: 'zebra', emoji: '🦓', cat: 'animals', he: 'זברה' },
+      { word: 'duck', emoji: '🦆', cat: 'animals', he: 'ברווז' },
+      { word: 'cow', emoji: '🐮', cat: 'animals', he: 'פרה' },
+      { word: 'giraffe', emoji: '🦒', cat: 'animals', he: "ג'ירפה" },
+      { word: 'snake', emoji: '🐍', cat: 'animals', he: 'נחש' },
+      { word: 'bear', emoji: '🐻', cat: 'animals', he: 'דוב' },
+
+      { word: 'apple', emoji: '🍎', cat: 'food', he: 'תפוח' },
+      { word: 'banana', emoji: '🍌', cat: 'food', he: 'בננה' },
+      { word: 'grapes', emoji: '🍇', cat: 'food', he: 'ענבים' },
+      { word: 'lemon', emoji: '🍋', cat: 'food', he: 'לימון' },
+      { word: 'orange', emoji: '🍊', cat: 'food', he: 'תפוז' },
+      { word: 'carrot', emoji: '🥕', cat: 'food', he: 'גזר' },
+      { word: 'corn', emoji: '🌽', cat: 'food', he: 'תירס' },
+      { word: 'pear', emoji: '🍐', cat: 'food', he: 'אגס' },
+      { word: 'tomato', emoji: '🍅', cat: 'food', he: 'עגבנייה' },
+      { word: 'cherry', emoji: '🍒', cat: 'food', he: 'דובדבן' },
+      { word: 'egg', emoji: '🥚', cat: 'food', he: 'ביצה' },
+      { word: 'bread', emoji: '🍞', cat: 'food', he: 'לחם' },
+      { word: 'watermelon', emoji: '🍉', cat: 'food', he: 'אבטיח' },
+      { word: 'pizza', emoji: '🍕', cat: 'food', he: 'פיצה' },
+      { word: 'milk', emoji: '🥛', cat: 'food', he: 'חלב' },
+      { word: 'honey', emoji: '🍯', cat: 'food', he: 'דבש' },
+
+      { word: 'sun', emoji: '☀️', cat: 'nature', he: 'שמש' },
+      { word: 'moon', emoji: '🌙', cat: 'nature', he: 'ירח' },
+      { word: 'star', emoji: '⭐', cat: 'nature', he: 'כוכב' },
+      { word: 'house', emoji: '🏠', cat: 'nature', he: 'בית' },
+      { word: 'book', emoji: '📖', cat: 'nature', he: 'ספר' },
+      { word: 'train', emoji: '🚂', cat: 'nature', he: 'רכבת' },
+      { word: 'ball', emoji: '⚽', cat: 'nature', he: 'כדור' },
+      { word: 'tree', emoji: '🌳', cat: 'nature', he: 'עץ' },
+      { word: 'flower', emoji: '🌻', cat: 'nature', he: 'פרח' },
+      { word: 'car', emoji: '🚗', cat: 'nature', he: 'מכונית' },
+      { word: 'kite', emoji: '🪁', cat: 'nature', he: 'עפיפון' },
+      { word: 'umbrella', emoji: '☂️', cat: 'nature', he: 'מטרייה' },
+      { word: 'key', emoji: '🔑', cat: 'nature', he: 'מפתח' },
+      { word: 'boat', emoji: '⛵', cat: 'nature', he: 'סירה' },
+      { word: 'hat', emoji: '🎩', cat: 'nature', he: 'כובע' },
+      { word: 'rainbow', emoji: '🌈', cat: 'nature', he: 'קשת' },
+      { word: 'queen', emoji: '👸', cat: 'nature', he: 'מלכה' },
+      { word: 'violin', emoji: '🎻', cat: 'nature', he: 'כינור' },
+      { word: 'nose', emoji: '👃', cat: 'nature', he: 'אף' },
+      { word: 'gift', emoji: '🎁', cat: 'nature', he: 'מתנה' }
+    ];
+    const EN_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+    const TOPIC_LABELS = { all: 'הכל', animals: 'חיות', food: 'אוכל', nature: 'חפצים וטבע' };
+    const MODES = {
+      first:   { label: 'האות הראשונה', subtitle: 'איזו אות חסרה בתחילת המילה באנגלית?', ask: 'בחרו את האות הראשונה של המילה!' },
+      missing: { label: 'האות החסרה',   subtitle: 'איזו אות חסרה במילה באנגלית?',        ask: 'איזו אות חסרה? בחרו אותה!' },
+      word:    { label: 'איזו מילה?',   subtitle: 'איך אומרים את התמונה באנגלית?',      ask: 'בחרו את המילה הנכונה באנגלית!' }
+    };
+    let currentTopic = 'all';
+    let mode = 'first';
+    try { const m = localStorage.getItem('english_words_mode'); if (MODES[m]) mode = m; } catch (e) {}
+
+    let currentItem = null;
+    let gap = 0;          // which letter is hidden (first / missing modes)
+    let lastWord = '';
+    let solved = false;
+    let mistakes = 0;
+    let soundOn = true;
+    let audioCtx = null;
+
+    // ---------- speech ----------
+    function sayWord() {
+      if (!currentItem || !('speechSynthesis' in window)) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(currentItem.word);
+        u.lang = 'en-US';
+        const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith('en'));
+        if (v) u.voice = v;
+        u.rate = 0.8;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const ctx = audioCtx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊 צליל פעיל' : '🔇 מושתק';
+    }
+
+    function berryInfo() {
+      return { level: `${MODES[mode].label} · ${TOPIC_LABELS[currentTopic]}`, q: currentItem.word };
+    }
+
+    function setMode(m) {
+      mode = m;
+      try { localStorage.setItem('english_words_mode', m); } catch (e) {}
+      document.querySelectorAll('#modeRow .topic-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+      document.getElementById('subtitle').textContent = MODES[m].subtitle;
+      nextWord();
+    }
+
+    function setTopic(topic, btn) {
+      currentTopic = topic;
+      document.querySelectorAll('#topicRow .topic-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      nextWord();
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pool() {
+      return currentTopic === 'all' ? EN_WORDS : EN_WORDS.filter(w => w.cat === currentTopic);
+    }
+
+    function nextWord() {
+      const list = pool();
+      let candidate = list[Math.floor(Math.random() * list.length)];
+      if (list.length > 1 && candidate.word === lastWord) {
+        candidate = list.find(w => w.word !== lastWord) || candidate;
+      }
+      currentItem = candidate;
+      lastWord = candidate.word;
+      solved = false;
+      mistakes = 0;
+      // "missing" hides any letter but the first, so it differs from the first-letter mode.
+      gap = mode === 'missing' ? 1 + Math.floor(Math.random() * (candidate.word.length - 1)) : 0;
+
+      document.getElementById('emojiBox').textContent = candidate.emoji;
+      document.getElementById('hintArea').innerHTML = '';
+      document.getElementById('feedback').textContent = MODES[mode].ask;
+      document.getElementById('nextBtn').style.display = 'none';
+
+      renderWord(false);
+      renderChoices();
+    }
+
+    function renderWord(isSolved) {
+      const row = document.getElementById('wordRow');
+      if (mode === 'word' && !isSolved) { row.innerHTML = ''; return; }
+      const letters = Array.from(currentItem.word);
+      const room = Math.max(200, row.clientWidth || 300);
+      row.style.setProperty('--tile', Math.min(56, Math.floor((room - (letters.length - 1) * 6) / letters.length)) + 'px');
+      row.innerHTML = letters.map((ch, idx) => {
+        if (mode !== 'word' && idx === gap) {
+          return isSolved
+            ? `<div class="letter-tile solved">${ch}</div>`
+            : `<div class="letter-tile missing">?</div>`;
+        }
+        return `<div class="letter-tile${mode === 'word' ? ' solved' : ''}">${ch}</div>`;
+      }).join('');
+    }
+
+    function correctAnswer() {
+      return mode === 'word' ? currentItem.word : currentItem.word[gap];
+    }
+
+    function renderChoices() {
+      const correct = correctAnswer();
+      let options;
+      if (mode === 'word') {
+        const others = shuffle(EN_WORDS.filter(w => w.word !== correct && w.cat === currentItem.cat)).slice(0, 3).map(w => w.word);
+        options = shuffle([correct, ...others]);
+      } else {
+        // Letters that would also make a real word here would be unfair, so they are left out.
+        const fits = l => EN_WORDS.some(w => w.word === currentItem.word.slice(0, gap) + l + currentItem.word.slice(gap + 1));
+        options = shuffle([correct, ...shuffle(EN_LETTERS.filter(l => l !== correct && !fits(l))).slice(0, 3)]);
+      }
+      const box = document.getElementById('choicesBox');
+      box.className = 'choices' + (mode === 'word' ? ' word-choices' : '');
+      box.innerHTML = '';
+      options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.textContent = opt;
+        b.onclick = () => guess(opt, b);
+        box.appendChild(b);
+      });
+    }
+
+    function guess(answer, btn) {
+      if (solved) return;
+      if (answer === correctAnswer()) {
+        solved = true;
+        btn.classList.add('correct');
+        renderWord(true);
+        Berries.add(1, berryInfo());
+        sayWord();
+        playTone(523.25, 0.15);
+        setTimeout(() => playTone(659.25, 0.25), 120);
+        document.getElementById('feedback').textContent =
+          `🎉 כל הכבוד! המילה היא "${currentItem.word}" (${currentItem.he}). קיבלתם אוכמנייה 🫐`;
+        document.getElementById('nextBtn').style.display = 'inline-block';
+      } else {
+        mistakes++;
+        const lost = mistakes === 1 ? Berries.add(-1, berryInfo()) : 0;
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        playTone(220, 0.2, 'sawtooth');
+        document.getElementById('feedback').textContent = 'לא בדיוק, נסו שוב!' + (lost ? ' (הפסדתם אוכמנייה אחת)' : '');
+        document.getElementById('hintArea').innerHTML =
+          `<div class="hint-box">💡 בעברית: ${currentItem.he}. לחצו על 🔊 ושמעו את המילה</div>`;
+      }
+    }
+
+    window.__englishWords = { get item() { return currentItem; }, get answer() { return correctAnswer(); }, get mode() { return mode; }, setMode };
+    setMode(mode);
+  </script>
+  <p class="copyright" style="margin:28px 0 0;font-size:0.85rem;color:#6b4a6e;text-align:center;opacity:.85">© כל הזכויות שמורות לרועי צוברי</p>
+</body>
+</html>

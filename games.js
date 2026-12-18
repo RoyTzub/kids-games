@@ -10,12 +10,16 @@
 //  description – one short sentence about the game
 //  subject     – one of the keys in SUBJECTS below
 //  ages        – [youngest, oldest] age the game suits
-//  added       – the date you added it ("YYYY-MM-DD"); new games get a "חדש!" badge for 30 days
+//  added       – the date you added it ("YYYY-MM-DD")
 // =====================================================================
+
+// The site's version, shown at the bottom of the main page.
+// Raise it with every update you publish: 1.4 → 1.5 → 1.6 …
+const VERSION = '1.4';
 
 const SUBJECTS = {
   math:    { label: 'חשבון',  icon: '🔢' },
-  reading: { label: 'קריאה',  icon: '🔤' },
+  reading: { label: 'שפה',    icon: '🔤' },
   english: { label: 'אנגלית', icon: '🇬🇧' },
   logic:   { label: 'חשיבה',  icon: '🧩' },
   other:   { label: 'כללי',   icon: '🎨' }
@@ -35,7 +39,7 @@ const GAMES = [
     file: 'first-letter.html',
     icon: '🔤🍎',
     title: 'האות הראשונה',
-    description: 'זהו את האות החסרה בתחילת המילה – בעברית ובאנגלית, עם חיות, פירות וטבע',
+    description: 'זהו את האות החסרה בתחילת המילה – עם חיות, פירות וטבע',
     subject: 'reading',
     ages: [4, 7],
     added: '2026-12-11'
@@ -75,5 +79,14 @@ const GAMES = [
     subject: 'math',
     ages: [8, 9],
     added: '2026-12-15'
+  },
+  {
+    file: 'english-words.html',
+    icon: '🇬🇧🍎',
+    title: 'מילים באנגלית',
+    description: 'האות הראשונה, האות החסרה ובחירת המילה הנכונה באנגלית',
+    subject: 'english',
+    ages: [6, 9],
+    added: '2026-12-18'
   }
 ];
