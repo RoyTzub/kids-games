@@ -1,6 +1,6 @@
 # 🍓🫐 Berries - משחקי פירות יער
 
-**Version 1.5** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
+**Version 1.6** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -14,7 +14,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | 👂🔢 איזה מספר שמעתי? | `hear-number.html` | Math (numbers to 20, spoken) | 4–5 |
 | 👂🔤 איזו אות שמעתי? | `hear-letter.html` | Language (Hebrew + English letters, spoken) | 4–6 |
 | 📝✏️ חשבון כיתה ג' | `math-grade3.html` | Math (grade 3 test review: words, sequences, place value, rounding, angles) | 8–9 |
-| 🇬🇧🍎 מילים באנגלית | `english-words.html` | English (first letter, missing letter, pick the word) | 6–9 |
+| 🇬🇧🍎 מילים באנגלית | `english-words.html` | English (1,100+ words in 3 levels and 15 topics: first letter, missing letter, pick the word) | 6–9 |
 | 🎓📐 חשבון כיתה ה' | `math-grade5.html` | Math (grade 5 test review: large numbers, column arithmetic, long division, fractions, quadrilaterals) | 10–11 |
 
 **For parents:** `stats.html` shows what each blueberry was earned or lost on, by game and level, and lets you stop counting a level that is too easy.
@@ -26,6 +26,10 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 - The score is **blueberries 🫐**, kept per player by `berries.js`: a correct answer adds one, the first mistake in a question takes one away (never below 0).
 - Every blueberry is kept in the player's history (game, level, question), shown on `stats.html`; a level marked "not counted" is taken out of the total, now and for new answers.
 - Players (name + animal) and their blueberries are saved in the browser of each device (`localStorage`, key `berry_profiles`), so nothing is sent anywhere.
+
+## How to add English words
+
+The words of `english-words.html` are in `english-words-data.js`, one word per line (`english | עברית | picture`), under a topic and a level. The top of the file explains the format.
 
 ## How to add a new game
 

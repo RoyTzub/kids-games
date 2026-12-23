@@ -15,7 +15,7 @@
 
 // The site's version, shown at the bottom of the main page.
 // Raise it with every update you publish: 1.4 → 1.5 → 1.6 …
-const VERSION = '1.5';
+const VERSION = '1.6';
 
 const SUBJECTS = {
   math:    { label: 'חשבון',  icon: '🔢' },
@@ -84,7 +84,7 @@ const GAMES = [
     file: 'english-words.html',
     icon: '🇬🇧🍎',
     title: 'מילים באנגלית',
-    description: 'האות הראשונה, האות החסרה ובחירת המילה הנכונה באנגלית',
+    description: 'יותר מ-1,000 מילים ב-3 רמות: האות הראשונה, האות החסרה ובחירת המילה הנכונה',
     subject: 'english',
     ages: [6, 9],
     added: '2026-12-18'
