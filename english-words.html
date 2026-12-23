@@ -106,12 +106,24 @@
     }
     .lang-row .topic-btn { border-color: #db2777; color: #be185d; }
     .lang-row .topic-btn.active { background: #db2777; color: #fff; }
+    .level-row .topic-btn { border-color: #d97706; color: #b45309; }
+    .level-row .topic-btn.active { background: #d97706; color: #fff; }
+    .topic-row { max-width: 860px; margin-left: auto; margin-right: auto; }
+    @media (max-width: 640px) {
+      .topics { gap: 6px; margin-bottom: 12px; }
+      .topic-btn { font-size: 0.78rem; padding: 7px 8px; }
+      /* One line that scrolls sideways, so the picture stays high on the screen. */
+      .topic-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+      .topic-row .topic-btn { flex: none; }
+    }
+    .he-word { font-size: 2.2rem; font-weight: 800; line-height: 1.25; margin: -6px 0 18px; }
+    .he-word.alone { font-size: 2.8rem; margin: 14px 0 28px; }
     .say-btn {
       border: 0; background: #ede9fe; color: #5b21b6; border-radius: 999px; font-size: 1.05rem; font-weight: 700;
       padding: 8px 18px; cursor: pointer; margin: -6px 0 16px;
     }
-    .word-choices { grid-template-columns: repeat(2, 1fr); }
-    .word-choices .choice-btn { font-size: 1.5rem; direction: ltr; height: 60px; }
+    .choices.word-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .word-choices .choice-btn { font-size: clamp(1.15rem, 5.4vw, 1.5rem); direction: ltr; height: 60px; padding: 0 4px; }
     .letter-tile.missing {
       background: #fef9c3;
       border: 3px dashed #eab308;
@@ -190,15 +202,18 @@
     <button class="topic-btn" data-mode="word" onclick="setMode('word')">📖 איזו מילה?</button>
   </div>
 
-  <div class="topics" id="topicRow">
-    <button class="topic-btn active" onclick="setTopic('all', this)">🌟 הכל</button>
-    <button class="topic-btn" onclick="setTopic('animals', this)">🦁 חיות</button>
-    <button class="topic-btn" onclick="setTopic('food', this)">🍎 אוכל</button>
-    <button class="topic-btn" onclick="setTopic('nature', this)">🌈 חפצים וטבע</button>
+  <div class="topics level-row" id="levelRow">
+    <button class="topic-btn" data-level="1" onclick="setLevel('1')">⭐ קל</button>
+    <button class="topic-btn" data-level="2" onclick="setLevel('2')">⭐⭐ בינוני</button>
+    <button class="topic-btn" data-level="3" onclick="setLevel('3')">⭐⭐⭐ קשה</button>
+    <button class="topic-btn" data-level="all" onclick="setLevel('all')">🎲 כל הרמות</button>
   </div>
+
+  <div class="topics topic-row" id="topicRow"></div>
 
   <div class="card">
     <div class="emoji-box" id="emojiBox">🐱</div>
+    <div class="he-word" id="heWord" style="display:none"></div>
     <button class="say-btn" id="sayBtn" type="button" onclick="sayWord()">🔊 שמעו את המילה</button>
     <div class="word-row" id="wordRow"></div>
     <div class="choices" id="choicesBox"></div>
@@ -208,76 +223,41 @@
   </div>
 
   <script src="berries.js"></script>
+  <script src="english-words-data.js"></script>
   <script>
-    const EN_WORDS = [
-      { word: 'cat', emoji: '🐱', cat: 'animals', he: 'חתול' },
-      { word: 'dog', emoji: '🐶', cat: 'animals', he: 'כלב' },
-      { word: 'lion', emoji: '🦁', cat: 'animals', he: 'אריה' },
-      { word: 'elephant', emoji: '🐘', cat: 'animals', he: 'פיל' },
-      { word: 'fish', emoji: '🐟', cat: 'animals', he: 'דג' },
-      { word: 'bee', emoji: '🐝', cat: 'animals', he: 'דבורה' },
-      { word: 'frog', emoji: '🐸', cat: 'animals', he: 'צפרדע' },
-      { word: 'horse', emoji: '🐴', cat: 'animals', he: 'סוס' },
-      { word: 'monkey', emoji: '🐵', cat: 'animals', he: 'קוף' },
-      { word: 'owl', emoji: '🦉', cat: 'animals', he: 'ינשוף' },
-      { word: 'pig', emoji: '🐷', cat: 'animals', he: 'חזיר' },
-      { word: 'rabbit', emoji: '🐰', cat: 'animals', he: 'ארנב' },
-      { word: 'turtle', emoji: '🐢', cat: 'animals', he: 'צב' },
-      { word: 'zebra', emoji: '🦓', cat: 'animals', he: 'זברה' },
-      { word: 'duck', emoji: '🦆', cat: 'animals', he: 'ברווז' },
-      { word: 'cow', emoji: '🐮', cat: 'animals', he: 'פרה' },
-      { word: 'giraffe', emoji: '🦒', cat: 'animals', he: "ג'ירפה" },
-      { word: 'snake', emoji: '🐍', cat: 'animals', he: 'נחש' },
-      { word: 'bear', emoji: '🐻', cat: 'animals', he: 'דוב' },
-
-      { word: 'apple', emoji: '🍎', cat: 'food', he: 'תפוח' },
-      { word: 'banana', emoji: '🍌', cat: 'food', he: 'בננה' },
-      { word: 'grapes', emoji: '🍇', cat: 'food', he: 'ענבים' },
-      { word: 'lemon', emoji: '🍋', cat: 'food', he: 'לימון' },
-      { word: 'orange', emoji: '🍊', cat: 'food', he: 'תפוז' },
-      { word: 'carrot', emoji: '🥕', cat: 'food', he: 'גזר' },
-      { word: 'corn', emoji: '🌽', cat: 'food', he: 'תירס' },
-      { word: 'pear', emoji: '🍐', cat: 'food', he: 'אגס' },
-      { word: 'tomato', emoji: '🍅', cat: 'food', he: 'עגבנייה' },
-      { word: 'cherry', emoji: '🍒', cat: 'food', he: 'דובדבן' },
-      { word: 'egg', emoji: '🥚', cat: 'food', he: 'ביצה' },
-      { word: 'bread', emoji: '🍞', cat: 'food', he: 'לחם' },
-      { word: 'watermelon', emoji: '🍉', cat: 'food', he: 'אבטיח' },
-      { word: 'pizza', emoji: '🍕', cat: 'food', he: 'פיצה' },
-      { word: 'milk', emoji: '🥛', cat: 'food', he: 'חלב' },
-      { word: 'honey', emoji: '🍯', cat: 'food', he: 'דבש' },
-
-      { word: 'sun', emoji: '☀️', cat: 'nature', he: 'שמש' },
-      { word: 'moon', emoji: '🌙', cat: 'nature', he: 'ירח' },
-      { word: 'star', emoji: '⭐', cat: 'nature', he: 'כוכב' },
-      { word: 'house', emoji: '🏠', cat: 'nature', he: 'בית' },
-      { word: 'book', emoji: '📖', cat: 'nature', he: 'ספר' },
-      { word: 'train', emoji: '🚂', cat: 'nature', he: 'רכבת' },
-      { word: 'ball', emoji: '⚽', cat: 'nature', he: 'כדור' },
-      { word: 'tree', emoji: '🌳', cat: 'nature', he: 'עץ' },
-      { word: 'flower', emoji: '🌻', cat: 'nature', he: 'פרח' },
-      { word: 'car', emoji: '🚗', cat: 'nature', he: 'מכונית' },
-      { word: 'kite', emoji: '🪁', cat: 'nature', he: 'עפיפון' },
-      { word: 'umbrella', emoji: '☂️', cat: 'nature', he: 'מטרייה' },
-      { word: 'key', emoji: '🔑', cat: 'nature', he: 'מפתח' },
-      { word: 'boat', emoji: '⛵', cat: 'nature', he: 'סירה' },
-      { word: 'hat', emoji: '🎩', cat: 'nature', he: 'כובע' },
-      { word: 'rainbow', emoji: '🌈', cat: 'nature', he: 'קשת' },
-      { word: 'queen', emoji: '👸', cat: 'nature', he: 'מלכה' },
-      { word: 'violin', emoji: '🎻', cat: 'nature', he: 'כינור' },
-      { word: 'nose', emoji: '👃', cat: 'nature', he: 'אף' },
-      { word: 'gift', emoji: '🎁', cat: 'nature', he: 'מתנה' }
-    ];
     const EN_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
-    const TOPIC_LABELS = { all: 'הכל', animals: 'חיות', food: 'אוכל', nature: 'חפצים וטבע' };
+    const TOPICS = {
+      all:       { icon: '🌟', label: 'הכל' },
+      animals:   { icon: '🦁', label: 'חיות' },
+      food:      { icon: '🍎', label: 'אוכל' },
+      nature:    { icon: '🌈', label: 'חפצים וטבע' },
+      body:      { icon: '✋', label: 'הגוף' },
+      people:    { icon: '👪', label: 'אנשים' },
+      home:      { icon: '🏠', label: 'בבית' },
+      clothes:   { icon: '👕', label: 'בגדים' },
+      school:    { icon: '🎒', label: 'בית ספר' },
+      places:    { icon: '🏰', label: 'מקומות' },
+      transport: { icon: '🚗', label: 'תחבורה' },
+      play:      { icon: '⚽', label: 'משחק ומוזיקה' },
+      actions:   { icon: '🏃', label: 'פעולות' },
+      describe:  { icon: '🎨', label: 'צבעים ותארים' },
+      time:      { icon: '🔢', label: 'מספרים וזמן' },
+      little:    { icon: '💬', label: 'מילים קטנות' }
+    };
+    const LEVELS = { 1: 'קל', 2: 'בינוני', 3: 'קשה', all: 'כל הרמות' };
+    // Every word in lower case, plus British spellings that differ by one letter: used to
+    // leave out letters that would also be right.
+    const KNOWN = new Set([...EN_WORDS.map(w => w.word.toLowerCase()), 'grey', 'pyjamas']);
     const MODES = {
       first:   { label: 'האות הראשונה', subtitle: 'איזו אות חסרה בתחילת המילה באנגלית?', ask: 'בחרו את האות הראשונה של המילה!' },
       missing: { label: 'האות החסרה',   subtitle: 'איזו אות חסרה במילה באנגלית?',        ask: 'איזו אות חסרה? בחרו אותה!' },
-      word:    { label: 'איזו מילה?',   subtitle: 'איך אומרים את התמונה באנגלית?',      ask: 'בחרו את המילה הנכונה באנגלית!' }
+      word:    { label: 'איזו מילה?',   subtitle: 'איך אומרים את זה באנגלית?',          ask: 'בחרו את המילה הנכונה באנגלית!' }
     };
     let currentTopic = 'all';
     let mode = 'first';
+    let level = '1';
     try { const m = localStorage.getItem('english_words_mode'); if (MODES[m]) mode = m; } catch (e) {}
+    try { const l = localStorage.getItem('english_words_level'); if (LEVELS[l]) level = l; } catch (e) {}
 
     let currentItem = null;
     let gap = 0;          // which letter is hidden (first / missing modes)
@@ -326,7 +306,9 @@
     }
 
     function berryInfo() {
-      return { level: `${MODES[mode].label} · ${TOPIC_LABELS[currentTopic]}`, q: currentItem.word };
+      // The easy level keeps the name used before there were levels, so the parents' stats carry on.
+      const hardness = level === '1' ? '' : ` · ${LEVELS[level]}`;
+      return { level: `${MODES[mode].label} · ${TOPICS[currentTopic].label}${hardness}`, q: currentItem.word };
     }
 
     function setMode(m) {
@@ -337,11 +319,26 @@
       nextWord();
     }
 
-    function setTopic(topic, btn) {
-      currentTopic = topic;
-      document.querySelectorAll('#topicRow .topic-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function markLevel() {
+      document.querySelectorAll('#levelRow .topic-btn').forEach(b => b.classList.toggle('active', b.dataset.level === level));
+    }
+
+    function setLevel(l) {
+      level = l;
+      try { localStorage.setItem('english_words_level', l); } catch (e) {}
+      markLevel();
       nextWord();
+    }
+
+    function setTopic(topic) {
+      currentTopic = topic;
+      document.querySelectorAll('#topicRow .topic-btn').forEach(b => b.classList.toggle('active', b.dataset.topic === topic));
+      nextWord();
+    }
+
+    function renderTopics() {
+      document.getElementById('topicRow').innerHTML = Object.entries(TOPICS).map(([key, t]) =>
+        `<button class="topic-btn${key === currentTopic ? ' active' : ''}" data-topic="${key}" onclick="setTopic('${key}')">${t.icon} ${t.label}</button>`).join('');
     }
 
     function shuffle(arr) {
@@ -354,7 +351,8 @@
     }
 
     function pool() {
-      return currentTopic === 'all' ? EN_WORDS : EN_WORDS.filter(w => w.cat === currentTopic);
+      return EN_WORDS.filter(w =>
+        (currentTopic === 'all' || w.cat === currentTopic) && (level === 'all' || w.level === Number(level)));
     }
 
     function nextWord() {
@@ -370,7 +368,13 @@
       // "missing" hides any letter but the first, so it differs from the first-letter mode.
       gap = mode === 'missing' ? 1 + Math.floor(Math.random() * (candidate.word.length - 1)) : 0;
 
-      document.getElementById('emojiBox').textContent = candidate.emoji;
+      const emojiBox = document.getElementById('emojiBox');
+      emojiBox.textContent = candidate.emoji;
+      emojiBox.style.display = candidate.emoji ? '' : 'none';
+      const heWord = document.getElementById('heWord');
+      heWord.textContent = candidate.he;
+      heWord.style.display = candidate.showHe ? '' : 'none';
+      heWord.classList.toggle('alone', !candidate.emoji);
       document.getElementById('hintArea').innerHTML = '';
       document.getElementById('feedback').textContent = MODES[mode].ask;
       document.getElementById('nextBtn').style.display = 'none';
@@ -403,12 +407,17 @@
       const correct = correctAnswer();
       let options;
       if (mode === 'word') {
-        const others = shuffle(EN_WORDS.filter(w => w.word !== correct && w.cat === currentItem.cat)).slice(0, 3).map(w => w.word);
+        const similar = new Set(SIMILAR.filter(g => g.includes(correct)).flat());
+        const others = shuffle(EN_WORDS.filter(w => w.word !== correct && w.cat === currentItem.cat
+          && w.level <= Math.max(2, currentItem.level) && !similar.has(w.word))).slice(0, 3).map(w => w.word);
         options = shuffle([correct, ...others]);
       } else {
         // Letters that would also make a real word here would be unfair, so they are left out.
-        const fits = l => EN_WORDS.some(w => w.word === currentItem.word.slice(0, gap) + l + currentItem.word.slice(gap + 1));
-        options = shuffle([correct, ...shuffle(EN_LETTERS.filter(l => l !== correct && !fits(l))).slice(0, 3)]);
+        const fits = l => KNOWN.has((currentItem.word.slice(0, gap) + l + currentItem.word.slice(gap + 1)).toLowerCase());
+        const letters = shuffle(EN_LETTERS.filter(l => l !== correct.toLowerCase() && !fits(l))).slice(0, 3);
+        // Days, months and languages start with a capital letter, so all the choices do too.
+        const capital = correct !== correct.toLowerCase();
+        options = shuffle([correct, ...letters.map(l => capital ? l.toUpperCase() : l)]);
       }
       const box = document.getElementById('choicesBox');
       box.className = 'choices' + (mode === 'word' ? ' word-choices' : '');
@@ -443,11 +452,13 @@
         playTone(220, 0.2, 'sawtooth');
         document.getElementById('feedback').textContent = 'לא בדיוק, נסו שוב!' + (lost ? ' (הפסדתם אוכמנייה אחת)' : '');
         document.getElementById('hintArea').innerHTML =
-          `<div class="hint-box">💡 בעברית: ${currentItem.he}. לחצו על 🔊 ושמעו את המילה</div>`;
+          `<div class="hint-box">💡 ${currentItem.showHe ? '' : `בעברית: ${currentItem.he}. `}לחצו על 🔊 ושמעו את המילה</div>`;
       }
     }
 
-    window.__englishWords = { get item() { return currentItem; }, get answer() { return correctAnswer(); }, get mode() { return mode; }, setMode };
+    window.__englishWords = { get item() { return currentItem; }, get answer() { return correctAnswer(); }, get mode() { return mode; }, setMode, setLevel, setTopic };
+    renderTopics();
+    markLevel();
     setMode(mode);
   </script>
   <p class="copyright" style="margin:28px 0 0;font-size:0.85rem;color:#6b4a6e;text-align:center;opacity:.85">© כל הזכויות שמורות לרועי צוברי</p>
