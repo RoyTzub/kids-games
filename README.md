@@ -1,6 +1,6 @@
 # 🍓🫐 Berries - משחקי פירות יער
 
-**Version 1.4** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
+**Version 1.5** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -15,6 +15,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | 👂🔤 איזו אות שמעתי? | `hear-letter.html` | Language (Hebrew + English letters, spoken) | 4–6 |
 | 📝✏️ חשבון כיתה ג' | `math-grade3.html` | Math (grade 3 test review: words, sequences, place value, rounding, angles) | 8–9 |
 | 🇬🇧🍎 מילים באנגלית | `english-words.html` | English (first letter, missing letter, pick the word) | 6–9 |
+| 🎓📐 חשבון כיתה ה' | `math-grade5.html` | Math (grade 5 test review: large numbers, column arithmetic, long division, fractions, quadrilaterals) | 10–11 |
 
 **For parents:** `stats.html` shows what each blueberry was earned or lost on, by game and level, and lets you stop counting a level that is too easy.
 
@@ -51,7 +52,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
    },
    ```
    A new subject? Add it to `SUBJECTS` at the top of `games.js` and a filter button appears by itself.
-3. **Raise the version** in `games.js` (`VERSION = '1.5'` and so on).
+3. **Raise the version** in `games.js` (`VERSION = '1.6'` and so on).
 4. **Upload the files** to GitHub (Add file → Upload files → Commit changes).
    The hosted site rebuilds and updates by itself a minute or two later.
 
