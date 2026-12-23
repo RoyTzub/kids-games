@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>חשבון כיתה ה' · Berries</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #dff6f5 0%, #e0f2fe 55%, #ede9fe 100%);
+      min-height: 100vh;
+      padding: 18px 12px 40px;
+      color: #1e293b;
+      text-align: center;
+      overflow-x: clip;
+    }
+    button { font: inherit; }
+    button:focus-visible, .cell:focus-visible { outline: 4px solid #facc15; outline-offset: 2px; }
+
+    .top-bar { max-width: 680px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; background: #fff; color: #6d28d9; font-weight: 700;
+      padding: 8px 16px; border-radius: 999px; border: 0; font-size: 0.95rem; cursor: pointer;
+      box-shadow: 0 3px 10px rgba(131, 24, 67, 0.10);
+    }
+    .pill.stars { color: #be185d; cursor: default; }
+    h1 { font-size: clamp(1.8rem, 7vw, 2.3rem); color: #0f766e; margin-bottom: 4px; }
+    .subtitle { color: #6b4a6e; margin-bottom: 14px; font-size: 1rem; }
+
+    .row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      border: 2px solid #7c3aed; background: #fff; color: #6d28d9; font-weight: 700; font-size: 0.95rem;
+      padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+    .chip.small { font-size: 0.85rem; padding: 5px 12px; border-color: #db2777; color: #be185d; }
+    .chip.small[aria-pressed="true"] { background: #db2777; color: #fff; }
+
+    .card {
+      max-width: 580px; margin: 8px auto 0; background: #fff; border-radius: 26px;
+      padding: 22px 16px 20px; box-shadow: 0 12px 30px rgba(131, 24, 67, 0.12);
+    }
+    .streak { font-size: 0.9rem; color: #6b4a6e; margin-bottom: 8px; min-height: 1.2em; }
+    .question { font-size: clamp(1.15rem, 4.6vw, 1.4rem); font-weight: 700; line-height: 1.6; margin-bottom: 16px; }
+    .eq { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; font-size: 1.25em; color: #4c1d95; }
+
+    /* multiple choice */
+    .choices { display: grid; gap: 10px; max-width: 360px; margin: 0 auto 12px; }
+    .choice {
+      background: #f5f3ff; border: 2px solid #c4b5fd; color: #3b0764; font-weight: 700; font-size: 1.15rem;
+      border-radius: 16px; padding: 12px; cursor: pointer;
+    }
+    .choice:hover:not(:disabled) { background: #ede9fe; }
+    .choice.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .choice.correct { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .choice.correct .eq { color: #fff; }
+    .choice.wrong .eq { color: #991b1b; }
+    .choices.inline { grid-template-columns: repeat(3, 1fr); }
+    .choices.inline .choice { font-size: 1.6rem; padding: 8px; }
+
+    .feedback { min-height: 30px; font-size: 1.1rem; font-weight: 700; color: #6d28d9; margin: 6px 0 8px; line-height: 1.5; }
+    .feedback.ok { color: #15803d; }
+    .feedback.no { color: #b91c1c; }
+    .hint-box {
+      font-size: 1rem; color: #92400e; background: #fef3c7; padding: 8px 14px; border-radius: 12px;
+      display: inline-block; margin-bottom: 10px; line-height: 1.6; max-width: 100%;
+    }
+    .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 999px; padding: 11px 24px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+    .btn.next { background: #16a34a; color: #fff; }
+    .btn.reveal { background: #fff; color: #6d28d9; border: 2px solid #c4b5fd; }
+
+    /* keypad */
+    .keypad { direction: ltr; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 14px auto 0; }
+    .key {
+      height: 56px; border: 0; border-radius: 14px; background: #7c3aed; color: #fff; font-size: 1.6rem; font-weight: 800;
+      cursor: pointer; box-shadow: 0 4px 0 #5b21b6;
+    }
+    .key:active { transform: translateY(3px); box-shadow: 0 1px 0 #5b21b6; }
+    .key.back { background: #f1f5f9; color: #475569; box-shadow: 0 4px 0 #cbd5e1; }
+    .key.check { background: #16a34a; box-shadow: 0 4px 0 #166534; font-size: 1.15rem; }
+    [hidden] { display: none !important; }
+
+
+    .chip.sec { border-color: #0f766e; color: #0f766e; }
+    .chip.sec[aria-pressed="true"] { background: #0f766e; color: #fff; }
+    .btn.check { background: #0f766e; color: #fff; }
+
+    /* fractions */
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; direction: ltr; unicode-bidi: isolate; font-weight: 800; }
+    .frac > :last-child { border-top: 3px solid currentColor; padding: 2px 5px 0; min-width: 1.4em; text-align: center; }
+    .frac > :first-child { padding: 0 5px 2px; }
+    .frac .sl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* typed answers, one or more */
+    .fields { display: flex; justify-content: center; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin-bottom: 10px; font-size: 1.15rem; font-weight: 700; }
+    .fields.stack { flex-direction: column; }
+    .fields.stack [dir="ltr"] { white-space: nowrap; font-size: clamp(0.85rem, 3.8vw, 1.15rem); }
+    .fields .unit { direction: ltr; display: inline-block; }
+    .fld {
+      direction: ltr; min-width: 74px; min-height: 48px; padding: 4px 10px; border: 3px dashed #a78bfa; border-radius: 12px;
+      background: #faf5ff; color: #3b0764; font-size: 1.45rem; font-weight: 800; cursor: pointer; vertical-align: middle;
+    }
+    .fld.big { min-width: 170px; min-height: 64px; font-size: 2.1rem; }
+    .fld.active { border-color: #7c3aed; border-style: solid; box-shadow: 0 0 0 3px #ddd6fe; }
+    .fld.bad { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+    .fld.ok { border: 3px solid #16a34a; background: #dcfce7; color: #166534; }
+    .ffrac { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; }
+    .ffrac i { width: 86px; border-top: 4px solid #1e1b4b; border-radius: 2px; }
+    table.tbl { border-collapse: collapse; margin: 6px auto 10px; font-size: 1.05rem; font-weight: 700; }
+    .tbl th { background: #ede9fe; color: #4c1d95; font-size: 0.92rem; }
+    .tbl th, .tbl td { border: 2px solid #c4b5fd; padding: 6px 10px; }
+
+    /* column arithmetic */
+    .g-wrap { display: flex; justify-content: center; margin-bottom: 8px; }
+    .g { direction: ltr; display: grid; gap: 4px; align-items: center; grid-auto-rows: minmax(0, auto); }
+    .g .digit, .g .op { font-size: 1.75rem; font-weight: 800; color: #1e1b4b; line-height: 42px; height: 42px; position: relative; }
+    .g .op { color: #db2777; white-space: nowrap; }
+    .g .digit.strike { color: #94a3b8; }
+    .g .digit.strike::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; border-top: 3px solid #db2777; transform: rotate(-20deg); }
+    .g .line { height: 0; border-top: 4px solid #1e1b4b; border-radius: 2px; }
+    .g .line.thin { border-top-width: 2px; }
+    .cell {
+      height: 44px; border-radius: 10px; border: 2px solid #c4b5fd; background: #faf5ff; cursor: pointer; padding: 0;
+      font-size: 1.6rem; font-weight: 800; color: #3b0764; display: flex; align-items: center; justify-content: center;
+    }
+    .cell.help { height: 30px; font-size: 1rem; border-style: dashed; color: #be185d; background: #fff; }
+    .cell.active { border-color: #7c3aed; background: #ede9fe; box-shadow: 0 0 0 3px #ddd6fe; }
+    .cell.bad { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+    .cell.ok { border-color: #16a34a; background: #dcfce7; color: #166534; }
+    .help-note { font-size: 0.85rem; color: #64748b; margin-bottom: 8px; }
+
+    /* cards, ordering and marking several answers */
+    .tiles { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .tiles.ltr { direction: ltr; }
+    .sbox { direction: ltr; min-width: 48px; padding: 6px 8px; border: 2px solid #c4b5fd; border-radius: 12px; background: #faf5ff; font-size: 1.4rem; font-weight: 800; color: #3b0764; }
+    .tile { direction: ltr; min-width: 92px; min-height: 50px; }
+    .tile.correct { opacity: .35; }
+    .done-list { direction: ltr; min-height: 34px; font-weight: 800; color: #166534; line-height: 1.9; margin-bottom: 8px; }
+    .choices.wide { max-width: 520px; }
+    .choices.wide .choice { font-size: 1.05rem; line-height: 1.5; }
+    .choices.two { grid-template-columns: 1fr 1fr; }
+    .choice.picked { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+
+    /* geometry */
+    svg.fig { display: block; margin: 8px auto 0; max-width: 100%; height: auto; direction: ltr; }
+    svg.fig text { font-family: inherit; font-weight: 700; font-size: 16px; text-anchor: middle; dominant-baseline: central; fill: #1e1b4b; }
+    svg.fig text.q { fill: #db2777; font-size: 19px; font-weight: 800; }
+    svg.board { display: block; margin: 0 auto 10px; width: 100%; max-width: 330px; height: auto; touch-action: manipulation; }
+    svg.board .pt { cursor: pointer; }
+    svg.board .pt:focus-visible { outline: 3px solid #facc15; }
+    .side-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a class="pill" href="index.html">🏠 לתפריט הראשי</a>
+    <div class="pill stars" id="starsPill" data-berries>🫐 0</div>
+    <button class="pill" id="soundBtn" type="button">🔊 צליל פעיל</button>
+  </div>
+
+  <h1>🎓 חשבון כיתה ה'</h1>
+  <p class="subtitle">חזרה למבחן: מספרים טבעיים, שברים פשוטים וגאומטריה</p>
+
+  <div class="row" id="secRow"></div>
+  <div class="row" id="modeRow"></div>
+  <div class="row" id="levelRow"></div>
+
+  <div class="card">
+    <div class="streak" id="streak"></div>
+    <div class="question" id="question"></div>
+    <div id="work"></div>
+    <div id="hintArea"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn check" id="checkBtn" type="button" hidden>✔ בדיקה</button>
+      <button class="btn reveal" id="revealBtn" type="button" hidden>הראו לי את הפתרון</button>
+      <button class="btn next" id="nextBtn" type="button" hidden>לשאלה הבאה ⬅️</button>
+    </div>
+    <div class="keypad" id="keypad" hidden></div>
+  </div>
+
+  <script src="berries.js"></script>
+  <script>
+  {
+    // ---------- helpers ----------
+    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = arr => arr[R(0, arr.length - 1)];
+    const fmt = n => Number(n).toLocaleString('en-US');
+    const eq = s => `<span class="eq">${s}</span>`;
+    const $ = id => document.getElementById(id);
+    const digitsOf = n => String(n).split('').reverse().map(Number); // index 0 = units
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    const frac = (n, d) => `<span class="frac"><span>${n}</span><span class="sl">/</span><span>${d}</span></span>`;
+    const PLACE = ['היחידות', 'העשרות', 'המאות', 'האלפים', 'עשרות האלפים', 'מאות האלפים', 'המיליונים'];
+
+    function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+    function load(key, def) { try { return localStorage.getItem(key) || def; } catch (e) { return def; } }
+
+    const SECTIONS = [
+      { key: 'mix', label: '🌟 חזרה למבחן' },
+      { key: 'num', label: '🔢 מספרים טבעיים', topics: ['build', 'words', 'order', 'props', 'addsub', 'mul', 'div'] },
+      { key: 'frac', label: '🍕 שברים פשוטים', topics: ['fcmp', 'freduce', 'fdiv', 'fpart'] },
+      { key: 'geo', label: '📐 גאומטריה', topics: ['qprops', 'qrel', 'qdraw', 'qmeasure'] }
+    ];
+    const TOPICS = {
+      build: '🃏 הרכבת מספרים', words: '✍️ מספרים במילים', order: '↔️ סדר ומספר עוקב', props: '🧠 תכונות הפעולות',
+      addsub: '➕ חיבור וחיסור במאונך', mul: '✖️ כפל במאונך', div: '➗ חילוק ארוך',
+      fcmp: '⚖️ השוואת שברים', freduce: '✂️ צמצום שברים', fdiv: '🍕 שבר כמנת חילוק', fpart: '🗳️ חלק מכמות',
+      qprops: '🔷 תכונות המרובעים', qrel: '🔗 קשרים בין מרובעים', qdraw: '✏️ סרטוט מרובעים', qmeasure: '📏 צלעות וזוויות'
+    };
+    const ALL = Object.keys(TOPICS);
+    const LEVELS = [{ key: 'easy', label: '🌱 חימום' }, { key: 'test', label: '🎯 כמו במבחן' }];
+
+    let sec = load('g5math_sec', 'mix');
+    let topic = load('g5math_topic', 'all');   // 'all' = every topic of the section
+    let level = load('g5math_level', 'test');
+    const hard = () => level === 'test';
+    let soundOn = true, audioCtx = null;
+    let q = null, tries = 0, done = false, streak = 0, lastTopic = '';
+
+    function numWithDigits(n, zeros = true) {
+      let s = String(R(1, 9));
+      for (let i = 1; i < n; i++) s += zeros ? R(0, 9) : R(1, 9);
+      return Number(s);
+    }
+    const BOYS = ['דניאל', 'יובל', 'עומר', 'איתי', 'יואב'], GIRLS = ['נועה', 'מיכל', 'שירה', 'דנה', 'תמר'];
+
+    // ---------- numbers in words, up to 9,999,999 ----------
+    const F_U = ['', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע'];
+    const F_TEEN = ['עשר', 'אחת עשרה', 'שתים עשרה', 'שלוש עשרה', 'ארבע עשרה', 'חמש עשרה', 'שש עשרה', 'שבע עשרה', 'שמונה עשרה', 'תשע עשרה'];
+    // Thousands are counted in the masculine: שלושה עשר אלף, ארבעים ושניים אלף.
+    const M_U = ['', 'אחד', 'שניים', 'שלושה', 'ארבעה', 'חמישה', 'שישה', 'שבעה', 'שמונה', 'תשעה'];
+    const M_TEEN = ['עשרה', 'אחד עשר', 'שנים עשר', 'שלושה עשר', 'ארבעה עשר', 'חמישה עשר', 'שישה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר'];
+    const W_TENS = ['', '', 'עשרים', 'שלושים', 'ארבעים', 'חמישים', 'שישים', 'שבעים', 'שמונים', 'תשעים'];
+    const W_HUND = ['', 'מאה', 'מאתיים', 'שלוש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות'];
+    const W_THOU = ['', 'אלף', 'אלפיים', 'שלושת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים', 'עשרת אלפים'];
+    function under1000(n, units, teens) {
+      const h = Math.floor(n / 100), t = Math.floor(n / 10) % 10, u = n % 10, out = [];
+      if (h) out.push(W_HUND[h]);
+      if (t === 1) out.push(teens[u]);
+      else { if (t) out.push(W_TENS[t]); if (u) out.push(units[u]); }
+      return out;
+    }
+    const joinAnd = parts => parts.map((p, i) => i && i === parts.length - 1 ? 'ו' + p : p).join(' ');
+    function inWords(n) {
+      if (n === 0) return 'אפס';
+      const m = Math.floor(n / 1e6), th = Math.floor(n / 1000) % 1000, parts = [];
+      if (m) parts.push(m === 1 ? 'מיליון' : m === 2 ? 'שני מיליון' : `${M_U[m]} מיליון`);
+      if (th) parts.push(th <= 10 ? W_THOU[th] : `${joinAnd(under1000(th, M_U, M_TEEN))} אלף`);
+      parts.push(...under1000(n % 1000, F_U, F_TEEN));
+      return joinAnd(parts);
+    }
+
+    // ===================== natural numbers =====================
+    // ---------- building numbers from digit cards ----------
+    const toNum = ds => Number(ds.join(''));
+    function cardsBest(ds, want) {
+      // want: 'max', 'min' or 'maxEven' / 'minOdd' – tries every order, a number never starts with 0
+      let best = null;
+      (function go(rest, sofar) {
+        if (!rest.length) {
+          const v = toNum(sofar);
+          if (want.endsWith('Even') && v % 2) return;
+          if (want.endsWith('Odd') && v % 2 === 0) return;
+          if (best === null || (want.startsWith('max') ? v > best : v < best)) best = v;
+          return;
+        }
+        rest.forEach((d, i) => { if (sofar.length || d) go(rest.filter((_, j) => j !== i), [...sofar, d]); });
+      })(ds, []);
+      return best;
+    }
+    function genBuild() {
+      const n = hard() ? 5 : 4;
+      let ds;
+      do {
+        ds = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, n);
+        if (Math.random() < 0.65) ds[0] = 0;
+      } while (!ds.some(d => d % 2) || !ds.some(d => d % 2 === 0));
+      ds = shuffle(ds);
+      const cards = `<div class="tiles ltr">${ds.map(d => `<span class="sbox">${d}</span>`).join('')}</div>`;
+      const info = `כרטיסי ספרות ${ds.join(' ')}`;
+      const max = cardsBest(ds, 'max'), min = cardsBest(ds, 'min');
+      const zeroNote = ds.includes(0) ? ' מספר לא מתחיל ב-0, לכן במספר הקטן ביותר ה-0 בא במקום השני.' : '';
+      const intro = `השתמשו בכל כרטיסי הספרות, כל אחד פעם אחת.${cards}`;
+      const kind = pick(['max', 'min', 'all', 'all', hard() ? 'maxEven' : 'max', hard() ? 'minOdd' : 'min']);
+      if (kind === 'all') return {
+        kind: 'fields', stack: true, text: `${intro}הרכיבו את שני המספרים וחשבו את ההפרש ביניהם.`, info: `${info}: גדול, קטן והפרש`,
+        fields: [{ label: 'הגדול ביותר', exp: max }, { label: 'הקטן ביותר', exp: min }, { label: 'ההפרש', exp: max - min }],
+        hint: `למספר הגדול מסדרים את הספרות מהגדולה לקטנה, ולמספר הקטן מהקטנה לגדולה.${zeroNote} ההפרש הוא הגדול פחות הקטן.`,
+        explain: eq(`${fmt(max)} − ${fmt(min)} = ${fmt(max - min)}`)
+      };
+      const ask = { max: 'הגדול ביותר', min: 'הקטן ביותר', maxEven: 'ה<b>זוגי</b> הגדול ביותר', minOdd: 'ה<b>אי־זוגי</b> הקטן ביותר' }[kind];
+      const ans = cardsBest(ds, kind);
+      return {
+        kind: 'fields', text: `${intro}מהו המספר ${ask} שאפשר להרכיב?`, info: `${info}: המספר ${ask.replace(/<[^>]+>/g, '')}`,
+        fields: [{ exp: ans }],
+        hint: kind === 'max' ? 'שימו את הספרה הגדולה ביותר במקום השמאלי ביותר, ואחריה את הבאה בגודלה.'
+          : kind === 'min' ? `שימו את הספרה הקטנה ביותר במקום השמאלי ביותר, ואחריה את הבאה בגודלה.${zeroNote}`
+          : `קודם בחרו את ספרת היחידות: היא קובעת אם המספר זוגי או אי־זוגי. אחר כך סדרו את שאר הספרות.${kind === 'minOdd' ? zeroNote : ''}`,
+        explain: `${eq(fmt(ans))} = ${inWords(ans)}`
+      };
+    }
+
+    // ---------- numbers in words ----------
+    function wordNumber() {
+      const nd = hard() ? pick([5, 5, 6, 6, 7]) : pick([4, 5]);
+      const ds = digitsOf(numWithDigits(nd, false));
+      const zeros = pick([0, 1, 1, 2]);
+      for (let i = 0; i < zeros; i++) ds[R(0, nd - 2)] = 0;
+      return Number(ds.reverse().join(''));
+    }
+    function nearMisses(n) {
+      const s = String(n), out = new Set();
+      for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) {
+        if (s[i] === s[j]) continue;
+        const a = s.split(''); [a[i], a[j]] = [a[j], a[i]];
+        if (a[0] !== '0') out.add(Number(a.join('')));
+      }
+      if (s.includes('0')) out.add(Number(s.replace('0', '')));
+      out.delete(n);
+      for (let d = 1; out.size < 3; d *= 10) out.add(n + d);
+      return [...out];
+    }
+    function genWords() {
+      const n = wordNumber();
+      if (Math.random() < 0.5) return {
+        kind: 'fields', text: `כתבו בספרות את המספר:<br><b>${inWords(n)}</b>`, fields: [{ exp: n }],
+        hint: 'כתבו קודם את מה שנאמר לפני המילה "אלף" (או "אלפים"). אחרי האלפים תמיד יש 3 ספרות: מאות, עשרות ויחידות. מקום שלא נאמר – כותבים בו 0.',
+        explain: `${inWords(n)} = ${eq(fmt(n))}`
+      };
+      const opts = shuffle([n, ...shuffle(nearMisses(n)).slice(0, 3)]);
+      return {
+        kind: 'choice', wide: true, text: `איך כותבים במילים את המספר ${eq(fmt(n))}?`,
+        options: opts.map(inWords), answer: opts.indexOf(n),
+        hint: 'הפסיק עוזר: מה שמשמאל לפסיק הוא מספר האלפים. קראו אותו, ואז את המאות, העשרות והיחידות.',
+        explain: `${eq(fmt(n))} = ${inWords(n)}`
+      };
+    }
+
+    // ---------- order and the next number ----------
+    function similarNumbers() {
+      const k = hard() ? pick([1000, 100, 10]) * R(1, 9) + R(1, 9) * pick([1, 10]) : R(1, 9) * 10 + R(0, 9);
+      const base = k * 1000, d = R(1, 9), below = hard() ? 10 ** (String(k).length + 2) : base;
+      const set = new Set([base + d, base + d * 10, base + d * 100]);
+      while (set.size < (hard() ? 6 : 5)) {
+        const v = pick([below - R(1, 9) * (below >= 1e5 ? 1000 : 100), below - R(1, 99) * 10, base + R(1, 99) * 10]);
+        if (v > 0) set.add(v);
+      }
+      return [...set];
+    }
+    function genOrder() {
+      const r = Math.random();
+      if (r < 0.45) {
+        const list = similarNumbers(), up = Math.random() < 0.75;
+        return {
+          kind: 'order', text: `לחצו על המספרים לפי הסדר, מה${up ? 'קטן לגדול' : 'גדול לקטן'}.`,
+          items: shuffle(list).map(v => ({ v, html: fmt(v) })), up, info: `סידור מה${up ? 'קטן לגדול' : 'גדול לקטן'}: ${list.map(fmt).join(' ')}`,
+          hint: 'קודם בודקים כמה ספרות יש בכל מספר. אם יש אותו מספר ספרות, משווים ספרה־ספרה מצד שמאל.'
+        };
+      }
+      const nd = hard() ? pick([5, 5, 6]) : 4;
+      const tail9 = z => { const p = 10 ** z; return Math.floor(numWithDigits(nd) / p) * p + p - 1; };
+      if (r < 0.75) {
+        const b = R(1, 9) * 11 * 10 ** (nd - 2); // 88,000 → 88,809 · 88,009 · 88,099, like the worksheet
+        const h = R(1, 8) * 100;
+        const nums = nd === 4 ? [b + 9, b + 99, b + R(1, 8) * 10 + 9] : shuffle([b + h + 9, b + 9, b + 99]);
+        return {
+          kind: 'fields', text: 'כתבו ליד כל מספר את המספר העוקב לו.', info: `המספר העוקב: ${nums.map(fmt).join(' ')}`,
+          layout: `<table class="tbl"><tr><th>המספר הנתון</th><th>המספר העוקב</th></tr>${nums.map((n, i) => `<tr><td>${eq(fmt(n))}</td><td>{${i}}</td></tr>`).join('')}</table>`,
+          fields: nums.map(n => ({ exp: n + 1 })),
+          hint: 'המספר העוקב גדול ב-1. כשספרת היחידות היא 9 היא הופכת ל-0, ומעבירים 1 לעשרות.',
+          explain: nums.map(n => eq(`${fmt(n)} + 1 = ${fmt(n + 1)}`)).join('<br>')
+        };
+      }
+      const n = Math.random() < 0.15 ? 10 ** nd - 1 : tail9(R(1, nd - 1));
+      const next = Math.random() < 0.75, given = next ? n : n + 1, ans = next ? n + 1 : n;
+      return {
+        kind: 'fields', text: `מהו המספר ${next ? 'העוקב' : 'הקודם'} ל-${eq(fmt(given))}?`, fields: [{ exp: ans }],
+        hint: next ? 'המספר העוקב גדול ב-1. שימו לב לכל ספרות ה-9 שבסוף.' : 'המספר הקודם קטן ב-1. שימו לב לאפסים שבסוף.',
+        explain: `לפי הסדר: ${eq(`${fmt(n)}, ${fmt(n + 1)}`)}`
+      };
+    }
+
+    // ---------- properties of the operations ----------
+    function genProps() {
+      const n = hard() ? numWithDigits(4) : numWithDigits(3), N = fmt(n);
+      const v = pick(['four', 'four', 'zero1', 'commute', 'assoc', 'distrib', 'distrib', 'divzero', 'same']);
+      if (v === 'four') {
+        const all = shuffle([
+          [`${N} + 0`, n], [`${N} × 0`, 0], [`${N} − ${N}`, 0], [`${N} : ${N}`, 1], [`${N} × 1`, n], [`${N} : 1`, n], [`0 : ${N}`, 0], [`${N} − 0`, n]
+        ]).slice(0, 4);
+        return {
+          kind: 'fields', stack: true, text: 'השלימו את תוצאות ארבעת התרגילים.', info: `תכונות 0 ו-1: ${all.map(x => x[0]).join(' ; ')}`,
+          layout: all.map((x, i) => `<div dir="ltr">${eq(`${x[0]} =`)} {${i}}</div>`).join(''), fields: all.map(x => ({ exp: x[1] })),
+          hint: 'הוספה או הורדה של 0 לא משנה את המספר. כפל ב-0 נותן 0. כפל או חילוק ב-1 לא משנה. מספר חלקי עצמו הוא 1.',
+          explain: all.map(x => eq(`${x[0]} = ${fmt(x[1])}`)).join('<br>')
+        };
+      }
+      if (v === 'zero1') {
+        const x = pick([[`${N} × __ = 0`, 0], [`${N} : __ = 1`, n], [`${N} − __ = 0`, n], [`${N} + __ = ${N}`, 0], [`${N} × __ = ${N}`, 1], [`${N} : __ = ${N}`, 1]]);
+        return {
+          kind: 'fields', text: `איזה מספר חסר?<br>${eq(x[0])}`, fields: [{ exp: x[1] }],
+          hint: 'חשבו על המספרים המיוחדים: 0, 1 והמספר עצמו.', explain: eq(x[0].replace('__', fmt(x[1])))
+        };
+      }
+      const a = R(12, 48), b = R(12, 39);
+      if (v === 'commute') return {
+        kind: 'fields', text: `נתון: ${eq(`${a} × ${b} = ${fmt(a * b)}`)}<br>בלי לחשב מחדש, כמה הם ${eq(`${b} × ${a}`)}?`, fields: [{ exp: a * b }],
+        hint: 'חוק החילוף: בכפל אפשר להחליף את סדר הגורמים.', explain: `חוק החילוף: ${eq(`${b} × ${a} = ${a} × ${b} = ${fmt(a * b)}`)}`
+      };
+      if (v === 'assoc') {
+        const [x, y] = pick([[25, 4], [5, 20], [50, 2], [2, 5], [125, 8]]), m = R(3, hard() ? 48 : 12);
+        const [f, l] = Math.random() < 0.5 ? [x, y] : [y, x];
+        return {
+          kind: 'fields', text: `חשבו בדרך נוחה:<br>${eq(`${f} × ${m} × ${l}`)}`, fields: [{ exp: x * y * m }],
+          hint: `בכפל אפשר לשנות את הסדר ולקבץ. כפלו קודם ${eq(`${f} × ${l}`)}.`, explain: eq(`${f} × ${l} × ${m} = ${x * y} × ${m} = ${fmt(x * y * m)}`)
+        };
+      }
+      if (v === 'distrib') {
+        const m = R(3, 9), t = pick(hard() ? [20, 30, 50, 100, 200] : [10, 20, 100]), k = R(1, 3), up = Math.random() < 0.5, f = up ? t + k : t - k, s = up ? '+' : '−';
+        return {
+          kind: 'fields', text: `השלימו לפי חוק הפילוג:`, info: `חוק הפילוג: ${m} × ${f}`,
+          layout: `<div dir="ltr">${eq(`${m} × ${f} = ${m} × ${t} ${s} ${m} ×`)} {0}</div><div dir="ltr">${eq(`${m} × ${f} =`)} {1}</div>`, stack: true,
+          fields: [{ exp: k }, { exp: m * f }],
+          hint: `${eq(`${f} = ${t} ${s} ${k}`)}, לכן כופלים את ${m} בכל אחד מהחלקים.`, explain: eq(`${m * t} ${s} ${m * k} = ${m * f}`)
+        };
+      }
+      if (v === 'divzero') {
+        const opts = shuffle([`${N} : 0`, `0 : ${N}`, `${N} × 0`, `${N} − 0`]);
+        return {
+          kind: 'choice', two: true, text: 'איזה תרגיל <b>אי אפשר</b> לפתור?', options: opts.map(eq), answer: opts.indexOf(`${N} : 0`), info: 'איזה תרגיל אי אפשר לפתור (חילוק ב-0)',
+          hint: 'בדקו כל תרגיל בעזרת הפעולה ההפוכה.', explain: 'אי אפשר לחלק ב-0: אין מספר שכשכופלים אותו ב-0 מקבלים מספר אחר.'
+        };
+      }
+      const good = Math.random() < 0.5, x = R(20, 90), y = R(3, 18);
+      const st = pick(good
+        ? [[`${x} + ${y} = ${y} + ${x}`, 'בחיבור אפשר להחליף את הסדר.'], [`${x} × ${y} = ${y} × ${x}`, 'בכפל אפשר להחליף את הסדר.'], [`(${x} + ${y}) + 7 = ${x} + (${y} + 7)`, 'בחיבור אפשר לקבץ איך שרוצים.'], [`(${x} × ${y}) × 2 = ${x} × (${y} × 2)`, 'בכפל אפשר לקבץ איך שרוצים.']]
+        : [[`${x} − ${y} = ${y} − ${x}`, 'בחיסור אסור להחליף את הסדר.'], [`${x} : ${y} = ${y} : ${x}`, 'בחילוק אסור להחליף את הסדר.'], [`(${x} − ${y}) − 2 = ${x} − (${y} − 2)`, 'בחיסור אי אפשר להזיז סוגריים: התוצאה משתנה.'], [`${x} × 0 = ${x}`, 'כפל ב-0 נותן תמיד 0.']]);
+      return {
+        kind: 'choice', two: true, text: `בלי לחשב: האם השוויון נכון?<br>${eq(st[0])}`, options: ['✓ נכון', '✗ לא נכון'], answer: good ? 0 : 1,
+        hint: 'חוק החילוף וחוק הקיבוץ נכונים בחיבור ובכפל, אבל לא בחיסור ובחילוק.', explain: st[1]
+      };
+    }
+
+    // ---------- column arithmetic: every exercise is a grid of cells ----------
+    // items: { r, c, ch } a printed digit, { r, c, line: width } a line.
+    // cells: { r, c, exp, hint } in the order they are filled in; help: optional cells for carrying.
+    const cellsOf = (n, r, right, hintAt) => digitsOf(n).map((d, i) => ({ r, c: right - i, exp: String(d), hint: hintAt(i) }));
+    const printed = (n, r, right) => digitsOf(n).map((d, i) => ({ r, c: right - i, ch: d }));
+    const helpRow = (r, right, W, val) => Array.from({ length: W }, (_, i) => ({ r, c: right - i, show: val(i) }));
+
+    function addHint(nums, i) {
+      let carry = 0, s = 0, ds;
+      for (let k = 0; k <= i; k++) { ds = nums.map(n => digitsOf(n)[k]).filter(d => d !== undefined); s = ds.reduce((a, b) => a + b, 0) + carry; if (k < i) carry = Math.floor(s / 10); }
+      if (!ds.length) return `בעמודת ${PLACE[i]}: כותבים את ה-${carry} שהעברנו.`;
+      return `בעמודת ${PLACE[i]}: ${eq(`${ds.join(' + ')}${carry ? ` + ${carry}` : ''} = ${s}`)}${carry ? ` (כולל ה-${carry} שהעברנו)` : ''}. כותבים ${s % 10}${s >= 10 ? ` ומעבירים ${Math.floor(s / 10)}` : ''}.`;
+    }
+    const addCarry = (nums, i) => { let c = 0; for (let k = 0; k < i; k++) c = Math.floor((nums.reduce((a, n) => a + (digitsOf(n)[k] || 0), 0) + c) / 10); return c; };
+
+    function genAddSub(op = pick(['+', '-'])) {
+      const nd = hard() ? pick([5, 5, 6]) : 4;
+      let a, b;
+      do {
+        a = numWithDigits(nd); b = numWithDigits(pick([nd - 1, nd - 1, nd - 2, nd]));
+        if (op === '-' && Math.random() < 0.4) { const ds = digitsOf(a); ds[R(1, nd - 2)] = 0; a = Number(ds.reverse().join('')); }
+        if (op === '-' && b > a) [a, b] = [b, a];
+      } while (op === '+' ? !digitsOf(a).some((_, i) => addCarry([a, b], i + 1)) || b > a : a - b < 10 || !digitsOf(a).some((d, i) => d < (digitsOf(b)[i] || 0)));
+      return columnQ(op, a, b);
+    }
+    function columnQ(op, a, b) {
+      const ans = op === '+' ? a + b : a - b, W = Math.max(String(a).length, String(ans).length), S = op === '+' ? '+' : '−';
+      const items = [...printed(a, 2, W), ...printed(b, 3, W), { r: 3, c: 0, ch: S, op: true }, { r: 4, c: 1, line: W }];
+      let hintAt, help;
+      if (op === '+') { hintAt = i => addHint([a, b], i); help = i => addCarry([a, b], i) || ''; }
+      else {
+        const A = digitsOf(a), B = digitsOf(b), cur = A.slice(), into = [];
+        for (let i = 0; i < A.length; i++) if (cur[i] < (B[i] || 0)) {
+          let j = i + 1; while (cur[j] === 0) j++;
+          cur[j]--; for (let k = j - 1; k > i; k--) cur[k] = 9;
+          cur[i] += 10; into[i] = true;
+        }
+        hintAt = i => {
+          const y = B[i] || 0, res = cur[i] - y;
+          return `בעמודת ${PLACE[i]}: ` + (into[i] ? `${cur[i] - 10} קטן מ-${y}, לכן פורטים 1 מהעמודה שמשמאל. עכשיו ` : cur[i] !== A[i] ? `אחרי הפריטה נשארו כאן ${cur[i]}. ` : '') + `${eq(`${cur[i]} − ${y} = ${res}`)}.`;
+        };
+        help = i => (cur[i] !== A[i] ? cur[i] : '');
+        items.forEach(it => { if (it.r === 2 && cur[W - it.c] !== A[W - it.c]) it.strikeOnReveal = true; });
+      }
+      return {
+        kind: 'grid', W, items, help: helpRow(1, W, W, help), cells: cellsOf(ans, 5, W, hintAt), text: `פתרו במאונך: ${eq(`${fmt(a)} ${S} ${fmt(b)}`)}`,
+        start: 'מתחילים מהיחידות, מימין לשמאל.', result: `${fmt(a)} ${S} ${fmt(b)} = ${fmt(ans)}`, a, b, op, answer: ans,
+        note: `בשורה המקווקוות אפשר לכתוב מה ${op === '+' ? 'מעבירים' : 'נשאר אחרי הפריטה'} (לא חובה)`
+      };
+    }
+
+    function genMul() {
+      const a = hard() ? pick([numWithDigits(3), numWithDigits(3), numWithDigits(4)]) : numWithDigits(2);
+      const b = hard() ? R(1, 9) * 10 + R(2, 9) : R(1, 4) * 10 + R(2, 5);
+      return mulQ(a, b);
+    }
+    function mulQ(a, b) {
+      const ans = a * b, W = String(ans).length, u = b % 10, t = Math.floor(b / 10), A = digitsOf(a), p1 = a * u, p2 = a * t * 10;
+      const byDigit = (m, i) => {
+        let c = 0; for (let k = 0; k < i; k++) c = Math.floor((A[k] * m + c) / 10);
+        if (i >= A.length) return `כותבים את ה-${c} שהעברנו.`;
+        const s = A[i] * m + c;
+        return `${eq(`${m} × ${A[i]}${c ? ` + ${c}` : ''} = ${s}`)}. כותבים ${s % 10}${s >= 10 ? (i === A.length - 1 ? `, ומשמאלו ${Math.floor(s / 10)}` : ` ומעבירים ${Math.floor(s / 10)}`) : ''}.`;
+      };
+      const items = [...printed(a, 2, W), ...printed(b, 3, W), { r: 3, c: 0, ch: '×', op: true }, { r: 4, c: 1, line: W }, { r: 6, c: 0, ch: '+', op: true }, { r: 7, c: 1, line: W }];
+      return {
+        kind: 'grid', W, items, help: helpRow(1, W, W, () => ''), a, b, op: '×', answer: ans,
+        cells: [
+          ...cellsOf(p1, 5, W, i => `שורה ראשונה, כופלים ב-${u}: ${byDigit(u, i)}`),
+          ...cellsOf(p2, 6, W, i => i === 0 ? `שורה שנייה: כופלים ב-${t} עשרות (${t * 10}), לכן כותבים 0 ביחידות.` : `שורה שנייה, כופלים ב-${t}: ${byDigit(t, i - 1)}`),
+          ...cellsOf(ans, 8, W, i => `מחברים את שתי השורות. ${addHint([p1, p2], i)}`)
+        ],
+        text: `פתרו במאונך: ${eq(`${fmt(a)} × ${b}`)}`, start: `קודם כופלים ב-${u}, אחר כך ב-${t} עשרות, ובסוף מחברים.`,
+        result: `${fmt(a)} × ${b} = ${fmt(ans)}`, steps: [`${fmt(a)} × ${u} = ${fmt(p1)}`, `${fmt(a)} × ${t * 10} = ${fmt(p2)}`, `${fmt(p1)} + ${fmt(p2)} = ${fmt(ans)}`],
+        note: 'בשורה המקווקוות אפשר לכתוב מה מעבירים (לא חובה)'
+      };
+    }
+
+    function genDiv() {
+      const d = R(3, 9);
+      let quo;
+      if (hard()) { quo = pick([R(34, 99), R(112, 989), R(112, 989)]); if (quo > 99 && Math.random() < 0.3) quo -= Math.floor(quo / 10) % 10 * 10; }
+      else quo = R(12, 99);
+      return divQ(quo * d, d);
+    }
+    function divQ(N, d) {
+      const ds = String(N).split('').map(Number), W = ds.length, cells = [], items = [];
+      let i = 0, cur = ds[0];
+      while (cur < d && i < W - 1) cur = cur * 10 + ds[++i];
+      items.push({ r: 2, c: 1, line: W }, ...ds.map((x, k) => ({ r: 3, c: k + 1, ch: x })), { r: 3, c: W + 1, ch: `:${d}`, op: true });
+      // the digits of n, written left to right and ending in column c
+      const put = (n, r, c, hint) => String(n).split('').forEach((ch, k, arr) => cells.push({ r, c: c - arr.length + 1 + k, exp: ch, hint }));
+      let r = 4;
+      for (; i < W; i++) {
+        const qd = Math.floor(cur / d), prod = qd * d, rem = cur - prod;
+        put(qd, 1, i + 1, `כמה פעמים ${d} נכנס ב-${cur}? ${eq(`${d} × ${qd} = ${prod}`)}${rem ? `, ו-${eq(`${d} × ${qd + 1} = ${prod + d}`)} כבר יותר מדי` : ''}. כותבים ${qd} למעלה.`);
+        put(prod, r, i + 1, `כופלים את הספרה שכתבנו למעלה ב-${d}: ${eq(`${qd} × ${d} = ${prod}`)}.`);
+        items.push({ r, c: 0, ch: '−', op: true }, { r: r + 1, c: 1, line: W, thin: true });
+        const last = i === W - 1, next = last ? rem : rem * 10 + ds[i + 1];
+        put(next, r + 2, last ? i + 1 : i + 2, `מחסרים: ${eq(`${cur} − ${prod} = ${rem}`)}.${last ? '' : ` מורידים את הספרה ${ds[i + 1]} ומקבלים ${next}.`}`);
+        cur = next; r += 3;
+      }
+      const ans = N / d;
+      return {
+        kind: 'grid', W, side: true, items, cells, help: [], a: N, b: d, op: ':', answer: ans,
+        text: `פתרו בחילוק ארוך: ${eq(`${fmt(N)} : ${d}`)}`, start: 'בכל שלב: מחלקים, כופלים, מחסרים ומורידים ספרה.',
+        result: `${fmt(N)} : ${d} = ${fmt(ans)}`, steps: [`${fmt(N)} : ${d} = ${fmt(ans)}`, `${fmt(ans)} × ${d} = ${fmt(N)}`]
+      };
+    }
+
+    // ===================== fractions =====================
+    const properFrac = maxD => { const d = R(3, maxD); return [R(1, d - 1), d]; };
+    const cmpF = (a, b) => Math.sign(a[0] * b[1] - b[0] * a[1]);
+    const FRAC_LAYOUT = '<span class="ffrac">{0}<i></i>{1}</span>';
+    function genFracCompare() {
+      const r = Math.random();
+      if (r < 0.4) {
+        let a, b, why;
+        const t = pick(hard() ? ['den', 'num', 'half', 'one', 'mult', 'equal'] : ['den', 'num', 'one', 'half']);
+        if (t === 'den') { const d = R(5, 12), [x, y] = shuffle([...Array(d - 1).keys()].map(i => i + 1)); a = [x, d]; b = [y, d]; why = 'המכנים שווים, לכן השבר עם המונה הגדול יותר הוא הגדול.'; }
+        else if (t === 'num') { const n = R(1, 4), [x, y] = shuffle([5, 6, 7, 8, 9, 10, 12]); a = [n, x]; b = [n, y]; why = 'המונים שווים, לכן השבר עם המכנה הקטן יותר הוא הגדול: החלקים גדולים יותר.'; }
+        else if (t === 'one') { const d = R(3, 9), e = R(3, 9); a = [R(1, d - 1), d]; b = [e + R(0, 3), e]; why = 'משווים ל-1: כשהמונה קטן מהמכנה השבר קטן מ-1.'; }
+        else if (t === 'half') { const d = R(5, 12), e = R(5, 12); a = [Math.max(1, Math.ceil(d / 2) - R(1, 2)), d]; b = [Math.floor(e / 2) + 1, e]; why = 'משווים לחצי: שבר אחד קטן מחצי והשני גדול מחצי.'; }
+        else if (t === 'equal') { a = properFrac(6); const k = R(2, 4); b = [a[0] * k, a[1] * k]; why = `מרחיבים פי ${k} ומקבלים אותו שבר.`; }
+        else { const k = R(2, 3); a = properFrac(6); do { b = [R(1, a[1] * k - 1), a[1] * k]; } while (!cmpF(a, b)); why = `מרחיבים למכנה ${b[1]}: ${frac(a[0], a[1])} = ${frac(a[0] * k, b[1])}.`; }
+        if (Math.random() < 0.5) [a, b] = [b, a];
+        const s = cmpF(a, b);
+        return {
+          kind: 'choice', inline: true, text: `איזה סימן מתאים?<br>${eq(`${frac(...a)} ◯ ${frac(...b)}`)}`, options: ['&gt;', '=', '&lt;'].map(eq), answer: 1 - s, info: `איזה סימן: ${a.join('/')} ? ${b.join('/')}`,
+          hint: 'בדקו: האם המכנים שווים? האם המונים שווים? אפשר גם להשוות לחצי או ל-1.',
+          explain: `${eq(`${frac(...a)} ${s > 0 ? '&gt;' : s < 0 ? '&lt;' : '='} ${frac(...b)}`)}<br>${why}`
+        };
+      }
+      if (r < 0.75) {
+        const t = pick(['gt', 'lt', 'one']), gt = t !== 'lt';
+        let f; if (t === 'one') { const d = R(3, 9); f = [d, d]; } else if (t === 'lt' && Math.random() < 0.5) f = [1, R(5, 9)]; else f = properFrac(9);
+        const ex = gt ? [f[0] + 1, f[1]] : [f[0], f[1] + 1];
+        return {
+          kind: 'fields', text: `השלימו שבר כך שהאי־שוויון יהיה נכון. יש הרבה תשובות!`, info: `השלימו שבר ${gt ? 'גדול' : 'קטן'} מ-${f.join('/')}`,
+          layout: `<div dir="ltr" class="fields">${FRAC_LAYOUT}<span class="eq">${gt ? '&gt;' : '&lt;'} ${frac(...f)}</span></div>`,
+          fields: ex.map(exp => ({ exp })),
+          validate: v => {
+            if (!v[1]) return { msg: 'המכנה לא יכול להיות 0.', bad: [1] };
+            const s = cmpF(v, f);
+            return s === (gt ? 1 : -1) ? null : { msg: s === 0 ? 'השברים שווים. צריך שבר ' + (gt ? 'גדול יותר.' : 'קטן יותר.') : `השבר שכתבתם ${s > 0 ? 'גדול' : 'קטן'} מ-${frac(...f)}.`, bad: [0, 1] };
+          },
+          hint: gt ? 'כשהמכנה נשאר אותו דבר, מונה גדול יותר נותן שבר גדול יותר.' + (t === 'one' ? ' שימו לב: השבר הנתון שווה ל-1.' : '') : 'כשהמונה נשאר אותו דבר, מכנה גדול יותר נותן שבר קטן יותר.',
+          explain: `למשל: ${eq(`${frac(...ex)} ${gt ? '&gt;' : '&lt;'} ${frac(...f)}`)}`
+        };
+      }
+      const n = hard() ? 4 : 3, same = Math.random() < 0.5, k = R(1, 3), D = R(7, 12);
+      const list = same ? shuffle([...Array(D - 1).keys()].map(i => i + 1)).slice(0, n).map(x => [x, D]) : shuffle([4, 5, 6, 7, 8, 9, 10, 12]).slice(0, n).map(x => [k, x]);
+      return {
+        kind: 'order', up: true, text: 'לחצו על השברים לפי הסדר, מהקטן לגדול.', info: `סידור שברים: ${list.map(f => f.join('/')).join(' ')}`,
+        items: list.map(f => ({ v: f[0] / f[1], html: frac(...f) })),
+        hint: same ? 'המכנים שווים, לכן משווים את המונים.' : 'המונים שווים. ככל שהמכנה גדול יותר, החלקים קטנים יותר.'
+      };
+    }
+
+    // Two boxes, numerator and denominator; the fraction has to be fully reduced.
+    function reducedAnswer(n, d) {
+      const g = gcd(n, d), N = n / g, D = d / g;
+      return {
+        layout: FRAC_LAYOUT, fields: [{ exp: N }, { exp: D }],
+        validate: v => {
+          if (v[0] === N && v[1] === D) return null;
+          if (v[1] && v[0] * D === v[1] * N) return { soft: true, msg: 'השבר שווה, אבל אפשר לצמצם אותו עוד. נסו שוב!', bad: [0, 1] };
+          return { bad: [0, 1].filter(i => v[i] !== [N, D][i]) };
+        }
+      };
+    }
+    const reduceTxt = (n, d) => { const g = gcd(n, d); return g > 1 ? eq(`${frac(n, d)} = ${frac(n / g, d / g)}`) + ` (מחלקים את המונה ואת המכנה ב-${g})` : `${frac(n, d)} כבר מצומצם`; };
+    function redFrac(maxD) { let f; do { f = properFrac(maxD); } while (gcd(...f) > 1); return f; }
+    function genReduce() {
+      const f = redFrac(hard() ? 9 : 5), k = R(2, hard() ? 8 : 4), n = f[0] * k, d = f[1] * k;
+      const v = Math.random();
+      if (v < 0.6) return {
+        kind: 'fields', text: `צמצמו את השבר ככל האפשר: ${frac(n, d)}`, info: `צמצום ${n}/${d}`, ...reducedAnswer(n, d),
+        hint: 'חפשו מספר שמחלק גם את המונה וגם את המכנה (2, 3, 5...). אפשר לצמצם בכמה שלבים.', explain: reduceTxt(n, d)
+      };
+      if (v < 0.8) {
+        const den = Math.random() < 0.5;
+        return {
+          kind: 'fields', text: 'השלימו את המספר החסר:', info: `השלמה: ${n}/${d} = ${den ? `${f[0]}/?` : `?/${f[1]}`}`,
+          layout: `<div class="fields" dir="ltr"><span class="eq">${frac(n, d)} =</span><span class="ffrac">${den ? `<span class="eq">${f[0]}</span><i></i>{0}` : `{0}<i></i><span class="eq">${f[1]}</span>`}</span></div>`,
+          fields: [{ exp: den ? f[1] : f[0] }], hint: `בכמה חילקו את ה${den ? 'מונה' : 'מכנה'}? מחלקים באותו מספר גם את ה${den ? 'מכנה' : 'מונה'}.`, explain: reduceTxt(n, d)
+        };
+      }
+      const pool = [];
+      while (pool.length < 3) { const g = redFrac(12), m = R(2, 4), x = [g[0] * m, g[1] * m]; if (!pool.some(p => p.join() === x.join())) pool.push(x); }
+      const good = redFrac(12), opts = shuffle([good, ...pool]);
+      return {
+        kind: 'choice', two: true, text: 'איזה שבר <b>אי אפשר</b> לצמצם?', options: opts.map(o => frac(...o)), answer: opts.indexOf(good), info: `איזה שבר מצומצם: ${opts.map(o => o.join('/')).join(' ')}`,
+        hint: 'בדקו בכל שבר אם יש מספר גדול מ-1 שמחלק גם את המונה וגם את המכנה.', explain: opts.filter(o => o !== good).map(o => eq(`${frac(...o)} = ${frac(o[0] / gcd(...o), o[1] / gcd(...o))}`)).join(' ')
+      };
+    }
+
+    const SHARE = [['מגשי פיצה', 'פיצה'], ['עוגות', 'עוגה'], ['פשטידות', 'פשטידה'], ['חפיסות שוקולד', 'שוקולד']];
+    function genFracDiv() {
+      const [things, one] = pick(SHARE), v = Math.random();
+      let d, n;
+      do { d = hard() ? R(6, 24) : R(3, 10); n = R(2, d - 1); } while (hard() && gcd(n, d) === 1 && Math.random() < 0.7);
+      if (v < 0.5) return {
+        kind: 'fields', text: `חילקו ${n} ${things} שווה בשווה בין ${d} ילדים.<br>איזה חלק של ${one} קיבל כל ילד? כתבו שבר מצומצם.`, ...reducedAnswer(n, d),
+        hint: `התרגיל הוא ${eq(`${n} : ${d}`)}. המחולק הוא המונה, והמחלק הוא המכנה. אחר כך מצמצמים.`,
+        explain: `${eq(`${n} : ${d} = ${frac(n, d)}`)}<br>${reduceTxt(n, d)}`
+      };
+      if (v < 0.7) return {
+        kind: 'fields', text: `השלימו את תרגיל החילוק המתאים לשבר ${frac(n, d)}:`, info: `השבר כמנת חילוק: ${n}/${d}`,
+        layout: `<div class="fields" dir="ltr"><span class="eq">${frac(n, d)} =</span> {0} <span class="eq">:</span> {1}</div>`, fields: [{ exp: n }, { exp: d }],
+        validate: v => v[1] && v[0] * d === v[1] * n ? null : { bad: [0, 1].filter(i => v[i] !== [n, d][i]) },
+        hint: 'קו השבר הוא סימן חילוק: המונה חלקי המכנה.', explain: eq(`${frac(n, d)} = ${n} : ${d}`)
+      };
+      // three groups, like the worksheet: different fractions with a clear biggest and smallest
+      let g;
+      do {
+        g = [0, 1, 2].map(() => { const f = redFrac(hard() ? 8 : 5), k = R(2, 4); return [f[0] * k, f[1] * k]; });
+      } while (new Set(g.map(f => f[0] / f[1])).size < 3 || !g.every(f => f[1] <= 24));
+      const big = Math.random() < 0.5, vals = g.map(f => f[0] / f[1]), names = ['קבוצה א', 'קבוצה ב', 'קבוצה ג'];
+      return {
+        kind: 'choice', text: `כל קבוצה חילקה את ה${one} שלה שווה בשווה בין הילדים.<table class="tbl"><tr><th>הקבוצה</th><th>ילדים</th><th>${things}</th></tr>${g.map((f, i) => `<tr><td>${names[i]}</td><td>${f[1]}</td><td>${f[0]}</td></tr>`).join('')}</table>באיזו קבוצה קיבל כל ילד את הכמות ה<b>${big ? 'גדולה' : 'קטנה'}</b> ביותר?`,
+        info: `מי קיבל הכי ${big ? 'הרבה' : 'מעט'}: ${g.map(f => f.join(':')).join(' ')}`,
+        options: names, answer: vals.indexOf(big ? Math.max(...vals) : Math.min(...vals)),
+        hint: 'כתבו לכל קבוצה שבר: כמות חלקי מספר הילדים. צמצמו, ואז השוו.',
+        explain: g.map((f, i) => `${names[i]}: ${eq(`${f[0]} : ${f[1]} = ${frac(...f)} = ${frac(f[0] / gcd(...f), f[1] / gcd(...f))}`)}`).join('<br>')
+      };
+    }
+
+    function votes() {
+      // five different vote counts that add up to the class, each a friendly fraction of it
+      for (;;) {
+        const total = pick([24, 30, 36, 40, 48]), ok = [];
+        for (let x = 1; x < total / 2; x++) if (total / gcd(x, total) <= 12) ok.push(x);
+        const v = shuffle(ok).slice(0, 4), rest = total - v.reduce((a, b) => a + b, 0);
+        if (ok.includes(rest) && !v.includes(rest)) return { total, v: [...v, rest] };
+      }
+    }
+    const partHint = (n, d, T) => `מחלקים את ${T} ב-${d} וכופלים ב-${n}`;
+    const partEx = (n, d, T) => eq(`${T} : ${d} × ${n} = ${T / d * n}`);
+    function genPart() {
+      const r = Math.random();
+      if (r < 0.35 && hard()) {
+        const { total, v } = votes(), names = shuffle(['נועה', 'אורי', 'תמר', 'דניאל', 'רוני', 'שירה', 'עומר']).slice(0, 5);
+        const f = v.map(x => { const g = gcd(x, total); return [x / g, total / g]; });
+        const win = Math.random() < 0.35;
+        const table = (last, head) => `<table class="tbl"><tr><th>המועמד</th><th>החלק מהקולות</th>${head}</tr>${names.map((n, i) => `<tr><td>${n}</td><td>${frac(...f[i])}</td>${last(i)}</tr>`).join('')}</table>`;
+        const intro = `בכיתה ${total} תלמידים, וכל תלמיד הצביע פעם אחת לוועד הכיתה.`;
+        const explain = names.map((n, i) => `${n}: ${partEx(...f[i], total)}`).join('<br>');
+        if (win) return {
+          kind: 'multi', text: `${intro}${table(() => '', '')}סמנו את <b>שלושת</b> המועמדים שקיבלו הכי הרבה קולות.`, info: `שלושת הנבחרים לוועד, ${total} תלמידים: ${f.map(x => x.join('/')).join(' ')}`,
+          options: names, answers: v.map(x => v.filter(y => y > x).length < 3), hint: `חשבו כמה קולות קיבל כל מועמד: מחלקים את ${total} במכנה וכופלים במונה.`, explain
+        };
+        return {
+          kind: 'fields', text: `${intro}<br>כמה קולות קיבל כל מועמד?`, info: `קולות לוועד, ${total} תלמידים: ${f.map(x => x.join('/')).join(' ')}`,
+          layout: table(i => `<td>{${i}}</td>`, '<th>מספר הקולות</th>'), fields: v.map(exp => ({ exp })),
+          hint: `לדוגמה, אצל ${names[0]}: ${partHint(...f[0], total)}. בסוף בדקו שסכום כל הקולות הוא ${total}.`, explain
+        };
+      }
+      const f = redFrac(hard() ? 12 : 6), T = f[1] * R(2, hard() ? 9 : 6), part = T / f[1] * f[0];
+      if (r < 0.75) {
+        const t = pick([
+          `בכיתה ${T} תלמידים. ${frac(...f)} מהם משתתפים בחוג. כמה תלמידים משתתפים בחוג?`,
+          `${pick(GIRLS)} אספה ${T} מדבקות ונתנה ${frac(...f)} מהן לחברה. כמה מדבקות היא נתנה?`,
+          `בספר ${T} עמודים. ${pick(BOYS)} קרא ${frac(...f)} מהם. כמה עמודים הוא קרא?`,
+          `כמה הם ${frac(...f)} של ${T}?`
+        ]);
+        return { kind: 'fields', text: t, fields: [{ exp: part }], hint: `${partHint(...f, T)}.${T <= 30 ? '' : ` קודם: ${eq(`${T} : ${f[1]}`)}.`}`, explain: partEx(...f, T) };
+      }
+      return {
+        kind: 'fields', text: `בסלסלה ${T} פירות, ו-${part} מהם תפוחים.<br>איזה חלק מהפירות הם תפוחים? כתבו שבר מצומצם.`, ...reducedAnswer(part, T),
+        hint: `במונה כותבים את מספר התפוחים ובמכנה את מספר כל הפירות: ${frac(part, T)}. עכשיו מצמצמים.`, explain: reduceTxt(part, T)
+      };
+    }
+
+    // ===================== quadrilaterals =====================
+    const Q = { par: 'מקבילית', rect: 'מלבן', rhom: 'מעוין', sq: 'ריבוע' }, QK = Object.keys(Q);
+    // every shape and what it always is as well
+    const IS = { par: ['par'], rect: ['rect', 'par'], rhom: ['rhom', 'par'], sq: ['sq', 'rect', 'rhom', 'par'] };
+    const isNot = k => (k === 'par' ? 'שאינה' : 'שאינו');
+    const WHY = {
+      'sq-rect': 'לריבוע יש 4 זוויות ישרות, ולכן כל ריבוע הוא גם מלבן.',
+      'sq-rhom': 'לריבוע יש 4 צלעות שוות, ולכן כל ריבוע הוא גם מעוין.',
+      'sq-par': 'בריבוע הצלעות הנגדיות מקבילות, ולכן כל ריבוע הוא גם מקבילית.',
+      'rect-par': 'במלבן הצלעות הנגדיות מקבילות, ולכן כל מלבן הוא גם מקבילית.',
+      'rhom-par': 'במעוין הצלעות הנגדיות מקבילות, ולכן כל מעוין הוא גם מקבילית.'
+    };
+    const PROPS = [
+      { t: 'הצלעות הנגדיות מקבילות', ok: ['par', 'rect', 'rhom', 'sq'] },
+      { t: 'הצלעות הנגדיות שוות באורכן', ok: ['par', 'rect', 'rhom', 'sq'] },
+      { t: 'הזוויות הנגדיות שוות', ok: ['par', 'rect', 'rhom', 'sq'] },
+      { t: 'כל ארבע הצלעות שוות', ok: ['rhom', 'sq'] },
+      { t: 'כל הזוויות ישרות (90°)', ok: ['rect', 'sq'] },
+      { t: 'כל הצלעות שוות וגם כל הזוויות ישרות', ok: ['sq'] }
+    ];
+    function genQProps() {
+      const p = pick([...PROPS, ...PROPS.slice(3)]);
+      const names = p.ok.map(k => Q[k]).join(', ');
+      if (Math.random() < 0.55) return {
+        kind: 'multi', two: true, text: `סמנו את <b>כל</b> המרובעים שבהם <b>תמיד</b> מתקיים:<br>${p.t}`, options: QK.map(k => Q[k]), answers: QK.map(k => p.ok.includes(k)),
+        hint: 'בדקו כל מרובע לחוד. שימו לב: לריבוע יש כל התכונות של המלבן וגם של המעוין.', explain: `${p.t}: ${names}.`
+      };
+      if (Math.random() < 0.5) {
+        const k = pick(QK), ok = p.ok.includes(k);
+        return {
+          kind: 'choice', two: true, text: `נכון או לא נכון?<br>בכל ${Q[k]} ${p.t}.`, options: ['✓ נכון', '✗ לא נכון'], answer: ok ? 0 : 1,
+          hint: `דמיינו ${Q[k]} "רגיל". האם זה חייב להתקיים בו?`, explain: ok ? `נכון. זה מתקיים תמיד ב: ${names}.` : `לא נכון. זה מתקיים תמיד רק ב: ${names}.`
+        };
+      }
+      const RID = [
+        ['אני מרובע שכל צלעותיו שוות, אבל הזוויות שלי לא ישרות.', 'rhom'], ['אני מרובע שכל זוויותיו ישרות, אבל לא כל צלעותיו שוות.', 'rect'],
+        ['אני מרובע שכל צלעותיו שוות וכל זוויותיו ישרות.', 'sq'], ['יש לי שני זוגות של צלעות מקבילות, אבל אין לי זוויות ישרות והצלעות הסמוכות שונות באורכן.', 'par']
+      ], [t, k] = pick(RID);
+      return { kind: 'choice', two: true, text: `מי אני?<br>${t}`, options: QK.map(x => Q[x]), answer: QK.indexOf(k), hint: 'בדקו קודם את הצלעות, ואחר כך את הזוויות.', explain: `זה ${Q[k]}.` };
+    }
+
+    function genQRel() {
+      let a, b; do { a = pick(QK); b = pick(QK); } while (a === b);
+      const always = IS[a].includes(b), v = pick(['every', 'when', 'exist', 'names']);
+      const back = IS[b].includes(a); // b is a special case of a
+      const why = always ? WHY[`${a}-${b}`] : back ? `לא כל ${Q[a]} ${a === 'par' ? 'היא' : 'הוא'} ${Q[b]}. ${WHY[`${b}-${a}`]}` : 'מלבן ומעוין הם שני סוגים שונים של מקבילית. רק ריבוע הוא גם מלבן וגם מעוין.';
+      const hint = 'חשבו על התכונות: מלבן = מקבילית עם זוויות ישרות. מעוין = מקבילית שכל צלעותיה שוות. ריבוע = גם וגם.';
+      const he = a === 'par' ? 'היא' : 'הוא';
+      if (v === 'every') return { kind: 'choice', two: true, text: `נכון או לא נכון?<br>כל ${Q[a]} ${he} גם ${Q[b]}.`, options: ['✓ נכון', '✗ לא נכון'], answer: always ? 0 : 1, hint, explain: why };
+      if (v === 'when') return { kind: 'choice', text: `השלימו: ${Q[a]} ${he} ___ גם ${Q[b]}.`, options: ['תמיד', 'לפעמים', 'אף פעם לא'], answer: always ? 0 : 1, hint, explain: why };
+      if (v === 'exist') return { kind: 'choice', two: true, text: `האם יש ${Q[a]} ${isNot(a)} ${Q[b]}?`, options: ['כן, יש', 'לא, אין'], answer: always ? 1 : 0, hint, explain: always ? WHY[`${a}-${b}`] : why };
+      return {
+        kind: 'multi', two: true, text: `אילו שמות מתאימים <b>תמיד</b> לכל ${Q[a]}? סמנו את כולם.`, options: QK.map(k => Q[k]), answers: QK.map(k => IS[a].includes(k)),
+        hint, explain: `כל ${Q[a]} ${he} תמיד: ${IS[a].map(k => Q[k]).join(', ')}.`
+      };
+    }
+
+    // ---------- drawing on a grid of points ----------
+    // Puts the 4 points in order around the shape; null when they don't make a proper quadrilateral.
+    function around(pts) {
+      const cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4;
+      const o = pts.slice().sort((p, r) => Math.atan2(p[1] - cy, p[0] - cx) - Math.atan2(r[1] - cy, r[0] - cx));
+      const turn = i => { const [a, b, c] = [o[i], o[(i + 1) % 4], o[(i + 2) % 4]]; return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); };
+      return [0, 1, 2, 3].every(i => turn(i) > 0) ? o : null;
+    }
+    function shapeOf(pts) {
+      const o = around(pts); if (!o) return null;
+      const s = o.map((p, i) => { const n = o[(i + 1) % 4]; return [n[0] - p[0], n[1] - p[1]]; });
+      if (s[0][0] !== -s[2][0] || s[0][1] !== -s[2][1]) return [];
+      const right = s[0][0] * s[1][0] + s[0][1] * s[1][1] === 0, equal = s[0][0] ** 2 + s[0][1] ** 2 === s[1][0] ** 2 + s[1][1] ** 2;
+      return ['par', ...(right ? ['rect'] : []), ...(equal ? ['rhom'] : []), ...(right && equal ? ['sq'] : [])];
+    }
+    const DRAWS = [
+      { is: 'par', not: ['rect'], ex: [[1, 5], [4, 5], [5, 2], [2, 2]] },
+      { is: 'rect', not: ['sq'], ex: [[1, 5], [5, 5], [5, 3], [1, 3]] },
+      { is: 'rhom', not: ['sq'], ex: [[3, 0], [5, 3], [3, 6], [1, 3]] },
+      { is: 'par', not: ['rhom'], ex: [[1, 5], [4, 5], [5, 3], [2, 3]] },
+      { is: 'sq', not: [], ex: [[1, 5], [5, 5], [5, 1], [1, 1]] },
+      { is: 'rhom', not: [], also: 'rect', ex: [[1, 5], [5, 5], [5, 1], [1, 1]] },
+      { is: 'sq', not: ['rhom'] }, { is: 'rhom', not: ['par'] }, { is: 'rect', not: ['par'] }, { is: 'sq', not: ['rect'] }
+    ];
+    function genQDraw() {
+      const d = pick(Math.random() < 0.62 ? DRAWS.slice(0, 6) : DRAWS.slice(6)), n = d.not[0];
+      const name = Q[d.is] + (n ? ` ${isNot(d.is)} ${Q[n]}` : d.also ? ` שהוא גם ${Q[d.also]}` : '');
+      return {
+        kind: 'draw', want: d, possible: !!d.ex, text: `סרטטו <b>${name}</b>.<br><span style="font-weight:600;font-size:.85em">לחצו על 4 נקודות שיהיו הקודקודים. אם אי אפשר לסרטט, לחצו על הכפתור.</span>`, info: `סרטוט: ${name}`,
+        hint: 'מלבן: 4 זוויות ישרות. מעוין: 4 צלעות שוות. ריבוע: גם וגם. מקבילית: שני זוגות של צלעות מקבילות.' + (d.is === 'rhom' && n === 'sq' ? ' רעיון למעוין: סמנו נקודה באמצע, והתרחקו ממנה מרחק שווה למעלה ולמטה, ומרחק שווה אחר ימינה ושמאלה.' : ''),
+        explain: d.ex ? `הנה ${name}, למשל.` : `אי אפשר לסרטט. ${WHY[`${d.is}-${n}`]}`
+      };
+    }
+
+    // ---------- side lengths and angles ----------
+    const LET = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
+    function figure(w, s, ang, sides, angles) {
+      // corners: 0 bottom-left, 1 bottom-right, 2 top-right, 3 top-left; ang = the bottom-left angle
+      const k = 170 / Math.max(w, s), rad = ang * Math.PI / 180, W = w * k, dx = s * k * Math.cos(rad), H = s * k * Math.sin(rad);
+      const x0 = 48 + Math.max(0, -dx), y0 = 32 + H, P = [[x0, y0], [x0 + W, y0], [x0 + W + dx, y0 - H], [x0 + dx, y0 - H]];
+      const VW = W + Math.abs(dx) + 96, VH = H + 64, cx = x0 + (W + dx) / 2, cy = y0 - H / 2;
+      const txt = (x, y, v) => v ? `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"${LET.includes(v) ? ' class="q"' : ''}>${v}</text>` : '';
+      let out = `<polygon points="${P.map(p => p.map(z => z.toFixed(1)).join()).join(' ')}" fill="#f0fdfa" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/>`;
+      P.forEach((p, i) => {
+        const n = P[(i + 1) % 4], b = P[(i + 3) % 4];
+        const unit = (a, c) => { const l = Math.hypot(c[0] - a[0], c[1] - a[1]); return [(c[0] - a[0]) / l, (c[1] - a[1]) / l]; };
+        const u = unit(p, n), v = unit(p, b), m = [u[0] + v[0], u[1] + v[1]], ml = Math.hypot(...m), here = i % 2 ? 180 - ang : ang;
+        out += `<path d="M${p[0] + u[0] * 16},${p[1] + u[1] * 16} A16,16 0 0 0 ${p[0] + v[0] * 16},${p[1] + v[1] * 16}" fill="none" stroke="#0f766e" stroke-width="2"/>`;
+        const far = here < 75 ? 42 : 34;
+        out += txt(p[0] + m[0] / ml * far, p[1] + m[1] / ml * far, angles[i]);
+        // the side from this corner to the next, its label pushed outwards
+        const mx = (p[0] + n[0]) / 2, my = (p[1] + n[1]) / 2, nx = u[1], ny = -u[0], sg = (mx - cx) * nx + (my - cy) * ny > 0 ? 1 : -1;
+        out += txt(mx + nx * sg * 20, my + ny * sg * 18, sides[i]);
+      });
+      return `<svg class="fig" viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" width="${VW.toFixed(0)}" height="${VH.toFixed(0)}" role="img" aria-label="סרטוט מרובע">${out}</svg>`;
+    }
+    function genQMeasure() {
+      const k = pick(QK), eqSides = k === 'rhom' || k === 'sq', right = k === 'rect' || k === 'sq';
+      const w = R(5, 14); let s = w;
+      if (!eqSides) do { s = R(4, 14); } while (s === w || s / w > 1.8 || w / s > 2.2);
+      const a = right ? 90 : pick([60, 65, 70, 75, 80, 100, 105, 110, 115, 120]);
+      const sideV = [w, s, w, s], angV = [a, 180 - a, a, 180 - a], sides = ['', '', '', ''], angles = ['', '', '', ''], fields = [];
+      const ask = (arr, i, exp, unit) => { arr[i] = LET[fields.length]; fields.push({ label: arr[i], unit, exp }); };
+      const s0 = R(0, 3); // a given side
+      sides[s0] = String(sideV[s0]);
+      let more = shuffle([0, 1, 2, 3].filter(i => i !== s0));
+      if (!eqSides) { const g = pick([1, 3].map(x => (s0 + x) % 4)); sides[g] = String(sideV[g]); more = more.filter(i => i !== g); }
+      more.slice(0, hard() ? 2 : 1).forEach(i => ask(sides, i, sideV[i], 'ס"מ'));
+      if (right) ask(angles, R(0, 3), 90, '°');
+      else {
+        const g = R(0, 3), one = hard() && Math.random() < 0.5; // only one angle given: its neighbour completes it to 180
+        angles[g] = angV[g] + '°';
+        if (!one) { const h = (g + 1) % 4; angles[h] = angV[h] + '°'; }
+        shuffle([0, 1, 2, 3].filter(i => !angles[i])).slice(0, hard() ? 2 : 1).forEach(i => ask(angles, i, angV[i], '°'));
+      }
+      const sideWhy = eqSides ? `ב${Q[k]} כל הצלעות שוות` : `ב${Q[k]} הצלעות הנגדיות שוות`;
+      const angWhy = right ? `ב${Q[k]} כל הזוויות הן 90°` : `ב${Q[k]} הזוויות הנגדיות שוות, ושתי זוויות סמוכות משלימות ל-180°`;
+      return {
+        kind: 'fields', text: `לפניכם <b>${Q[k]}</b>. מצאו את הגדלים המסומנים, בלי למדוד.${figure(w, s, a, sides, angles)}`,
+        info: `${Q[k]}: צלעות ${eqSides ? w : `${w}, ${s}`} ס"מ${right ? '' : `, זוויות ${a}°, ${180 - a}°`}`, fields,
+        hint: `${sideWhy}. ${angWhy}.`, explain: `${sideWhy}. ${angWhy}.<br>${fields.map(f => `${f.label} = ${f.exp}${f.unit === '°' ? '°' : ' ס"מ'}`).join(' · ')}`
+      };
+    }
+
+    // ---------- choosing a question ----------
+    const GEN = {
+      build: genBuild, words: genWords, order: genOrder, props: genProps, addsub: () => genAddSub(), mul: genMul, div: genDiv,
+      fcmp: genFracCompare, freduce: genReduce, fdiv: genFracDiv, fpart: genPart,
+      qprops: genQProps, qrel: genQRel, qdraw: genQDraw, qmeasure: genQMeasure
+    };
+    const secOf = key => SECTIONS.find(s => s.key === key);
+    function makeQuestion(t) { const made = GEN[t](); made.t = t; return made; }
+    function newQuestion() {
+      let t = topic;
+      if (sec === 'mix' || topic === 'all') {
+        const list = sec === 'mix' ? ALL : secOf(sec).topics;
+        t = pick(list.filter(x => x !== lastTopic));
+      }
+      lastTopic = t;
+      return makeQuestion(t);
+    }
+    // What the parents' statistics page shows for this question.
+    const plain = h => h.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<br>|<\/(td|th|div)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/\s+/g, ' ').trim();
+    function berryInfo() {
+      const label = TOPICS[q.t].replace(/^\S+\s/, ''), lv = LEVELS.find(l => l.key === level).label.replace(/^\S+\s/, '');
+      return { level: `${label} · ${lv}`, q: q.info || plain(q.text) };
+    }
+
+    // ---------- sound ----------
+    function playTone(freq, duration, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // ---------- rendering ----------
+    let vals = [], helpVals = [], active = 0, inHelp = false; // typed answers (fields and grid cells)
+    let picked = [], placed = 0, points = [];                 // marking, ordering, drawing
+    const typing = () => q.kind === 'fields' || q.kind === 'grid';
+
+    function render() {
+      tries = 0; done = false; active = 0; inHelp = false; vals = []; helpVals = []; picked = []; placed = 0; points = [];
+      $('question').innerHTML = q.text;
+      $('hintArea').innerHTML = '';
+      setFeedback(q.start || '', '');
+      $('nextBtn').hidden = true; $('revealBtn').hidden = true;
+      $('checkBtn').hidden = !(q.kind === 'multi' || q.kind === 'draw');
+      $('keypad').hidden = !typing();
+      showStreak();
+      ({ choice: renderChoice, multi: renderMulti, fields: renderFields, grid: renderGrid, order: renderOrder, draw: renderDraw })[q.kind]();
+    }
+    function showStreak() { $('streak').textContent = streak >= 2 ? `🔥 ${streak} תשובות נכונות ברצף!` : ''; }
+
+    const optsHtml = () => `<div class="choices${q.inline ? ' inline' : ''}${q.wide ? ' wide' : ''}${q.two ? ' two' : ''}">${q.options.map((o, i) => `<button class="choice" type="button" data-i="${i}">${o}</button>`).join('')}</div>`;
+    const btns = () => [...$('work').querySelectorAll('.choice')];
+    function renderChoice() {
+      $('work').innerHTML = optsHtml();
+      btns().forEach((b, i) => b.onclick = () => {
+        if (done) return;
+        if (i === q.answer) { b.classList.add('correct'); btns().forEach(x => x.disabled = true); correct(); }
+        else { b.classList.add('wrong'); b.disabled = true; wrong('לא בדיוק, נסו תשובה אחרת!', q.hint); }
+      });
+    }
+    function renderMulti() {
+      $('work').innerHTML = optsHtml();
+      picked = q.options.map(() => false);
+      btns().forEach((b, i) => {
+        b.setAttribute('aria-pressed', 'false');
+        b.onclick = () => { if (done) return; picked[i] = !picked[i]; b.className = 'choice' + (picked[i] ? ' picked' : ''); b.setAttribute('aria-pressed', picked[i]); };
+      });
+    }
+
+    function renderFields() {
+      vals = q.fields.map(() => '');
+      const box = i => `<button class="fld${q.fields.length === 1 && !q.layout ? ' big' : ''}" type="button" data-f="${i}" aria-label="תשובה ${q.fields[i].label || i + 1}"></button>`;
+      const layout = q.layout || q.fields.map((f, i) => f.label ? `<span>${f.label}${f.unit ? ' =' : ':'} ${f.unit === '°' ? `<span class="unit">{${i}}°</span>` : `{${i}} ${f.unit || ''}`}</span>` : `{${i}}`).join('');
+      $('work').innerHTML = `<div class="fields${q.stack ? ' stack' : ''}">${layout.replace(/\{(\d)\}/g, (_, i) => box(Number(i)))}</div>`;
+      flds().forEach((b, i) => b.onclick = () => { if (!done) { active = i; paint(); } });
+      paint();
+    }
+    const flds = () => [...$('work').querySelectorAll('.fld')].sort((a, b) => a.dataset.f - b.dataset.f);
+
+    function renderGrid() {
+      vals = q.cells.map(() => ''); helpVals = q.help.map(() => '');
+      const at = o => `grid-row:${o.r};grid-column:${o.c + 1}`;
+      const html = q.items.map(o => o.line ? `<div class="line${o.thin ? ' thin' : ''}" style="grid-row:${o.r};grid-column:${o.c + 1} / span ${o.line}"></div>`
+        : `<div class="${o.op ? 'op' : 'digit'}${o.strikeOnReveal ? ' may-strike' : ''}" style="${at(o)}">${o.ch}</div>`).join('') +
+        q.cells.map((o, i) => `<button type="button" class="cell ans" data-i="${i}" aria-label="ספרה ${i + 1} בפתרון" style="${at(o)}"></button>`).join('') +
+        q.help.map((o, i) => `<button type="button" class="cell help" data-i="${i}" aria-label="עזר" style="${at(o)}"></button>`).join('');
+      $('work').innerHTML = `<div class="g-wrap"><div class="g" style="grid-template-columns: 26px repeat(${q.W}, minmax(32px, 44px))${q.side ? ' 40px' : ''}">${html}</div></div>${q.note ? `<div class="help-note">${q.note}</div>` : ''}`;
+      gridCells().forEach((b, i) => b.onclick = () => { if (!done) { active = i; inHelp = false; paint(); } });
+      helpCells().forEach((b, i) => b.onclick = () => { if (!done) { active = i; inHelp = true; paint(); } });
+      paint();
+    }
+    const gridCells = () => [...$('work').querySelectorAll('.cell.ans')];
+    const helpCells = () => [...$('work').querySelectorAll('.cell.help')];
+
+    // Writes the typed values into the boxes and marks the one being filled.
+    function paint() {
+      const els = q.kind === 'fields' ? flds() : gridCells();
+      els.forEach((b, i) => {
+        b.textContent = q.kind === 'fields' ? (vals[i] === '' ? '?' : fmt(vals[i])) : vals[i];
+        b.classList.toggle('active', !done && !inHelp && i === active);
+      });
+      helpCells().forEach((b, i) => { b.textContent = helpVals[i]; b.classList.toggle('active', !done && inHelp && i === active); });
+    }
+
+    function renderOrder() {
+      const sorted = q.items.slice().sort((a, b) => q.up ? a.v - b.v : b.v - a.v);
+      $('work').innerHTML = `<div class="tiles">${q.items.map((o, i) => `<button class="choice tile" type="button" data-i="${i}">${o.html}</button>`).join('')}</div><div class="done-list" id="doneList"></div>`;
+      q.sorted = sorted;
+      btns().forEach((b, i) => b.onclick = () => {
+        if (done) return;
+        if (q.items[i] === sorted[placed]) {
+          b.className = 'choice tile correct'; b.disabled = true; placed++;
+          showPlaced();
+          if (placed === sorted.length) correct();
+        } else { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 900); wrong(`${placed ? 'עוד לא תורו.' : 'לא מתחילים ממנו.'} חפשו את ה${q.up ? 'קטן' : 'גדול'} ביותר ${placed ? 'מאלה שנשארו.' : 'מכולם.'}`, q.hint); }
+      });
+    }
+    const showPlaced = () => { $('doneList').innerHTML = q.sorted.slice(0, placed).map(o => o.html).join(q.up ? ' &lt; ' : ' &gt; '); };
+
+    // ---------- the drawing board ----------
+    const N = 7, STEP = 44, OFF = 22;
+    function renderDraw() {
+      $('work').innerHTML = `<div id="board"></div><div class="side-btns"><button class="btn reveal" id="clearBtn" type="button">🧽 ניקוי</button><button class="btn reveal" id="noBtn" type="button">🚫 אי אפשר לסרטט</button></div>`;
+      $('clearBtn').onclick = () => { if (!done) { points = []; board(); } };
+      $('noBtn').onclick = () => {
+        if (done) return;
+        if (!q.possible) correct(); else wrong('דווקא אפשר! נסו לסרטט.', q.hint);
+      };
+      board();
+    }
+    function board() {
+      const S = N * STEP, X = v => OFF + v * STEP;
+      let h = '';
+      for (let i = 0; i < N; i++) h += `<path d="M${X(i)},${X(0)}V${X(N - 1)}M${X(0)},${X(i)}H${X(N - 1)}" stroke="#cbd5e1" stroke-width="1.5"/>`;
+      const o = points.length === 4 ? around(points) || points : points;
+      if (points.length > 1) h += `<${points.length === 4 ? 'polygon' : 'polyline'} points="${o.map(p => p.map(X).join()).join(' ')}" fill="${points.length === 4 ? '#99f6e488' : 'none'}" stroke="#0f766e" stroke-width="4" stroke-linejoin="round"/>`;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const on = points.some(p => p[0] === x && p[1] === y);
+        h += `<g class="pt" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="נקודה ${x + 1}, ${y + 1}" aria-pressed="${on}"><rect x="${X(x) - 22}" y="${X(y) - 22}" width="44" height="44" fill="transparent"/><circle cx="${X(x)}" cy="${X(y)}" r="${on ? 9 : 4}" fill="${on ? '#db2777' : '#64748b'}"/></g>`;
+      }
+      $('board').innerHTML = `<svg class="board" viewBox="0 0 ${S} ${S}" direction="ltr">${h}</svg>`;
+      $('board').querySelectorAll('.pt').forEach(g => {
+        const x = Number(g.dataset.x), y = Number(g.dataset.y);
+        const tap = refocus => {
+          if (done) return;
+          const i = points.findIndex(p => p[0] === x && p[1] === y);
+          if (i >= 0) points.splice(i, 1);
+          else if (points.length < 4) points.push([x, y]);
+          else { setFeedback('כבר סימנתם 4 נקודות. לחצו על נקודה מסומנת כדי להזיז אותה.', ''); return; }
+          board();
+          if (refocus) $('board').querySelector(`[data-x="${x}"][data-y="${y}"]`).focus({ preventScroll: true }); // the board was redrawn
+        };
+        g.onclick = () => tap(false);
+        g.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); tap(true); } };
+      });
+    }
+    function drawError() {
+      const s = shapeOf(points), w = q.want;
+      if (!s) return '4 הנקודות לא יוצרות מרובע מתאים. נסו להזיז אחת מהן.';
+      if (!s.includes(w.is)) return `זה לא ${Q[w.is]}.${w.is !== 'par' && s.includes('par') ? ' בדקו את ' + (w.is === 'rect' ? 'הזוויות' : w.is === 'rhom' ? 'אורכי הצלעות' : 'הצלעות והזוויות') + '.' : ''}`;
+      const extra = w.not.find(k => s.includes(k));
+      if (extra) return `הצורה שסרטטתם היא גם ${Q[extra]}!`;
+      if (w.also && !s.includes(w.also)) return `זה ${Q[w.is]}, אבל הוא לא ${Q[w.also]}.`;
+      return '';
+    }
+
+    function setFeedback(text, cls) {
+      const f = $('feedback');
+      f.className = 'feedback' + (cls ? ' ' + cls : '');
+      f.innerHTML = text;
+    }
+    function showHint(html) { $('hintArea').innerHTML = `<div class="hint-box">💡 ${html}</div>`; }
+
+    // ---------- input ----------
+    const clearBad = () => $('work').querySelectorAll('.bad').forEach(el => el.classList.remove('bad'));
+    function pressDigit(d) {
+      if (done || !typing()) return;
+      clearBad();
+      if (q.kind === 'fields') {
+        if (vals[active].length < 7) vals[active] = (vals[active] === '0' ? '' : vals[active]) + d;
+      } else if (inHelp) helpVals[active] = helpVals[active].length < 2 ? helpVals[active] + d : String(d);
+      else { vals[active] = String(d); if (active < vals.length - 1) active++; }
+      paint();
+    }
+    function pressBack() {
+      if (done || !typing()) return;
+      clearBad();
+      const arr = inHelp ? helpVals : vals;
+      if (arr[active]) arr[active] = arr[active].slice(0, -1);
+      else if (q.kind === 'grid' && !inHelp && active > 0) vals[--active] = '';
+      paint();
+    }
+    function moveActive(step) {
+      if (done || !typing() || inHelp) return;
+      active = Math.min(vals.length - 1, Math.max(0, active + step)); paint();
+    }
+
+    // ---------- checking ----------
+    const explainHtml = () => q.explain || (q.kind === 'order' ? q.sorted.map(o => o.html).join(' · ') : '');
+    function correct() {
+      done = true; streak++;
+      Berries.add(1, berryInfo());
+      playTone(523.25, 0.15); setTimeout(() => playTone(659.25, 0.25), 120);
+      setFeedback(`🎉 ${pick(['כל הכבוד!', 'מצוין!', 'נכון מאוד!', 'אלופים!', 'יפה מאוד!'])} ${q.result ? eq(q.result) + ' ' : ''}קיבלתם אוכמנייה 🫐`, 'ok');
+      if (q.kind !== 'order' && q.explain) showHint(q.explain); else $('hintArea').innerHTML = '';
+      finish();
+    }
+    function finish() {
+      if (typing()) paint();
+      $('checkBtn').hidden = true; $('revealBtn').hidden = true; $('keypad').hidden = true; $('nextBtn').hidden = false;
+      showStreak();
+      $('nextBtn').focus({ preventScroll: true });
+    }
+    function wrong(msg, hint) {
+      tries++; streak = 0;
+      const lost = tries === 1 ? Berries.add(-1, berryInfo()) : 0;
+      playTone(220, 0.2, 'sawtooth');
+      setFeedback((msg || 'לא בדיוק, נסו שוב!') + (lost ? ' (הפסדתם אוכמנייה אחת)' : ''), 'no');
+      if (hint) showHint(hint);
+      if (tries >= 2) $('revealBtn').hidden = false;
+      showStreak();
+    }
+
+    function check() {
+      if (done) return;
+      if (q.kind === 'multi') {
+        if (!picked.some(Boolean)) { setFeedback('סמנו לפחות תשובה אחת, ואז לחצו על בדיקה.', ''); return; }
+        if (picked.every((p, i) => p === q.answers[i])) { btns().forEach((b, i) => { b.disabled = true; if (picked[i]) b.className = 'choice correct'; }); correct(); return; }
+        const extra = picked.filter((p, i) => p && !q.answers[i]).length, miss = picked.filter((p, i) => !p && q.answers[i]).length;
+        wrong(extra && miss ? 'יש סימון מיותר, וגם חסר סימון.' : extra ? 'יש סימון מיותר.' : 'כל מה שסימנתם נכון, אבל חסר עוד.', q.hint);
+        return;
+      }
+      if (q.kind === 'draw') {
+        if (points.length < 4) { setFeedback(`סמנו 4 נקודות (סימנתם ${points.length}).`, ''); return; }
+        const err = drawError();
+        if (err) wrong(err, q.hint); else correct();
+        return;
+      }
+      if (!typing()) return;
+      const empty = vals.findIndex(v => v === '');
+      if (empty >= 0) {
+        const any = vals.some(v => v !== '');
+        active = empty; inHelp = false; paint();
+        setFeedback(any ? 'ממשיכים! השלימו גם את המשבצת המסומנת.' : 'הקלידו תשובה ואז לחצו על ✔', '');
+        return;
+      }
+      const els = q.kind === 'fields' ? flds() : gridCells();
+      let bad, res = null;
+      if (q.kind === 'grid') bad = q.cells.map((c, i) => i).filter(i => vals[i] !== q.cells[i].exp);
+      else if (q.validate) { res = q.validate(vals.map(Number)); bad = res ? res.bad : []; }
+      else bad = q.fields.map((f, i) => i).filter(i => Number(vals[i]) !== q.fields[i].exp);
+      if (!bad.length) { els.forEach(b => b.classList.add('ok')); correct(); return; }
+      active = bad[0]; inHelp = false; paint();
+      bad.forEach(i => els[i].classList.add('bad'));
+      if (res && res.soft) { setFeedback(res.msg, ''); showHint(q.hint); return; } // right value, not reduced yet: no blueberry lost
+      wrong((res && res.msg) || (els.length === 1 ? '' : bad.length === 1 ? 'כמעט! יש רק טעות אחת (באדום).' : 'יש כמה טעויות (באדום). תקנו את הראשונה ובדקו שוב.'),
+        q.kind === 'grid' ? q.cells[bad[0]].hint : q.hint);
+    }
+
+    function reveal() {
+      if (done) return;
+      done = true; streak = 0;
+      if (q.kind === 'choice') { btns().forEach(b => b.disabled = true); btns()[q.answer].classList.add('correct'); }
+      else if (q.kind === 'multi') btns().forEach((b, i) => { b.disabled = true; b.className = 'choice' + (q.answers[i] ? ' correct' : ''); });
+      else if (q.kind === 'order') { placed = q.sorted.length; btns().forEach(b => b.disabled = true); showPlaced(); }
+      else if (q.kind === 'draw') { points = q.want.ex ? q.want.ex.slice() : []; board(); }
+      else if (q.kind === 'fields') { clearBad(); vals = q.fields.map(f => String(f.exp)); }
+      else {
+        clearBad(); vals = q.cells.map(c => c.exp); helpVals = q.help.map(h => String(h.show));
+        $('work').querySelectorAll('.may-strike').forEach(e => e.classList.add('strike'));
+      }
+      if (q.kind === 'grid') showHint(q.steps ? q.steps.map(eq).join('<br>') : q.cells.map(c => c.hint).join('<br>'));
+      else if (explainHtml()) showHint(explainHtml());
+      setFeedback('זה הפתרון. בשאלה הבאה תצליחו! 💪', '');
+      finish();
+    }
+
+    // ---------- controls ----------
+    function renderControls() {
+      const chips = (el, cls, list, on, go) => {
+        el.innerHTML = list.map(x => `<button class="chip ${cls}" type="button" data-k="${x.key}" aria-pressed="${x.key === on}">${x.label}</button>`).join('');
+        el.querySelectorAll('.chip').forEach(b => b.onclick = () => { go(b.dataset.k); renderControls(); next(); });
+      };
+      chips($('secRow'), 'sec', SECTIONS, sec, k => { sec = k; topic = 'all'; store('g5math_sec', sec); store('g5math_topic', topic); });
+      $('modeRow').hidden = sec === 'mix';
+      if (sec !== 'mix') chips($('modeRow'), '', [{ key: 'all', label: '🔀 הכול מעורבב' }, ...secOf(sec).topics.map(k => ({ key: k, label: TOPICS[k] }))], topic, k => { topic = k; store('g5math_topic', topic); });
+      chips($('levelRow'), 'small', LEVELS, level, k => { level = k; store('g5math_level', level); });
+    }
+    function show(made) { q = made; render(); }
+    function next() { show(newQuestion()); }
+
+    $('keypad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key" type="button" data-d="${d}">${d}</button>`).join('') +
+      '<button class="key back" type="button" data-k="back" aria-label="מחיקה">⌫</button>' +
+      '<button class="key" type="button" data-d="0">0</button>' +
+      '<button class="key check" type="button" data-k="check">✔ בדיקה</button>';
+    $('keypad').querySelectorAll('.key').forEach(k => k.onclick = () => {
+      if (k.dataset.d != null) pressDigit(Number(k.dataset.d));
+      else if (k.dataset.k === 'back') pressBack();
+      else check();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) { pressDigit(Number(e.key)); if (typing()) e.preventDefault(); }
+      else if (e.key === 'Backspace') { pressBack(); e.preventDefault(); }
+      else if (e.key === 'Enter') {
+        const btn = e.target.closest && e.target.closest('button, a');
+        if (btn && !btn.matches('.key, .fld, .cell')) return; // buttons like "next" handle Enter themselves
+        if (done) next(); else check();
+        e.preventDefault();
+      }
+      else if (e.key === 'ArrowLeft') moveActive(1);
+      else if (e.key === 'ArrowRight') moveActive(-1);
+    });
+    $('nextBtn').onclick = next;
+    $('checkBtn').onclick = check;
+    $('revealBtn').onclick = reveal;
+    $('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔊 צליל פעיל' : '🔇 מושתק'; };
+
+    if (!secOf(sec)) sec = 'mix';
+    if (sec === 'mix' || !secOf(sec).topics.includes(topic)) topic = 'all';
+    if (!LEVELS.some(l => l.key === level)) level = 'test';
+    renderControls();
+    next();
+
+    // Used by automated tests only.
+    window.__g5Math = { get q() { return q; }, get points() { return points; }, ALL, makeQuestion, show, inWords, shapeOf, columnQ, mulQ, divQ, cardsBest, plain, setLevel(l) { level = l; } };
+  }
+  </script>
+  <p class="copyright" style="margin:28px 0 0;font-size:0.85rem;color:#6b4a6e;text-align:center;opacity:.85">© כל הזכויות שמורות לרועי צוברי</p>
+</body>
+</html>

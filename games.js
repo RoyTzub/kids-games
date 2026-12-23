@@ -15,7 +15,7 @@
 
 // The site's version, shown at the bottom of the main page.
 // Raise it with every update you publish: 1.4 → 1.5 → 1.6 …
-const VERSION = '1.4';
+const VERSION = '1.5';
 
 const SUBJECTS = {
   math:    { label: 'חשבון',  icon: '🔢' },
@@ -88,5 +88,14 @@ const GAMES = [
     subject: 'english',
     ages: [6, 9],
     added: '2026-12-18'
+  },
+  {
+    file: 'math-grade5.html',
+    icon: '🎓📐',
+    title: 'חשבון כיתה ה\'',
+    description: 'חזרה למבחן: מספרים גדולים, ארבע הפעולות במאונך, שברים פשוטים ומרובעים',
+    subject: 'math',
+    ages: [10, 11],
+    added: '2026-12-23'
   }
 ];
