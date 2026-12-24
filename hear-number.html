@@ -265,6 +265,7 @@
         say(msg, () => setTimeout(() => { if (r === round) newRound(); }, 300));
       } else {
         wrongs++;
+        Berries.timer.miss();
         if (wrongs === 1) Berries.add(-1, { level: rangeName(range), q: `המספר ${target} (נלחץ ${n})` });
         btn.classList.add('wrong');
         tone(200, 0.2);
@@ -309,6 +310,9 @@
     };
 
     showProgress(); renderControls();
+
+    // ⏱️ timing 10 answers: the level a time belongs to.
+    Berries.timer.setup(() => rangeName(range));
     newRound(false);
 
     // Used by automated tests only.

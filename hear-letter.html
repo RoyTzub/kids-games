@@ -284,6 +284,7 @@
         say([['he', praise], letterName(target), ...example(target)], () => setTimeout(() => newRound(), 300));
       } else {
         wrongs++;
+        Berries.timer.miss();
         if (wrongs === 1) Berries.add(-1, { ...berryInfo(), q: `האות ${show(target)} (נלחץ ${show(item)})` });
         btn.classList.add('wrong');
         tone(200, 0.2);
@@ -327,6 +328,9 @@
     };
 
     showProgress(); renderControls();
+
+    // ⏱️ timing 10 answers: the level a time belongs to.
+    Berries.timer.setup(() => `${lang === 'he' ? 'עברית' : 'אנגלית'} · ${level().label}`);
     newRound(false);
 
     // Used by automated tests only.

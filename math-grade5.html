@@ -1082,6 +1082,7 @@
     }
     function wrong(msg, hint) {
       tries++; streak = 0;
+      Berries.timer.miss();
       const lost = tries === 1 ? Berries.add(-1, berryInfo()) : 0;
       playTone(220, 0.2, 'sawtooth');
       setFeedback((msg || 'לא בדיוק, נסו שוב!') + (lost ? ' (הפסדתם אוכמנייה אחת)' : ''), 'no');
@@ -1190,6 +1191,9 @@
     if (!LEVELS.some(l => l.key === level)) level = 'test';
     renderControls();
     next();
+
+    // ⏱️ timing 10 answers: the level a time belongs to.
+    Berries.timer.setup(() => [secOf(sec).label, sec !== 'mix' && topic !== 'all' ? TOPICS[topic] : '', LEVELS.find(l => l.key === level).label].filter(Boolean).map(x => x.replace(/^\S+\s/, '')).join(' · '));
 
     // Used by automated tests only.
     window.__g5Math = { get q() { return q; }, get points() { return points; }, ALL, makeQuestion, show, inWords, shapeOf, columnQ, mulQ, divQ, cardsBest, plain, setLevel(l) { level = l; } };
