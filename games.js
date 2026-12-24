@@ -15,7 +15,7 @@
 
 // The site's version, shown at the bottom of the main page.
 // Raise it with every update you publish: 1.4 → 1.5 → 1.6 …
-const VERSION = '1.8';
+const VERSION = '1.9';
 
 const SUBJECTS = {
   math:    { label: 'חשבון',  icon: '🔢' },

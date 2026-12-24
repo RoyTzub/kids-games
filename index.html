@@ -13,37 +13,35 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%);
       min-height: 100vh;
-      padding: 28px 16px 48px;
+      padding: 16px 16px 48px;
       color: #1e293b;
       text-align: center;
       overflow-x: clip;
     }
     header, .filters, .count, main, footer { position: relative; z-index: 1; }
-    header { max-width: 720px; margin: 0 auto 22px; }
-    .berries { font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1; margin-bottom: 6px; display: flex; justify-content: center; gap: 2px; }
-    .berries span { display: inline-block; animation: bob 2.6s ease-in-out infinite; }
-    .berries span:nth-child(2) { animation-delay: .3s; }
-    .berries span:nth-child(3) { animation-delay: .6s; }
-    .berries span:nth-child(4) { animation-delay: .9s; }
-    .berries span:nth-child(5) { animation-delay: 1.2s; }
-    @keyframes bob { 50% { transform: translateY(-8px) rotate(-6deg); } }
-    h1 { font-size: clamp(2.4rem, 10vw, 3.4rem); line-height: 1.05; color: #be185d; margin-bottom: 8px; letter-spacing: -0.5px; }
-    h1 .blue { color: #4f46e5; display: block; font-size: .55em; margin-top: 4px; }
+    header { max-width: 1000px; margin: 0 auto 12px; }
+    .filters { z-index: 2; }
+    .berry { display: inline-block; font-size: .8em; animation: bob 2.6s ease-in-out infinite; }
+    .berry:last-child { animation-delay: .6s; }
+    @keyframes bob { 50% { transform: translateY(-4px) rotate(-6deg); } }
+    h1 { display: flex; justify-content: center; align-items: center; gap: .35em; white-space: nowrap; font-size: clamp(1.15rem, 5.8vw, 2.3rem); line-height: 1.2; color: #be185d; margin-bottom: 10px; }
+    h1 .blue { color: #4f46e5; }
+    h1 .bar { width: 2px; height: 1em; background: #d8b4fe; border-radius: 2px; }
+    .top-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
     .bg-berry { position: fixed; z-index: 0; pointer-events: none; opacity: .18; user-select: none; }
-    p.subtitle { font-size: 1.15rem; color: #6b4a6e; margin-bottom: 16px; line-height: 1.5; }
     .progress-badge {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       background: #ffffff;
-      padding: 10px 20px;
+      padding: 8px 14px;
       border-radius: 999px;
       box-shadow: 0 4px 14px rgba(131, 24, 67, 0.12);
       font-weight: 700;
       color: #be185d;
     }
-    button.progress-badge { border: 0; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
-    .stats-link { display: inline-block; margin-top: 10px; color: #6d28d9; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.6); }
+    button.progress-badge { border: 0; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .stats-link { color: #6d28d9; font-weight: 700; font-size: .9rem; text-decoration: none; padding: 9px 12px; border-radius: 999px; background: rgba(255,255,255,.6); }
     .switch { font-size: 0.85rem; color: #6d28d9; background: #f3e8ff; padding: 3px 10px; border-radius: 999px; }
 
     .overlay { position: fixed; inset: 0; background: rgba(76, 29, 149, 0.45); z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -79,24 +77,34 @@
       cursor: pointer;
     }
 
-    .filters { max-width: 1000px; margin: 0 auto 22px; display: grid; gap: 10px; }
-    .filter-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .filter-label { font-weight: 700; color: #6b4a6e; margin-inline-end: 4px; }
-    .chip {
-      border: 2px solid #7c3aed;
-      background: #ffffff;
-      color: #6d28d9;
-      font: inherit;
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 7px 15px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+    .filters { max-width: 460px; margin: 0 auto 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dd { position: relative; min-width: 0; }
+    .dd-btn {
+      width: 100%; min-height: 44px; display: flex; align-items: center; gap: 6px;
+      border: 2px solid #7c3aed; background: #ffffff; color: #6d28d9;
+      font: inherit; font-weight: 700; font-size: 0.95rem;
+      padding: 6px 14px; border-radius: 999px; cursor: pointer;
     }
-    .chip[aria-pressed="true"] { background: #7c3aed; color: #ffffff; }
-    .chip:focus-visible, .game-card:focus-visible { outline: 4px solid #facc15; outline-offset: 3px; }
-    .count { color: #6b4a6e; font-size: 0.95rem; margin-bottom: 14px; }
+    .dd-btn .val { flex: 1; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dd-btn.set { background: #7c3aed; color: #ffffff; }
+    .dd-btn .arrow { font-size: .7em; transition: transform 0.15s ease; }
+    .dd-btn[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+    .dd-menu {
+      position: absolute; top: calc(100% + 6px); inset-inline: 0;
+      background: #ffffff; border-radius: 18px; padding: 6px;
+      box-shadow: 0 12px 30px rgba(76, 29, 149, 0.28);
+    }
+    .dd-opt {
+      width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      border: 0; background: none; color: #1e293b; font: inherit; font-weight: 600; font-size: 0.95rem;
+      padding: 6px 10px; border-radius: 13px; cursor: pointer; text-align: start;
+    }
+    .dd-opt:hover { background: #faf5ff; }
+    .dd-opt[aria-pressed="true"] { background: #ede9fe; color: #6d28d9; font-weight: 800; }
+    .dd-opt .num { min-width: 28px; padding: 2px 8px; border-radius: 999px; background: #fdf2f8; color: #be185d; font-size: 0.85rem; font-weight: 700; text-align: center; }
+    .dd-opt.none { opacity: .5; }
+    .dd-btn:focus-visible, .dd-opt:focus-visible, .game-card:focus-visible { outline: 4px solid #facc15; outline-offset: 3px; }
+    .count { color: #6b4a6e; font-size: 0.9rem; margin-bottom: 10px; }
 
     .games-grid {
       display: grid;
@@ -150,6 +158,11 @@
     }
     @media (max-width: 380px) {
       .games-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .dd-btn { padding: 6px 9px; gap: 3px; font-size: 0.86rem; letter-spacing: -0.2px; }
+      .dd-opt { padding: 6px 8px; font-size: 0.9rem; }
+      .top-row { gap: 6px; }
+      .progress-badge { padding: 8px 9px; }
+      .stats-link { font-size: 0.8rem; padding: 9px 8px; }
     }
     .empty {
       grid-column: 1 / -1;
@@ -162,8 +175,8 @@
     .version { font-size: 0.8rem; opacity: .75; }
     footer { margin-top: 36px; color: #6b4a6e; font-size: 0.9rem; line-height: 1.6; }
     @media (prefers-reduced-motion: reduce) {
-      .game-card, .chip { transition: none; }
-      .berries span { animation: none; }
+      .game-card, .dd-btn .arrow { transition: none; }
+      .berry { animation: none; }
       .game-card:hover, .game-card:focus-visible { transform: none; }
     }
   </style>
@@ -179,19 +192,19 @@
   </div>
 
   <header>
-    <div class="berries" aria-hidden="true"><span>🍓</span><span>🫐</span><span>🍒</span><span>🍇</span><span>🫐</span></div>
-    <h1>Berries <span class="blue">משחקי פירות יער</span></h1>
-    <p class="subtitle">משחקים לימודיים לילדים – בחרו משחק והתחילו לשחק!</p>
+    <h1><span class="berry" aria-hidden="true">🍓</span><span>Berries</span><span class="bar" aria-hidden="true"></span><span class="blue">משחקי פירות יער</span><span class="berry" aria-hidden="true">🫐</span></h1>
+    <div class="top-row">
     <button class="progress-badge" id="playerBtn" type="button" aria-haspopup="dialog">
       <span data-berries>🫐 0</span>
       <span class="switch">מי משחק?</span>
     </button>
-    <div><a class="stats-link" href="stats.html">📊 סטטיסטיקה להורים</a></div>
+    <a class="stats-link" href="stats.html">📊 סטטיסטיקה להורים</a>
+    </div>
   </header>
 
   <section class="filters" aria-label="סינון משחקים">
-    <div class="filter-row" id="subjectFilters"><span class="filter-label">נושא:</span></div>
-    <div class="filter-row" id="ageFilters"><span class="filter-label">גיל:</span></div>
+    <div class="dd" id="subjectFilter"></div>
+    <div class="dd" id="ageFilter"></div>
   </section>
 
   <p class="count" id="count" aria-live="polite"></p>
@@ -244,28 +257,73 @@
       return e;
     }
 
-    function makeChip(container, label, isOn, onClick) {
-      const b = el('button', 'chip', label);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', isOn);
-      b.onclick = onClick;
-      container.appendChild(b);
+    function gamesFor(subj, ageKey) {
+      const group = AGE_GROUPS.find(g => g.key === ageKey) || AGE_GROUPS[0];
+      return GAMES.filter(g =>
+        (subj === 'all' || g.subject === subj) &&
+        g.ages[0] <= group.max && g.ages[1] >= group.min
+      );
+    }
+
+    let openMenu = null; // which dropdown is open: 'subject', 'age' or null
+
+    function toggleMenu(kind) {
+      openMenu = kind;
+      renderFilters();
+    }
+
+    // One dropdown: a button with the current choice, and a menu with the number of games in each option.
+    function renderDropdown(kind, title, options, value, countOf) {
+      const box = document.getElementById(kind + 'Filter');
+      box.innerHTML = '';
+      const isOpen = openMenu === kind;
+      const btn = el('button', 'dd-btn' + (value === 'all' ? '' : ' set'));
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', isOpen);
+      btn.appendChild(el('span', 'val', `${title}: ${options.find(o => o.key === value).label}`));
+      const arrow = el('span', 'arrow', '▼');
+      arrow.setAttribute('aria-hidden', 'true');
+      btn.appendChild(arrow);
+      btn.onclick = () => { toggleMenu(isOpen ? null : kind); box.querySelector('.dd-btn').focus(); };
+      box.appendChild(btn);
+      if (!isOpen) return;
+
+      const menu = el('div', 'dd-menu');
+      menu.setAttribute('role', 'group');
+      menu.setAttribute('aria-label', title);
+      options.forEach(o => {
+        const n = countOf(o.key);
+        const b = el('button', 'dd-opt' + (n ? '' : ' none'));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', o.key === value);
+        b.setAttribute('aria-label', `${o.label}, ${n === 1 ? 'משחק אחד' : n + ' משחקים'}`);
+        b.appendChild(el('span', null, o.label));
+        b.appendChild(el('span', 'num', n));
+        b.onclick = () => { openMenu = null; setFilter(kind, o.key); box.querySelector('.dd-btn').focus(); };
+        menu.appendChild(b);
+      });
+      box.appendChild(menu);
     }
 
     function renderFilters() {
-      const subjRow = document.getElementById('subjectFilters');
-      const ageRow = document.getElementById('ageFilters');
-      subjRow.querySelectorAll('.chip').forEach(c => c.remove());
-      ageRow.querySelectorAll('.chip').forEach(c => c.remove());
-
       // Only show subjects that have at least one game.
       const used = Object.keys(SUBJECTS).filter(k => GAMES.some(g => g.subject === k));
       if (!used.includes(subject)) subject = 'all';
-      makeChip(subjRow, '🌟 הכל', subject === 'all', () => setFilter('subject', 'all'));
-      used.forEach(k => makeChip(subjRow, `${SUBJECTS[k].icon} ${SUBJECTS[k].label}`, subject === k, () => setFilter('subject', k)));
-
-      AGE_GROUPS.forEach(g => makeChip(ageRow, g.key === 'all' || g.key === '9+' ? g.label : ltr(g.label), age === g.key, () => setFilter('age', g.key)));
+      if (!AGE_GROUPS.some(g => g.key === age)) age = 'all';
+      const subjects = [{ key: 'all', label: 'הכל' }].concat(used.map(k => ({ key: k, label: `${SUBJECTS[k].icon} ${SUBJECTS[k].label}` })));
+      const ages = AGE_GROUPS.map(g => ({ key: g.key, label: g.key === 'all' || g.key === '9+' ? g.label : ltr(g.label) }));
+      // Each count takes the other filter into account, so it is what you will really see.
+      renderDropdown('subject', 'נושא', subjects, subject, k => gamesFor(k, age).length);
+      renderDropdown('age', 'גיל', ages, age, k => gamesFor(subject, k).length);
     }
+
+    document.addEventListener('click', e => { if (openMenu && !e.composedPath().some(n => n.classList && n.classList.contains('dd'))) toggleMenu(null); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !openMenu) return;
+      const kind = openMenu;
+      toggleMenu(null);
+      document.querySelector(`#${kind}Filter .dd-btn`).focus();
+    });
 
     function setFilter(kind, value) {
       if (kind === 'subject') subject = value; else age = value;
@@ -275,11 +333,7 @@
     }
 
     function renderGames() {
-      const group = AGE_GROUPS.find(g => g.key === age) || AGE_GROUPS[0];
-      const list = GAMES.filter(g =>
-        (subject === 'all' || g.subject === subject) &&
-        g.ages[0] <= group.max && g.ages[1] >= group.min
-      );
+      const list = gamesFor(subject, age);
 
       const grid = document.getElementById('gamesGrid');
       grid.innerHTML = '';
