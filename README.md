@@ -1,6 +1,6 @@
 # 🍓🫐 Berries - משחקי פירות יער
 
-**Version 1.8** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
+**Version 1.9** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -23,7 +23,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 ## How it's built
 
 - Every game is **one HTML file** that works on its own (no server needed; open it straight in a browser).
-- `index.html` is the landing page. It reads the list of games from `games.js` and makes a card for each one, with filters by subject and age.
+- `index.html` is the landing page. It reads the list of games from `games.js` and makes a card for each one, with two dropdown filters (subject and age) that show how many games each option has.
 - The score is **blueberries 🫐**, kept per player by `berries.js`: a correct answer adds one, the first mistake in a question takes one away (never below 0).
 - Every blueberry is kept in the player's history (game, level, question), shown on `stats.html`; a level marked "not counted" is taken out of the total, now and for new answers.
 - Players (name + animal) and their blueberries are saved in the browser of each device (`localStorage`, key `berry_profiles`), so nothing is sent anywhere.
@@ -59,7 +59,7 @@ unclear on its own go in its `UNCLEAR` list, and pictures that are easy to mix u
      added: '2027-01-15'   // the date you added it
    },
    ```
-   A new subject? Add it to `SUBJECTS` at the top of `games.js` and a filter button appears by itself.
+   A new subject? Add it to `SUBJECTS` at the top of `games.js` and it appears in the subject filter by itself.
 3. **Raise the version** in `games.js` (`VERSION = '1.6'` and so on).
 4. **Upload the files** to GitHub (Add file → Upload files → Commit changes).
    The hosted site rebuilds and updates by itself a minute or two later.
