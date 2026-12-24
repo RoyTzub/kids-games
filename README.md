@@ -1,6 +1,6 @@
 # 🍓🫐 Berries - משחקי פירות יער
 
-**Version 1.9** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
+**Version 2.0** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -18,7 +18,9 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | 🎓📐 חשבון כיתה ה' | `math-grade5.html` | Math (grade 5 test review: large numbers, column arithmetic, long division, fractions, quadrilaterals) | 10–11 |
 | 👂🖼️ איזו מילה שמעתי? | `hear-word.html` | English (400+ spoken words in 3 levels and 14 topics: hear the word, tap its picture) | 4–9 |
 
-**For parents:** `stats.html` shows what each blueberry was earned or lost on, by game and level, and lets you stop counting a level that is too easy.
+**Timing:** every game has a "⏱️ זמן" button that times 10 correct answers at one level; every wrong tap adds 5 seconds. The best time per player, game and level is celebrated and kept.
+
+**For parents:** `stats.html` ("תוצאות") shows the times, and what each blueberry was earned or lost on, by game and level, and lets you stop counting a level that is too easy.
 
 ## How it's built
 
@@ -47,6 +49,8 @@ unclear on its own go in its `UNCLEAR` list, and pictures that are easy to mix u
      Berries.add(-1, { level: 'עד 10', q: '3 + 4' });  // first mistake in a question
      ```
      and show the score anywhere with `<span data-berries></span>` (it updates by itself).
+   - the timer: call `Berries.timer.miss()` on every wrong tap, and once at the end
+     `Berries.timer.setup(() => 'the current level')`; the "⏱️ זמן" button appears next to the score.
 2. **Add it to the list** in `games.js`: copy one block inside `GAMES`, paste it at the end and change the details:
    ```js
    {

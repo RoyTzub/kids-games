@@ -116,6 +116,7 @@ function pick(x,n){
     setTimeout(round,2800);
   }else{
     x.classList.add("bad");
+    Berries.timer.miss();
     if(!missed){missed=true;Berries.add(-1,info())}
     var t2=NOS[rnd(0,NOS.length-1)];
     show("no","❌",t2);say(t2);
@@ -126,6 +127,8 @@ $("tAdd").onclick=function(){setMode("add")};
 $("tSub").onclick=function(){setMode("sub")};
 $("snd").onclick=function(){sound=!sound;this.textContent=sound?"🔊":"🔇";if(!sound){try{speechSynthesis.cancel()}catch(e){}}};
 stars();round();
+// ⏱️ timing 10 answers: the level a time belongs to.
+Berries.timer.setup(function(){return mode==="add"?"חיבור":"חיסור"});
 </script>
 </body>
 </html>

@@ -292,6 +292,7 @@
           () => setTimeout(() => { if (mine === round) newRound(); }, 700));
       } else {
         wrongs++;
+        Berries.timer.miss();
         if (wrongs === 1) {
           Berries.add(-1, { ...berryInfo(), q: `${target.word} (נלחץ ${item.word})` });
           bag.splice(Math.max(0, bag.length - 4), 0, target); // a missed word comes back a few questions later
@@ -334,6 +335,9 @@
     };
 
     showProgress(); renderControls();
+
+    // ⏱️ timing 10 answers: the level a time belongs to.
+    Berries.timer.setup(() => `${TOPICS[topic].label} · ${LEVEL_NAMES[level]}`);
     newRound(false);
 
     // Used by automated tests only.

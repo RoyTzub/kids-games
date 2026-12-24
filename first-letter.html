@@ -373,6 +373,7 @@
         document.getElementById('nextBtn').style.display = 'inline-block';
       } else {
         mistakes++;
+        Berries.timer.miss();
         const lost = mistakes === 1 ? Berries.add(-1, berryInfo()) : 0;
         btn.classList.add('wrong');
         btn.disabled = true;
@@ -383,6 +384,9 @@
     }
 
     nextWord();
+
+    // ⏱️ timing 10 answers: the level a time belongs to.
+    Berries.timer.setup(() => `עברית · ${TOPIC_LABELS[currentTopic]}`);
   </script>
   <p class="copyright" style="margin:28px 0 0;font-size:0.85rem;color:#6b4a6e;text-align:center;opacity:.85">© כל הזכויות שמורות לרועי צוברי</p>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>סטטיסטיקה להורים · Berries</title>
+  <title>תוצאות · Berries</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
     body {
@@ -77,6 +77,15 @@
     .more { display: block; margin: 12px auto 0; border: 2px solid #c4b5fd; background: #fff; color: #6d28d9; font-weight: 700; padding: 8px 20px; border-radius: 999px; cursor: pointer; }
     .empty { background: #fff; border-radius: 18px; padding: 24px; text-align: center; color: #64748b; }
     .base-note { margin-top: 10px; color: #64748b; font-size: .9rem; }
+    .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .tcard { background: #fff; border-radius: 18px; padding: 12px 14px; box-shadow: 0 6px 16px rgba(131, 24, 67, .07); }
+    .t-best { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; flex-wrap: wrap; }
+    .t-best b { font-size: 2rem; color: #4c1d95; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .t-best span { color: #6b4a6e; font-size: .88rem; }
+    .t-runs { list-style: none; display: grid; gap: 3px; font-size: .9rem; color: #475569; }
+    .t-runs li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 8px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+    .t-runs li.top { background: #dcfce7; color: #166534; font-weight: 700; }
+    .t-runs .miss { color: #94a3b8; font-size: .82rem; }
     @media (max-width: 560px) {
       .ev { grid-template-columns: minmax(0, 1fr) 48px auto; }
       .ev .when { grid-column: 1 / -1; }
@@ -90,8 +99,8 @@
       <a class="pill" href="index.html">🏠 לתפריט</a>
     </div>
 
-    <h1>📊 על מה קיבלו אוכמניות?</h1>
-    <p class="lead">כאן רואים כל אוכמנייה שנצברה או ירדה, לפי משחק ושלב. שלב קל מדי? כבו את "נספר": האוכמניות שלו יורדו מהסכום, וגם תשובות חדשות בשלב הזה לא ייספרו עד שתדליקו שוב.</p>
+    <h1>📊 תוצאות</h1>
+    <p class="lead">כאן רואים את הזמנים של 10 תרגילים (הכפתור ⏱️ זמן בכל משחק), וכל אוכמנייה שנצברה או ירדה, לפי משחק ושלב. שלב קל מדי? כבו את "נספר": האוכמניות שלו יורדו מהסכום, וגם תשובות חדשות בשלב הזה לא ייספרו עד שתדליקו שוב.</p>
 
     <div class="row" id="playerRow"></div>
     <div class="row" id="rangeRow"></div>
@@ -115,6 +124,7 @@
     const pct = (a, b) => (a + b ? Math.round((100 * a) / (a + b)) : 0);
     const two = n => String(n).padStart(2, '0');
     const when = t => { const d = new Date(t); return `${two(d.getDate())}/${two(d.getMonth() + 1)} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+    const clock = ms => { const s = Math.round(ms / 1000); return '\u2066' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '\u2069'; };
     const day = t => { const d = new Date(t); return `${two(d.getDate())}/${two(d.getMonth() + 1)}`; };
 
     let playerId = (Berries.current() || {}).id || null;
@@ -177,6 +187,46 @@
       c.appendChild(k);
       const skippedCount = evs.filter(e => e.x).length;
       if (skippedCount) c.appendChild(el('p', 'base-note', `${skippedCount} תשובות בתקופה הזו מסומנות "לא נספר" ולא נכללות במספרים.`));
+
+      // ---- times of 10 answers ----
+      c.appendChild(el('h2', null, '⏱️ זמן ל-10 תרגילים'));
+      c.appendChild(el('p', 'sub', 'בכל משחק יש כפתור "⏱️ זמן" שמודד כמה זמן לוקח לפתור 10 תרגילים נכון. כל טעות מוסיפה 5 שניות. התוצאה הכי טובה היא מכל הזמנים.'));
+      const allTimes = Berries.times(playerId);
+      const tGroups = new Map();
+      allTimes.forEach(x => {
+        const key = x.g + '|' + x.l;
+        if (!tGroups.has(key)) tGroups.set(key, { g: x.g, l: x.l, runs: [] });
+        tGroups.get(key).runs.push(x);
+      });
+      const shownTimes = [...tGroups.values()].filter(gr => gr.runs.some(x => x.t >= from));
+      if (!shownTimes.length) {
+        c.appendChild(el('div', 'empty', allTimes.length ? 'לא מדדו זמן בתקופה הזו.' : 'עוד לא מדדו זמן. לחצו על "⏱️ זמן" באחד המשחקים.'));
+      } else {
+        const tl = el('div', 'times');
+        shownTimes.sort((a, b) => Math.max(...b.runs.map(x => x.t)) - Math.max(...a.runs.map(x => x.t))).forEach(gr => {
+          const best = gr.runs.reduce((m, x) => (x.s < m.s ? x : m));
+          const card = el('div', 'tcard');
+          card.appendChild(el('div', 'g-title', titleOf(gr.g)));
+          card.appendChild(el('div', 'g-level', gr.l || 'בלי שלב'));
+          const b = el('div', 't-best');
+          b.appendChild(el('b', null, clock(best.s)));
+          b.appendChild(el('span', null, `🏆 הכי טוב · ${day(best.t)} · ${gr.runs.length === 1 ? 'מדידה אחת' : gr.runs.length + ' מדידות'}`));
+          card.appendChild(b);
+          const ul = el('ul', 't-runs');
+          gr.runs.filter(x => x.t >= from).slice(-5).reverse().forEach(x => {
+            const li = el('li', x === best ? 'top' : '');
+            li.appendChild(el('span', null, when(x.t)));
+            const v = el('span');
+            if (x.m) v.appendChild(el('span', 'miss', `${x.m === 1 ? 'טעות אחת' : x.m + ' טעויות'} · `));
+            v.appendChild(document.createTextNode(clock(x.s)));
+            li.appendChild(v);
+            ul.appendChild(li);
+          });
+          card.appendChild(ul);
+          tl.appendChild(card);
+        });
+        c.appendChild(tl);
+      }
 
       // ---- by game and level ----
       c.appendChild(el('h2', null, 'לפי משחק ושלב'));

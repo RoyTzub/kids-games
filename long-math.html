@@ -761,6 +761,7 @@
 
     function wrong(msg, hint) {
       tries++; streak = 0;
+      Berries.timer.miss();
       const lost = tries === 1 ? Berries.add(-1, berryInfo()) : 0;
       playTone(220, 0.2, 'sawtooth');
       setFeedback((msg || 'לא בדיוק, נסו שוב!') + (lost ? ' (הפסדתם אוכמנייה אחת)' : ''), 'no');
@@ -892,6 +893,9 @@
     if (level !== 1000 && level !== 10000) level = 1000;
     renderControls();
     next();
+
+    // ⏱️ timing 10 answers: the level a time belongs to.
+    Berries.timer.setup(() => `${MODES.find(m => m.key === mode).label.replace(/^\S+\s/, '')} · עד ${fmt(level)}`);
 
     // Used by automated tests only.
     window.__longMath = { get q() { return q; }, newQuestion, setLevel(l) { level = l; } };
