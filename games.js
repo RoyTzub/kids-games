@@ -57,7 +57,7 @@ const GAMES = [
     file: 'hear-number.html',
     icon: '👂🔢',
     title: 'איזה מספר שמעתי?',
-    description: 'שומעים מספר בקול (עד 20) ולוחצים על המספר הנכון',
+    description: 'בוחרים טווח (מ-1 עד 5 ועד 100), שומעים מספר בקול ולוחצים על המספר הנכון',
     subject: 'math',
     ages: [4, 5],
     added: '2026-12-12'
