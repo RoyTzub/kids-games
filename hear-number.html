@@ -54,6 +54,7 @@
       display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
       transition: transform 0.15s ease, opacity 0.2s ease;
     }
+    .tile.long { font-size: clamp(2.2rem, 11vw, 4rem); }
     .tile:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); }
     .tile.c0 { background: #db2777; } .tile.c1 { background: #7c3aed; } .tile.c2 { background: #2563eb; }
     .tile.c3 { background: #059669; } .tile.c4 { background: #ea580c; } .tile.c5 { background: #0891b2; }
@@ -65,6 +66,7 @@
     @keyframes glow { 50% { box-shadow: 0 0 0 10px #fde68a; } }
 
     .berries { min-height: 3rem; font-size: 1.8rem; line-height: 1.5; margin: 14px auto 0; max-width: 420px; direction: ltr; }
+    .berries.many { font-size: 1.15rem; line-height: 1.35; }
     .party { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 7rem; opacity: 0; }
     .party.show { animation: pop 1.2s ease-out; }
     @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.6); } }
@@ -75,6 +77,8 @@
     .start-card { background: #fff; border-radius: 30px; padding: 30px 24px; max-width: 360px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
     .start-card .big { font-size: 4rem; margin-bottom: 8px; }
     .start-card p { color: #6b4a6e; margin-bottom: 18px; line-height: 1.5; font-size: 1.05rem; }
+    .start-card .pick { color: #9d174d; font-weight: 700; margin-bottom: 8px; }
+    .start-card .row { margin-bottom: 20px; }
     .go-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; font-size: 1.6rem; font-weight: 800; padding: 14px 40px; box-shadow: 0 6px 0 #166534; }
     .back-link { display: block; margin-top: 16px; color: #6d28d9; font-weight: 700; text-decoration: none; padding: 8px; }
     .notice { font-size: 0.9rem; color: #92400e; background: #fef3c7; border-radius: 12px; padding: 8px 12px; margin: 12px auto 0; max-width: 520px; line-height: 1.5; }
@@ -94,7 +98,7 @@
 
   <h1>👂 איזה מספר שמעתי?</h1>
 
-  <div class="row" id="levelRow" aria-label="עד איזה מספר"></div>
+  <div class="row" id="levelRow" role="group" aria-label="טווח המספרים"></div>
   <div class="row" id="kidRow" aria-label="פנייה לילדה או לילד"></div>
 
   <div class="stage">
@@ -111,6 +115,8 @@
     <div class="start-card">
       <div class="big">🔊🔢</div>
       <p id="startText"></p>
+      <p class="pick">אילו מספרים?</p>
+      <div class="row" id="startLevelRow" role="group" aria-label="טווח המספרים"></div>
       <button class="go-btn" id="goBtn" type="button">▶ מתחילים!</button>
       <a class="back-link" href="index.html">🏠 חזרה לתפריט</a>
     </div>
@@ -123,8 +129,21 @@
     const WORDS = ['', 'אַחַת', 'שְׁתַּיִם', 'שָׁלוֹשׁ', 'אַרְבַּע', 'חָמֵשׁ', 'שֵׁשׁ', 'שֶׁבַע', 'שְׁמוֹנֶה', 'תֵּשַׁע', 'עֶשֶׂר',
       'אַחַת עֶשְׂרֵה', 'שְׁתֵּים עֶשְׂרֵה', 'שְׁלוֹשׁ עֶשְׂרֵה', 'אַרְבַּע עֶשְׂרֵה', 'חֲמֵשׁ עֶשְׂרֵה', 'שֵׁשׁ עֶשְׂרֵה',
       'שְׁבַע עֶשְׂרֵה', 'שְׁמוֹנֶה עֶשְׂרֵה', 'תְּשַׁע עֶשְׂרֵה', 'עֶשְׂרִים'];
-    const LEVELS = [5, 10, 20];
-    const TILE_COUNT = { 5: 3, 10: 4, 20: 6 };
+    const TENS = ['', '', 'עֶשְׂרִים', 'שְׁלוֹשִׁים', 'אַרְבָּעִים', 'חֲמִישִּׁים', 'שִׁישִּׁים', 'שִׁבְעִים', 'שְׁמוֹנִים', 'תִּשְׁעִים'];
+    const AND_UNITS = ['', 'וְאַחַת', 'וּשְׁתַּיִם', 'וְשָׁלוֹשׁ', 'וְאַרְבַּע', 'וְחָמֵשׁ', 'וְשֵׁשׁ', 'וְשֶׁבַע', 'וּשְׁמוֹנֶה', 'וְתֵשַׁע'];
+    const word = n => n <= 20 ? WORDS[n] : n === 100 ? 'מֵאָה' : (TENS[Math.floor(n / 10)] + ' ' + AND_UNITS[n % 10]).trim();
+
+    // The number ranges to choose from. To add one, add a line: from, to, and how many tiles (3, 4 or 6).
+    const RANGES = [
+      { min: 1, max: 5, tiles: 3 },
+      { min: 1, max: 10, tiles: 4 },
+      { min: 1, max: 20, tiles: 6 },
+      { min: 10, max: 20, tiles: 6 },
+      { min: 1, max: 50, tiles: 6 },
+      { min: 1, max: 100, tiles: 6 }
+    ];
+    const rangeKey = r => `${r.min}-${r.max}`;
+    const rangeName = r => `${r.min} עד ${r.max}`;
     const TEXT = {
       girl: { again: 'שִׁמְעִי שׁוּב', tryAgain: 'נַסִּי שׁוּב!', champ: 'אַתְּ אַלּוּפָה!', label: 'לחצי על הרמקול כדי לשמוע שוב', start: 'תשמעי מספר – ותלחצי על המספר הנכון!' },
       boy: { again: 'שְׁמַע שׁוּב', tryAgain: 'נַסֵּה שׁוּב!', champ: 'אַתָּה אַלּוּף!', label: 'לחץ על הרמקול כדי לשמוע שוב', start: 'תשמע מספר – ותלחץ על המספר הנכון!' }
@@ -138,10 +157,11 @@
     const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
     const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-    let max = Number(load('hear_max', '10'));
-    if (!LEVELS.includes(max)) max = 10;
+    // hear_max is where the choice was saved before there were ranges.
+    const savedRange = load('hear_range', `1-${load('hear_max', '10')}`);
+    let range = RANGES.find(x => rangeKey(x) === savedRange) || RANGES[1];
     let kid = load('hear_kid', 'girl') === 'boy' ? 'boy' : 'girl';
-    let target = 0, last = 0, wrongs = 0, locked = false, correctCount = 0;
+    let target = 0, last = 0, wrongs = 0, locked = false, correctCount = 0, round = 0;
     let heVoice = null, audioCtx = null;
 
     // ---------- speech ----------
@@ -197,30 +217,33 @@
 
     // ---------- rounds ----------
     function distractors(t, count) {
-      // Prefer numbers that are easy to mix up: neighbours, and 6 / 16 style pairs.
-      const near = [t - 1, t + 1, t + 10, t - 10, t - 2, t + 2].filter(n => n >= 1 && n <= max);
-      const pool = shuffle(near).concat(shuffle(Array.from({ length: max }, (_, i) => i + 1)));
+      // Prefer numbers that are easy to mix up: neighbours, 6 / 16 style pairs, and swapped digits (47 / 74).
+      const { min, max } = range;
+      const near = [t - 1, t + 1, t + 10, t - 10, t - 2, t + 2];
+      if (t > 20 && t < 100) near.push((t % 10) * 10 + Math.floor(t / 10));
+      const pool = shuffle(near.filter(n => n >= min && n <= max))
+        .concat(shuffle(Array.from({ length: max - min + 1 }, (_, i) => min + i)));
       const out = [];
       for (const n of pool) { if (n !== t && !out.includes(n)) out.push(n); if (out.length === count) break; }
       return out;
     }
 
     function newRound(speakNow = true) {
-      wrongs = 0; locked = false;
-      do { target = R(1, max); } while (target === last && max > 1);
+      round++; wrongs = 0; locked = false;
+      do { target = R(range.min, range.max); } while (target === last);
       last = target;
-      const count = TILE_COUNT[max];
+      const count = range.tiles;
       const nums = shuffle([target, ...distractors(target, count - 1)]);
       const colors = shuffle([0, 1, 2, 3, 4, 5]);
       const box = $('tiles');
       box.className = `tiles n${count}`;
-      box.innerHTML = nums.map((n, i) => `<button class="tile c${colors[i]}" type="button" data-n="${n}" aria-label="${n}">${n}</button>`).join('');
+      box.innerHTML = nums.map((n, i) => `<button class="tile c${colors[i]}${n > 99 ? ' long' : ''}" type="button" data-n="${n}" aria-label="${n}">${n}</button>`).join('');
       box.querySelectorAll('.tile').forEach(b => b.onclick = () => tap(Number(b.dataset.n), b));
       $('berries').textContent = '';
       if (speakNow) ask();
     }
 
-    function ask() { say(`אֵיפֹה הַמִּסְפָּר ${WORDS[target]}?`); }
+    function ask() { say(`אֵיפֹה הַמִּסְפָּר ${word(target)}?`); }
 
     function tap(n, btn) {
       if (locked || btn.classList.contains('wrong')) return;
@@ -229,7 +252,7 @@
         btn.classList.add('right');
         document.querySelectorAll('.tile').forEach(b => { if (b !== btn) b.classList.add('dim'); });
         correctCount++;
-        Berries.add(1, { level: `1 עד ${max}`, q: `המספר ${target}` });
+        Berries.add(1, { level: rangeName(range), q: `המספר ${target}` });
         showProgress();
         tone(523, 0.15); setTimeout(() => tone(784, 0.25), 130);
         const party = $('party');
@@ -237,17 +260,22 @@
         party.classList.remove('show'); void party.offsetWidth; party.classList.add('show');
         const msg = correctCount % 5 === 0
           ? `חָמֵשׁ אוּכְמָנִיּוֹת! ${TEXT[kid].champ}`
-          : `${pick(PRAISE)} זֶה ${WORDS[target]}!`;
-        say(msg, () => setTimeout(() => newRound(), 300));
+          : `${pick(PRAISE)} זֶה ${word(target)}!`;
+        const r = round; // if the range was changed meanwhile, a new round has already started
+        say(msg, () => setTimeout(() => { if (r === round) newRound(); }, 300));
       } else {
         wrongs++;
-        if (wrongs === 1) Berries.add(-1, { level: `1 עד ${max}`, q: `המספר ${target} (נלחץ ${n})` });
+        if (wrongs === 1) Berries.add(-1, { level: rangeName(range), q: `המספר ${target} (נלחץ ${n})` });
         btn.classList.add('wrong');
         tone(200, 0.2);
-        say(`זֶה הַמִּסְפָּר ${WORDS[n]}. ${TEXT[kid].tryAgain} אֵיפֹה ${WORDS[target]}?`);
+        say(`זֶה הַמִּסְפָּר ${word(n)}. ${TEXT[kid].tryAgain} אֵיפֹה ${word(target)}?`);
         if (wrongs >= 2) {
           // Help: show that many berries to count, and make the right tile glow.
-          $('berries').textContent = '🍓'.repeat(target);
+          // Big numbers are shown in rows of ten.
+          const rows = [];
+          for (let left = target; left > 0; left -= 10) rows.push('🍓'.repeat(Math.min(10, left)));
+          $('berries').classList.toggle('many', target > 20);
+          $('berries').innerHTML = target > 20 ? rows.join('<br>') : rows.join('');
           document.querySelector(`.tile[data-n="${target}"]`).classList.add('glow');
         }
       }
@@ -255,11 +283,19 @@
 
     // ---------- controls ----------
     function renderControls() {
-      $('levelRow').innerHTML = LEVELS.map(l => `<button class="chip" type="button" data-l="${l}" aria-pressed="${l === max}">1 עד ${l}</button>`).join('');
+      // The range can be chosen on the opening card and also during the game.
+      ['startLevelRow', 'levelRow'].forEach(id => {
+        $(id).innerHTML = RANGES.map(r => `<button class="chip" type="button" data-r="${rangeKey(r)}" aria-pressed="${r === range}">${rangeName(r)}</button>`).join('');
+        $(id).querySelectorAll('.chip').forEach(b => b.onclick = () => {
+          range = RANGES.find(r => rangeKey(r) === b.dataset.r);
+          store('hear_range', rangeKey(range));
+          renderControls();
+          newRound($('start').hidden); // no speaking before the game starts
+        });
+      });
       $('kidRow').innerHTML =
         `<button class="chip" type="button" data-k="girl" aria-pressed="${kid === 'girl'}">👧 ילדה</button>` +
         `<button class="chip" type="button" data-k="boy" aria-pressed="${kid === 'boy'}">👦 ילד</button>`;
-      $('levelRow').querySelectorAll('.chip').forEach(b => b.onclick = () => { max = Number(b.dataset.l); store('hear_max', String(max)); renderControls(); newRound(); });
       $('kidRow').querySelectorAll('.chip').forEach(b => b.onclick = () => { kid = b.dataset.k; store('hear_kid', kid); renderControls(); });
       $('speakLabel').textContent = TEXT[kid].label;
       $('startText').textContent = TEXT[kid].start;
@@ -276,7 +312,7 @@
     newRound(false);
 
     // Used by automated tests only.
-    window.__hear = { get target() { return target; } };
+    window.__hear = { get target() { return target; }, word };
   }
   </script>
   <p class="copyright" style="margin:28px 0 0;font-size:0.85rem;color:#6b4a6e;text-align:center;opacity:.85">© כל הזכויות שמורות לרועי צוברי</p>

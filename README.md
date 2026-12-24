@@ -1,6 +1,6 @@
 # 🍓🫐 Berries - משחקי פירות יער
 
-**Version 1.6** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
+**Version 1.7** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -11,7 +11,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | 🦁➕🐼 חיבור וחיסור עם חיות | `animals-math.html` | Math | 4–7 |
 | 🔤🍎 האות הראשונה | `first-letter.html` | Language (Hebrew) | 4–7 |
 | 🧮➕➖ חיבור וחיסור ארוך | `long-math.html` | Math (grade 3) | 8–9 |
-| 👂🔢 איזה מספר שמעתי? | `hear-number.html` | Math (numbers to 20, spoken) | 4–5 |
+| 👂🔢 איזה מספר שמעתי? | `hear-number.html` | Math (spoken numbers, with a choice of range from 1–5 up to 1–100) | 4–5 |
 | 👂🔤 איזו אות שמעתי? | `hear-letter.html` | Language (Hebrew + English letters, spoken) | 4–6 |
 | 📝✏️ חשבון כיתה ג' | `math-grade3.html` | Math (grade 3 test review: words, sequences, place value, rounding, angles) | 8–9 |
 | 🇬🇧🍎 מילים באנגלית | `english-words.html` | English (1,100+ words in 3 levels and 15 topics: first letter, missing letter, pick the word) | 6–9 |
