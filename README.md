@@ -1,6 +1,6 @@
 # 🍓🫐 Berries - משחקי פירות יער
 
-**Version 1.6** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
+**Version 1.8** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -16,6 +16,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | 📝✏️ חשבון כיתה ג' | `math-grade3.html` | Math (grade 3 test review: words, sequences, place value, rounding, angles) | 8–9 |
 | 🇬🇧🍎 מילים באנגלית | `english-words.html` | English (1,100+ words in 3 levels and 15 topics: first letter, missing letter, pick the word) | 6–9 |
 | 🎓📐 חשבון כיתה ה' | `math-grade5.html` | Math (grade 5 test review: large numbers, column arithmetic, long division, fractions, quadrilaterals) | 10–11 |
+| 👂🖼️ איזו מילה שמעתי? | `hear-word.html` | English (400+ spoken words in 3 levels and 14 topics: hear the word, tap its picture) | 4–9 |
 
 **For parents:** `stats.html` shows what each blueberry was earned or lost on, by game and level, and lets you stop counting a level that is too easy.
 
@@ -30,6 +31,9 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 ## How to add English words
 
 The words of `english-words.html` are in `english-words-data.js`, one word per line (`english | עברית | picture`), under a topic and a level. The top of the file explains the format.
+
+`hear-word.html` uses the same list: every word there that has a picture joins that game by itself. Words whose picture is
+unclear on its own go in its `UNCLEAR` list, and pictures that are easy to mix up go in its `LOOK_ALIKE` list.
 
 ## How to add a new game
 

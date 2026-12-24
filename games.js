@@ -15,7 +15,7 @@
 
 // The site's version, shown at the bottom of the main page.
 // Raise it with every update you publish: 1.4 → 1.5 → 1.6 …
-const VERSION = '1.6';
+const VERSION = '1.8';
 
 const SUBJECTS = {
   math:    { label: 'חשבון',  icon: '🔢' },
@@ -97,5 +97,14 @@ const GAMES = [
     subject: 'math',
     ages: [10, 11],
     added: '2026-12-23'
+  },
+  {
+    file: 'hear-word.html',
+    icon: '👂🖼️',
+    title: 'איזו מילה שמעתי?',
+    description: 'שומעים מילה באנגלית ולוחצים על התמונה הנכונה – יותר מ-400 מילים, בלי צורך לקרוא',
+    subject: 'english',
+    ages: [4, 9],
+    added: '2026-12-24'
   }
 ];

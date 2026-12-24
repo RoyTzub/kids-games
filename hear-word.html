@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>איזו מילה שמעתי? · Berries</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%);
+      min-height: 100vh;
+      padding: 16px 12px 32px;
+      color: #1e293b;
+      text-align: center;
+      overflow-x: clip;
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 4px solid #facc15; outline-offset: 3px; }
+
+    .top-bar { max-width: 640px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; background: #fff; color: #6d28d9; font-weight: 700; border: 0;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.95rem; box-shadow: 0 3px 10px rgba(131, 24, 67, 0.10);
+    }
+    .pill.stars { color: #be185d; transform-origin: left center; } /* grows inwards, not off the screen */
+    h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); color: #be185d; margin-bottom: 10px; }
+
+    .row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip {
+      border: 2px solid #7c3aed; background: #fff; color: #6d28d9; font-weight: 700; font-size: 0.95rem;
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .chip[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+
+    .stage { max-width: 600px; margin: 10px auto 0; background: #fff; border-radius: 30px; padding: 20px 14px 24px; box-shadow: 0 12px 30px rgba(131, 24, 67, 0.12); position: relative; overflow: hidden; }
+    .progress { font-size: 1.6rem; letter-spacing: 4px; margin-bottom: 4px; min-height: 2rem; }
+    .speak-btn {
+      width: 88px; height: 88px; border-radius: 50%; border: 0; background: #db2777; color: #fff;
+      font-size: 2.6rem; box-shadow: 0 8px 0 #9d174d; margin: 4px auto 14px; display: flex; align-items: center; justify-content: center;
+    }
+    .speak-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #9d174d; }
+    .speak-btn.talking { animation: pulse 0.9s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.08); } }
+    .speak-label { font-weight: 700; color: #9d174d; margin-bottom: 4px; font-size: 1.05rem; }
+
+    .tiles { display: grid; gap: 12px; margin: 0 auto; max-width: 480px; padding: 6px; }
+    .tiles.n4 { grid-template-columns: repeat(2, 1fr); max-width: 280px; }
+    .tiles.n6 { grid-template-columns: repeat(3, 1fr); }
+    .tile {
+      border: 4px solid #e9d5ff; border-radius: 26px; background: #faf5ff; line-height: 1; aspect-ratio: 1 / 1;
+      font-size: clamp(3rem, 15vw, 4.6rem); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 0 #d8b4fe; transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .tiles.n4 .tile { font-size: clamp(3.6rem, 18vw, 4.8rem); }
+    .tile:active { transform: translateY(4px); box-shadow: 0 2px 0 #d8b4fe; }
+    .tile.wrong { animation: shake 0.4s; opacity: 0.35; }
+    .tile.right { background: #dcfce7; border-color: #16a34a; transform: scale(1.05); box-shadow: 0 0 0 6px #bbf7d0; }
+    .tile.dim { opacity: 0.25; }
+    .tile.glow { animation: glow 1s ease-in-out infinite; }
+    @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    @keyframes glow { 50% { box-shadow: 0 0 0 10px #fde68a; } }
+
+    /* The line under the speaker: the instruction, and after a right answer the word itself. */
+    .word { min-height: 2.8rem; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .word b { font-size: 1.9rem; line-height: 1.2; color: #6d28d9; direction: ltr; }
+    .word span { font-size: 1.2rem; }
+    .party { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 7rem; opacity: 0; }
+    .party.show { animation: pop 1.2s ease-out; }
+    @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.6); } }
+
+    .start {
+      position: fixed; inset: 0; background: rgba(76, 29, 149, 0.55); display: flex; align-items: center; justify-content: center; z-index: 5; padding: 20px;
+    }
+    .start-card { background: #fff; border-radius: 30px; padding: 30px 24px; max-width: 360px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+    .start-card .big { font-size: 4rem; margin-bottom: 8px; }
+    .start-card p { color: #6b4a6e; margin-bottom: 18px; line-height: 1.5; font-size: 1.05rem; }
+    .go-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; font-size: 1.6rem; font-weight: 800; padding: 14px 40px; box-shadow: 0 6px 0 #166534; }
+    .back-link { display: block; margin-top: 16px; color: #6d28d9; font-weight: 700; text-decoration: none; padding: 8px; }
+    .notice { font-size: 0.9rem; color: #92400e; background: #fef3c7; border-radius: 12px; padding: 8px 12px; margin: 12px auto 0; max-width: 520px; line-height: 1.5; }
+    /* On a phone the topics are one line that scrolls sideways, so the pictures fit on the screen. */
+    @media (max-width: 640px) {
+      .chip { font-size: 0.85rem; padding: 6px 11px; }
+      .topic-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 6px; }
+      .topic-row .chip { flex: none; }
+    }
+    .topic-row { max-width: 760px; margin-left: auto; margin-right: auto; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .speak-btn.talking, .tile.wrong, .tile.glow, .party.show { animation: none; }
+      .party.show { opacity: 1; }
+    }
+  </style>
+<body>
+
+  <div class="top-bar">
+    <a class="pill" href="index.html">🏠 לתפריט</a>
+    <div class="pill stars" id="starsPill" data-berries>🫐 0</div>
+  </div>
+
+  <h1>👂 איזו מילה שמעתי?</h1>
+
+  <div class="row" id="levelRow" aria-label="רמה"></div>
+  <div class="row topic-row" id="topicRow" aria-label="נושא"></div>
+
+  <div class="stage">
+    <div class="progress" id="progress" aria-label="התקדמות"></div>
+    <button class="speak-btn" id="speakBtn" type="button" aria-label="שמיעה שוב">🔊</button>
+    <div class="speak-label word" id="word" aria-live="polite"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="party" id="party" aria-hidden="true">🎉</div>
+  </div>
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="start" id="start">
+    <div class="start-card">
+      <div class="big">👂🖼️</div>
+      <p>תשמעו מילה באנגלית – ותלחצו על התמונה שלה!</p>
+      <button class="go-btn" id="goBtn" type="button">▶ מתחילים!</button>
+      <a class="back-link" href="index.html">🏠 חזרה לתפריט</a>
+    </div>
+  </div>
+
+  <script src="berries.js"></script>
+  <script src="english-words-data.js"></script>
+  <script>
+  {
+    const TOPICS = {
+      all:       { icon: '🌟', label: 'הכל' },
+      animals:   { icon: '🦁', label: 'חיות' },
+      food:      { icon: '🍎', label: 'אוכל' },
+      nature:    { icon: '🌈', label: 'חפצים וטבע' },
+      home:      { icon: '🏠', label: 'בבית' },
+      clothes:   { icon: '👕', label: 'בגדים' },
+      transport: { icon: '🚗', label: 'תחבורה' },
+      play:      { icon: '⚽', label: 'משחק ומוזיקה' },
+      body:      { icon: '✋', label: 'הגוף' },
+      people:    { icon: '👪', label: 'אנשים' },
+      school:    { icon: '🎒', label: 'בית ספר' },
+      places:    { icon: '🏰', label: 'מקומות' },
+      describe:  { icon: '🎨', label: 'צבעים ורגשות' },
+      time:      { icon: '🔢', label: 'מספרים' },
+      actions:   { icon: '🏃', label: 'פעולות' }
+    };
+    const LEVELS = { 1: '⭐ קל', 2: '⭐⭐ בינוני', 3: '⭐⭐⭐ קשה', all: '🎲 הכל' };
+    const LEVEL_NAMES = { 1: 'קל', 2: 'בינוני', 3: 'קשה', all: 'כל הרמות' };
+
+    // Words whose picture doesn't say the word clearly enough without the Hebrew next to it
+    // (and "tear", which the voice may read in the wrong way).
+    const UNCLEAR = new Set(('pet food breakfast dessert sausage tear people judge barber scientist passport station pool test math ' +
+      'science temperature electricity space stop fix speak dream delicious excited').split(' '));
+
+    // Pictures that are easy to mix up, so they are never offered together (on top of SIMILAR in the data file).
+    const LOOK_ALIKE = [
+      'bird parrot eagle swan pigeon duck hen rooster chick turkey flamingo owl penguin peacock', 'hen turkey', 'chick duck', 'wolf dog fox puppy',
+      'crocodile lizard dinosaur dragon', 'horse unicorn', 'fish shark whale dolphin', 'bee fly mosquito', 'ant beetle cricket spider', 'bear hamster koala',
+      'beaver otter squirrel badger skunk raccoon sloth hedgehog', 'sheep goat llama', 'camel llama', 'mouse hamster squirrel', 'rat squirrel', 'worm snake',
+      'peach mango orange', 'melon watermelon', 'apple tomato cherry peach', 'bread croissant pretzel sandwich', 'cake pie cupcake', 'burger sandwich',
+      'rice soup cereal salad noodles pasta', 'coffee tea', 'lettuce broccoli salad', 'pepper cucumber', 'pear avocado mango', 'milk water juice', 'grapes blueberry olive', 'candy chocolate', 'waffle pancake', 'cheese butter',
+      'arm hand fist thumb finger', 'mouth tongue', 'tooth bone', 'beard father',
+      'boy father king', 'girl mother queen', 'baby boy girl', 'doctor teacher', 'police pilot', 'hero ninja', 'king queen', 'monster ghost clown', 'family mother father', 'detective police', 'singer dancer artist', 'fairy mermaid witch', 'astronaut pilot',
+      'soap sponge', 'box basket bucket trash', 'phone television radio camera screen', 'house garden', 'door window', 'bed sofa', 'watch clock',
+      'hat helmet', 'tie shirt', 'coat shirt', 'necklace ring', 'swimsuit dress', 'boots sock',
+      'crayon pencil', 'paper newspaper envelope', 'computer printer', 'globe world map',
+      'hospital hotel school shop bank building factory city stadium', 'tower statue', 'bridge road', 'circus tent',
+      'car taxi van bus ambulance truck', 'train bus', 'plane helicopter rocket', 'scooter bike motorcycle', 'boat canoe anchor',
+      'ball basketball volleyball tennis baseball bowling', 'song music microphone', 'guitar violin', 'game dice cards chess puzzle', 'toy doll', 'party balloon fireworks', 'gymnastics karate', 'trumpet saxophone', 'medal prize winner',
+      'tree palm plant leaf cactus', 'island palm desert', 'desert cactus', 'mountain volcano rock', 'star planet moon', 'cloud rain storm fog wind', 'snow snowman ice', 'axe hammer saw screwdriver', 'ice diamond', 'earth moon', 'fog sunrise sunset',
+      'smile laugh love hug celebrate kiss', 'sleep yawn', 'run walk stand', 'cry sneeze',
+      'happy silly', 'sad worried scared angry surprised', 'hot cold sick angry', 'black purple', 'red brown', 'hundred ten'
+    ].map(g => g.split(' '));
+
+    const PRAISE = ['כׇּל הַכָּבוֹד!', 'יוֹפִי!', 'מְצֻיָּן!', 'נָכוֹן מְאוֹד!'];
+
+    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = arr => arr[R(0, arr.length - 1)];
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const $ = id => document.getElementById(id);
+    const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+    const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+    const WORDS = EN_WORDS.filter(w => w.emoji && TOPICS[w.cat] && !UNCLEAR.has(w.word));
+    const poolOf = (t, l) => WORDS.filter(w => (t === 'all' || w.cat === t) && (l === 'all' || w.level === Number(l)));
+
+    const enough = (t, l) => poolOf(t, l).length >= 4; // a topic with fewer words would repeat itself
+
+    let level = load('hearw_level', '1'); if (!LEVELS[level]) level = '1';
+    let topic = load('hearw_topic', 'all'); if (!TOPICS[topic] || !enough(topic, level)) topic = 'all';
+    let target = null, wrongs = 0, locked = false, correctCount = 0, round = 0;
+    let bag = [];   // the words still to be asked, so none repeats before all were heard
+    let voices = { he: null, en: null }, audioCtx = null;
+
+    const berryInfo = () => ({ level: `${TOPICS[topic].label} · ${LEVEL_NAMES[level]}`, q: target.word });
+
+    // ---------- speech ----------
+    const canSpeak = 'speechSynthesis' in window;
+    function findVoices() {
+      if (!canSpeak) return;
+      const vs = speechSynthesis.getVoices();
+      voices.he = vs.find(v => /^he|^iw/i.test(v.lang)) || null;
+      voices.en = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+      $('notice').hidden = !vs.length || !!voices.en;
+      $('notice').textContent = 'להורים: במכשיר הזה לא נמצא קול באנגלית, אז ההקראה אולי לא תישמע טוב. אפשר להוסיף קול בהגדרות המכשיר (שפה ← המרת טקסט לדיבור).';
+    }
+    if (canSpeak) { findVoices(); speechSynthesis.onvoiceschanged = findVoices; }
+    else { $('notice').hidden = false; $('notice').textContent = 'להורים: הדפדפן הזה לא תומך בהקראה, אז המילה מופיעה בכתב.'; }
+
+    // Speak several parts in a row, each in its own language: [['he', 'מְצֻיָּן!'], ['en', 'dog']].
+    let speech = 0;
+    function say(parts, onEnd, rate = 0.8) {
+      const mine = ++speech;
+      // Only the newest speech may finish: cancelling an older one also reports an "end".
+      const end = () => { if (mine !== speech) return; speech++; $('speakBtn').classList.remove('talking'); if (onEnd) onEnd(); };
+      if (!canSpeak) { setTimeout(end, 1500); return; }
+      try {
+        speechSynthesis.cancel();
+        $('speakBtn').classList.add('talking');
+        let chars = 0;
+        parts.forEach(([code, text], i) => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = code === 'en' ? 'en-US' : 'he-IL';
+          if (voices[code]) u.voice = voices[code];
+          u.rate = code === 'en' ? rate : 0.9; u.pitch = 1.1;
+          if (i === parts.length - 1) { u.onend = end; u.onerror = end; }
+          chars += text.length;
+          speechSynthesis.speak(u);
+        });
+        setTimeout(end, 2500 + chars * 130); // in case the browser never reports the end
+      } catch (e) { setTimeout(end, 1500); }
+    }
+
+    function tone(freq, dur) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function showProgress() {
+      const n = correctCount % 5;
+      $('progress').textContent = '🫐'.repeat(n) + '⚪'.repeat(5 - n);
+    }
+
+    // ---------- rounds ----------
+    // The wrong pictures come from the same topic, without ones that could also be right.
+    function choices(t) {
+      const count = level === '1' ? 4 : 6;
+      const mixUps = new Set([...SIMILAR, ...LOOK_ALIKE].filter(g => g.includes(t.word)).flat());
+      const others = shuffle(WORDS.filter(w => w !== t && w.cat === t.cat && !mixUps.has(w.word)));
+      const known = others.filter(w => w.level <= Math.max(2, t.level));
+      return shuffle([t, ...[...known, ...others.filter(w => !known.includes(w))].slice(0, count - 1)]);
+    }
+
+    function newRound(speakNow = true) {
+      round++; wrongs = 0; locked = false;
+      if (!bag.length) {
+        bag = shuffle(poolOf(topic, level));
+        if (bag.length > 1 && bag[bag.length - 1] === target) bag.reverse();
+      }
+      target = bag.pop();
+      const items = choices(target);
+      const box = $('tiles');
+      box.className = `tiles n${items.length}`;
+      box.innerHTML = items.map((x, i) => `<button class="tile" type="button" data-w="${x.word}" aria-label="תמונה ${i + 1}">${x.emoji}</button>`).join('');
+      box.querySelectorAll('.tile').forEach((b, i) => b.onclick = () => tap(items[i], b));
+      $('word').innerHTML = canSpeak ? 'לחצו על הרמקול כדי לשמוע שוב' : `<b>${target.word}</b>`;
+      if (speakNow) say([['en', target.word]]);
+    }
+
+    function tap(item, btn) {
+      if (locked || btn.classList.contains('wrong')) return;
+      if (item === target) {
+        locked = true;
+        btn.classList.remove('glow');
+        btn.classList.add('right');
+        document.querySelectorAll('.tile').forEach(b => { if (b !== btn) b.classList.add('dim'); });
+        correctCount++;
+        Berries.add(1, berryInfo());
+        showProgress();
+        tone(523, 0.15); setTimeout(() => tone(784, 0.25), 130);
+        $('word').innerHTML = `<b>${target.word}</b><span>${target.he}</span>`;
+        const five = correctCount % 5 === 0;
+        const party = $('party');
+        party.textContent = five ? '🏆' : '🎉';
+        party.classList.remove('show'); void party.offsetWidth; party.classList.add('show');
+        const mine = round;
+        say([['he', five ? 'חָמֵשׁ אוּכְמָנִיּוֹת! אַלּוּפִים!' : pick(PRAISE)], ['en', target.word]],
+          () => setTimeout(() => { if (mine === round) newRound(); }, 700));
+      } else {
+        wrongs++;
+        if (wrongs === 1) {
+          Berries.add(-1, { ...berryInfo(), q: `${target.word} (נלחץ ${item.word})` });
+          bag.splice(Math.max(0, bag.length - 4), 0, target); // a missed word comes back a few questions later
+        }
+        btn.classList.add('wrong');
+        tone(200, 0.2);
+        // Say what was tapped, then the word to look for again.
+        say([['he', 'זֶה'], ['en', item.word], ['he', 'נַסּוּ שׁוּב! אֵיפֹה'], ['en', target.word]]);
+        if (wrongs >= 2) document.querySelector(`.tile[data-w="${target.word}"]`).classList.add('glow');
+      }
+    }
+
+    // ---------- controls ----------
+    function renderControls() {
+      const chip = (kind, key, label, on) => `<button class="chip" type="button" data-${kind}="${key}" aria-pressed="${on}">${label}</button>`;
+      $('levelRow').innerHTML = Object.entries(LEVELS).map(([k, l]) => chip('l', k, l, k === level)).join('');
+      // Topics that have too few words at this level are left out.
+      $('topicRow').innerHTML = Object.entries(TOPICS).filter(([k]) => enough(k, level))
+        .map(([k, t]) => chip('t', k, `${t.icon} ${t.label}`, k === topic)).join('');
+      $('levelRow').querySelectorAll('.chip').forEach(b => b.onclick = () => choose(topic, b.dataset.l));
+      $('topicRow').querySelectorAll('.chip').forEach(b => b.onclick = () => choose(b.dataset.t, level));
+    }
+    function choose(t, l) {
+      level = l;
+      topic = enough(t, l) ? t : 'all';
+      store('hearw_level', level); store('hearw_topic', topic);
+      const at = $('topicRow').scrollLeft;
+      renderControls();
+      $('topicRow').scrollLeft = at;
+      bag = [];
+      newRound();
+    }
+
+    // Hearing the word again says it more slowly.
+    $('speakBtn').onclick = () => { if (!locked) say([['en', target.word]], null, 0.6); };
+    $('goBtn').onclick = () => {
+      $('start').hidden = true;
+      tone(660, 0.01); // unlock audio on phones
+      say([['en', target.word]]);
+    };
+
+    showProgress(); renderControls();
+    newRound(false);
+
+    // Used by automated tests only.
+    window.__hearWord = { get target() { return target; }, get bag() { return bag; }, WORDS, choices, choose, poolOf, TOPICS };
+  }
+  </script>
+  <p class="copyright" style="margin:28px 0 0;font-size:0.85rem;color:#6b4a6e;text-align:center;opacity:.85">© כל הזכויות שמורות לרועי צוברי</p>
+</body>
+</html>
