@@ -15,7 +15,7 @@
 
 // The site's version, shown at the bottom of the main page.
 // Raise it with every update you publish: 1.4 → 1.5 → 1.6 …
-const VERSION = '2.0';
+const VERSION = '2.1';
 
 const SUBJECTS = {
   math:    { label: 'חשבון',  icon: '🔢' },
@@ -106,5 +106,14 @@ const GAMES = [
     subject: 'english',
     ages: [4, 9],
     added: '2026-12-24'
+  },
+  {
+    file: 'race.html',
+    icon: '📱🏁📱',
+    title: 'מרוץ בשני טלפונים',
+    description: 'אחד נגד השני, כל אחד בטלפון שלו: אותם 10 תרגילי חשבון, ומי שמסיים ראשון מנצח',
+    subject: 'math',
+    ages: [4, 9],
+    added: '2026-12-25'
   }
 ];

@@ -61,3 +61,5 @@ for (const f of files) {
   fs.writeFileSync(path.join(OUT, f), out);
   console.log(`${f}: ${src.length} → ${out.length}`);
 }
+// Ready-made libraries are already minified and carry their own licenses, so they are copied as they are.
+fs.cpSync(path.join(SRC, 'vendor'), path.join(OUT, 'vendor'), { recursive: true });

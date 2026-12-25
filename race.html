@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מרוץ בשני טלפונים · Berries</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%); min-height: 100vh; color: #1e293b; text-align: center; }
+  main { max-width: 520px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  [hidden] { display: none !important; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .home { color: #6d28d9; font-weight: 700; text-decoration: none; background: #fff; border-radius: 999px; padding: 10px 14px; }
+  .pill { background: #fff; color: #be185d; font-weight: 700; border-radius: 999px; padding: 10px 14px; }
+  h1 { color: #be185d; font-size: clamp(1.5rem, 7vw, 2.1rem); margin-bottom: 6px; }
+  h2 { color: #be185d; font-size: 1.5rem; margin-bottom: 6px; }
+  .lead { color: #6b4a6e; line-height: 1.5; margin-bottom: 14px; }
+  .card { background: #fff; border-radius: 26px; padding: 18px 16px; box-shadow: 0 8px 24px rgba(131, 24, 67, .12); margin-bottom: 14px; }
+  .btn { display: block; width: 100%; min-height: 56px; border: 2px solid #7c3aed; border-radius: 999px; background: #fff; color: #6d28d9; font: inherit; font-weight: 800; font-size: 1.15rem; padding: 10px 18px; cursor: pointer; margin-top: 10px; }
+  .btn.main { background: #7c3aed; color: #fff; }
+  .btn.go { background: #15803d; border-color: #15803d; color: #fff; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .link { border: 0; background: none; font: inherit; color: #6d28d9; font-weight: 700; text-decoration: underline; padding: 12px; cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 4px solid #facc15; outline-offset: 3px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+  .chip { min-height: 44px; border: 2px solid #c4b5fd; border-radius: 999px; background: #fff; color: #6d28d9; font: inherit; font-weight: 700; padding: 6px 14px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .code { direction: ltr; font-size: clamp(3.4rem, 19vw, 5rem); font-weight: 800; letter-spacing: .16em; margin-right: -.16em; color: #4c1d95; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #qr svg { width: 190px; height: 190px; display: block; margin: 8px auto; }
+  #codeIn { direction: ltr; width: 100%; max-width: 260px; text-align: center; font: inherit; font-weight: 800; font-size: 3rem; letter-spacing: .2em; padding: 8px; border-radius: 20px; border: 3px solid #c4b5fd; color: #4c1d95; }
+  .err { background: #fee2e2; color: #991b1b; font-weight: 700; border-radius: 16px; padding: 12px; line-height: 1.5; margin-bottom: 14px; }
+  .versus { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 6px 0 10px; }
+  .who { min-width: 0; flex: 1; font-weight: 800; overflow-wrap: anywhere; }
+  .who .av { display: block; font-size: 3.2rem; line-height: 1.2; }
+  .vs { color: #be185d; font-weight: 800; font-size: 1.3rem; }
+  .small { font-size: .85rem; color: #6b4a6e; line-height: 1.5; }
+
+  .lane { margin-bottom: 12px; text-align: start; }
+  .lane .nm { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; font-size: .95rem; margin-bottom: 4px; }
+  .lane .nm span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .road { position: relative; height: 34px; border-radius: 999px; background: #ede9fe; }
+  .road .fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 999px; background: #7c3aed; width: 34px; transition: width .35s ease; }
+  .lane.opp .fill { background: #db2777; }
+  .road .run { position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; line-height: 1; }
+  .road .flag { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; }
+  #laneNote { min-height: 1.5em; font-weight: 700; color: #be185d; }
+  #pics { direction: ltr; display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #pics .g { display: flex; flex-wrap: wrap; justify-content: center; max-width: 45%; font-size: clamp(1.4rem, 7vw, 2rem); line-height: 1.25; }
+  #pics .op { font-size: 2rem; font-weight: 800; }
+  #pics .gone { opacity: .25; filter: grayscale(1); }
+  #eq { direction: ltr; font-weight: 800; font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  #opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .opt { min-height: 92px; border: 3px solid #7c3aed; border-radius: 24px; background: #fff; color: #4c1d95; font: inherit; font-weight: 800; font-size: clamp(2rem, 11vw, 3rem); cursor: pointer; touch-action: manipulation; font-variant-numeric: tabular-nums; }
+  .opt.good { background: #15803d; border-color: #15803d; color: #fff; }
+  .opt.bad { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  .opt:disabled { cursor: default; }
+  .opt:disabled:not(.good):not(.bad) { opacity: .45; }
+  #wait { min-height: 3em; padding-top: 12px; font-weight: 800; font-size: 1.1rem; color: #991b1b; }
+  #count { position: fixed; inset: 0; z-index: 5; background: rgba(76, 29, 149, .88); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; }
+  #countN { font-size: 9rem; line-height: 1.1; }
+  .big { font-size: 4rem; line-height: 1.2; }
+  .res { display: flex; justify-content: space-between; gap: 10px; align-items: center; border-radius: 18px; background: #faf5ff; padding: 12px 14px; margin-top: 8px; font-weight: 800; }
+  .res.win { background: #dcfce7; }
+  .res .t { direction: ltr; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .copyright { margin-top: 24px; font-size: .85rem; color: #6b4a6e; }
+  @media (prefers-reduced-motion: reduce) { .road .fill { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="home" href="index.html">🏠 לתפריט הראשי</a>
+    <span class="pill" data-berries="short">🫐 0</span>
+  </div>
+
+  <div class="err" id="err" role="alert" hidden></div>
+
+  <section id="s-home">
+    <h1>🏁 מרוץ בשני טלפונים</h1>
+    <p class="lead">שני שחקנים, שני טלפונים, אותם 10 תרגילים. מי שמסיים ראשון מנצח!</p>
+    <div class="card" id="meCard">
+      <strong>מי משחק בטלפון הזה?</strong>
+      <div class="chips" id="players"></div>
+    </div>
+    <div class="card">
+      <button class="btn main" id="bCreate" type="button">📱 פתיחת מרוץ חדש</button>
+      <button class="btn" id="bJoin" type="button">🔢 יש לי קוד</button>
+    </div>
+    <p class="small">צריך חיבור לאינטרנט בשני הטלפונים. השם והדמות של השחקן נשלחים לטלפון השני כדי שתראו נגד מי משחקים.</p>
+  </section>
+
+  <section id="s-join" hidden>
+    <div class="card">
+      <h2>מה הקוד?</h2>
+      <p class="lead">מקלידים את 4 הספרות שמופיעות בטלפון השני.</p>
+      <form id="joinForm">
+        <input id="codeIn" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="קוד בן 4 ספרות" placeholder="0000">
+        <button class="btn main" type="submit">כניסה למרוץ</button>
+      </form>
+      <button class="link" data-leave type="button">חזרה</button>
+    </div>
+  </section>
+
+  <section id="s-busy" hidden>
+    <div class="card" role="status"><div class="big">🔗</div><h2 id="busyText"></h2><button class="link" data-leave type="button">ביטול</button></div>
+  </section>
+
+  <section id="s-room" hidden>
+    <div class="card" id="invite">
+      <h2>מזמינים את השחקן השני</h2>
+      <p class="lead" id="inviteHow"></p>
+      <div id="qr"></div>
+      <div class="code" id="code"></div>
+      <button class="btn" id="bShare" type="button">📤 שליחת קישור</button>
+      <p class="small" id="waiting" role="status" style="margin-top:12px">⏳ מחכים לשחקן השני…</p>
+    </div>
+    <div class="card" id="pair" hidden>
+      <div class="versus" id="versus"></div>
+      <p class="lead" id="pairNote" role="status"></p>
+    </div>
+    <div class="card" id="levelCard">
+      <strong>על מה מתחרים?</strong>
+      <div class="chips" id="levels"></div>
+    </div>
+    <button class="btn go" id="bStart" type="button">🏁 מתחילים!</button>
+    <button class="link" data-leave type="button">יציאה מהמרוץ</button>
+  </section>
+
+  <section id="s-race" hidden>
+    <div class="card">
+      <div class="lane" id="laneMe"></div>
+      <div class="lane opp" id="laneOpp"></div>
+      <div id="laneNote" role="status"></div>
+    </div>
+    <div class="card"><div id="pics"></div><div id="eq"></div></div>
+    <div id="opts"></div>
+    <div id="wait" role="status"></div>
+  </section>
+
+  <section id="s-end" hidden>
+    <div class="card">
+      <div class="big" id="endIcon"></div>
+      <h2 id="endTitle" role="status"></h2>
+      <p class="lead" id="endSub"></p>
+      <div id="endRows"></div>
+      <button class="btn go" id="bAgain" type="button">🔁 עוד מרוץ</button>
+      <button class="btn" id="bLevel" type="button">בחירת רמה אחרת</button>
+      <button class="link" data-leave type="button">יציאה מהמרוץ</button>
+    </div>
+  </section>
+
+  <p class="copyright">© כל הזכויות שמורות לרועי צוברי</p>
+</main>
+<div id="count" hidden><div id="countN" role="status"></div><div>מתכוננים…</div></div>
+
+<script src="berries.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function () {
+  // The two phones talk directly (WebRTC). PeerJS's free public server only introduces them:
+  // the phone that opens the race registers as PREFIX + code, and the other one looks it up.
+  const PREFIX = 'berries-race-', PROTOCOL = 1;
+  const GOAL = 10, FREEZE = 5;              // a wrong tap holds the buttons for 5 seconds, like the timer's penalty
+  const JOIN_WAIT = 20000, QUIET = 9000;    // ms without a sign of life before saying the other phone is gone
+  const $ = id => document.getElementById(id);
+  const ltr = t => '\u2066' + t + '\u2069';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // ---------- the questions: the same seed gives the same questions on both phones ----------
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const plus = (int, max) => { const a = int(1, max - 1), b = int(1, max - a); return { a, b, op: '+', ans: a + b }; };
+  const minus = (int, max) => { const a = int(2, max), b = int(1, a - 1); return { a, b, op: '−', ans: a - b }; };
+  const LEVELS = {
+    add10:  { label: 'חיבור עד 10', pics: true, make: int => plus(int, 10) },
+    sub10:  { label: 'חיסור עד 10', pics: true, make: int => minus(int, 10) },
+    mix20:  { label: 'חיבור וחיסור עד 20', make: int => (int(0, 1) ? plus : minus)(int, 20) },
+    mix100: { label: 'חיבור וחיסור עד 100', make: int => (int(0, 1) ? plus : minus)(int, 100) },
+    mult:   { label: 'לוח הכפל', make: int => { const a = int(2, 10), b = int(2, 10); return { a, b, op: '×', ans: a * b }; } }
+  };
+  function makeQuestions(level, seed) {
+    const r = rng(seed), int = (x, y) => x + Math.floor(r() * (y - x + 1));
+    const list = [], seen = new Set();
+    while (list.length < GOAL) {
+      const q = LEVELS[level].make(int);
+      q.text = `${q.a} ${q.op} ${q.b}`;
+      if (seen.has(q.text)) continue;
+      seen.add(q.text);
+      const opts = [q.ans];
+      while (opts.length < 3) {
+        const c = q.ans + int(-3, 3);
+        if (c >= 0 && !opts.includes(c)) opts.push(c);
+      }
+      for (let i = 2; i > 0; i--) { const j = int(0, i); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+      q.opts = opts;
+      list.push(q);
+    }
+    return list;
+  }
+
+  // ---------- state ----------
+  let peer = null, conn = null, host = false, code = '', opened = false;
+  let session = 0;             // raised on leaving, so late callbacks of an old connection do nothing
+  let screen = 'home', level = 'add10', opp = null, lastSeen = 0, quiet = false;
+  let race = null;             // { id, level, qs, i, wrong, start, ms, opp: { n, ms }, broken, settled }
+  let againMe = false, againOpp = false;
+  let joinTimer = null, freezeTimer = null, countTimer = null, raceNo = 0, retries = 0, lock = null;
+
+  const me = () => { const p = Berries.current(); return p ? { name: p.name, av: p.avatar } : { name: 'אורח', av: '🙂' }; };
+  const linked = () => !!(conn && conn.open && opp);
+
+  function show(name) {
+    screen = name;
+    ['home', 'join', 'busy', 'room', 'race', 'end'].forEach(s => { $('s-' + s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+  function error(text) { $('err').textContent = text || ''; $('err').hidden = !text; if (text) window.scrollTo(0, 0); }
+  function busy(text) { $('busyText').textContent = text; show('busy'); }
+
+  // ---------- the connection ----------
+  function send(m) { try { if (conn && conn.open) conn.send(m); } catch (e) {} }
+
+  function leave(message) {
+    session++;
+    send({ t: 'bye' });
+    clearTimeout(joinTimer); clearTimeout(freezeTimer); clearTimeout(countTimer);
+    $('count').hidden = true;
+    const old = peer;
+    peer = conn = opp = race = null; host = opened = false; code = '';
+    if (old) setTimeout(() => { try { old.destroy(); } catch (e) {} }, 300); // let the goodbye go out first
+    if (location.hash) history.replaceState(null, '', location.href.split('#')[0]);
+    if (lock) { try { lock.release(); } catch (e) {} lock = null; }
+    show('home'); error(message); drawPlayers();
+  }
+
+  function newPeer(id) {
+    if (typeof Peer === 'undefined' || typeof RTCPeerConnection === 'undefined') { leave('הדפדפן הזה לא תומך במשחק בשני טלפונים. נסו דפדפן מעודכן, כמו Chrome או Safari.'); return null; }
+    const p = id ? new Peer(id) : new Peer();
+    const mine = session;
+    retries = 0;
+    p.on('open', () => { retries = 0; });
+    // The phone that waits must stay findable, also after its screen was off or it went to share the link.
+    p.on('disconnected', () => {
+      if (mine !== session || !host) return;
+      if (++retries > 8) { if (!linked() && screen === 'room') leave('החיבור לאינטרנט נקטע. נסו לפתוח מרוץ חדש.'); return; }
+      setTimeout(() => { if (mine === session && !p.destroyed && p.disconnected) { try { p.reconnect(); } catch (e) {} } }, 1000 * retries);
+    });
+    return p;
+  }
+
+  function create(attempt) {
+    error('');
+    busy('פותחים מרוץ…');
+    host = true;
+    code = String(1000 + Math.floor(Math.random() * 9000));
+    peer = newPeer(PREFIX + code);
+    if (!peer) return;
+    const mine = session, p = peer;
+    clearTimeout(joinTimer);
+    joinTimer = setTimeout(() => { if (mine === session && !opened) leave('לא הצלחנו להתחבר. בדקו שיש אינטרנט ונסו שוב.'); }, JOIN_WAIT);
+    p.on('open', () => {
+      if (mine !== session || p !== peer || opened) return;
+      opened = true; clearTimeout(joinTimer);
+      keepAwake(); room();
+    });
+    p.on('connection', c => {
+      if (mine !== session) { c.close(); return; }
+      if (conn && conn.open && !quiet) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 500); }); return; }
+      if (conn) { const old = conn; conn = null; old.close(); }
+      attach(c);
+    });
+    p.on('error', e => {
+      if (mine !== session || p !== peer || opened) return;
+      if (e.type === 'unavailable-id' && (attempt || 0) < 5) { p.destroy(); create((attempt || 0) + 1); return; }
+      leave('לא הצלחנו להתחבר. בדקו שיש אינטרנט ונסו שוב.');
+    });
+  }
+
+  function join(c4) {
+    error('');
+    busy('מתחברים לטלפון השני…');
+    host = false; code = c4;
+    peer = newPeer();
+    if (!peer) return;
+    const mine = session, p = peer;
+    clearTimeout(joinTimer);
+    joinTimer = setTimeout(() => {
+      if (mine === session && !opp) leave('הטלפונים לא הצליחו להתחבר. נסו לחבר את שניהם לאותה רשת Wi-Fi, ואז לפתוח מרוץ חדש.');
+    }, JOIN_WAIT);
+    p.on('open', () => { if (mine === session && !conn) attach(p.connect(PREFIX + c4, { serialization: 'json', reliable: true })); });
+    p.on('error', e => {
+      if (mine !== session || opp) return;
+      leave(e.type === 'peer-unavailable'
+        ? `לא מצאנו מרוץ עם הקוד ${ltr(c4)}. בדקו את הקוד ושהמרוץ עדיין פתוח בטלפון השני.`
+        : 'לא הצלחנו להתחבר. בדקו שיש אינטרנט ונסו שוב.');
+    });
+  }
+
+  function attach(c) {
+    const mine = session;
+    conn = c; quiet = false; lastSeen = Date.now();
+    const hello = () => { const m = me(); send({ t: 'hello', v: PROTOCOL, name: m.name, av: m.av, level }); };
+    c.on('open', () => { if (mine === session && c === conn) { lastSeen = Date.now(); hello(); } });
+    c.on('data', m => { if (mine === session && c === conn && m && typeof m === 'object') { lastSeen = Date.now(); if (quiet) { quiet = false; drawLanes(); if (screen === 'end') drawEnd(); if (screen === 'room') drawRoom(); } onMessage(m); } });
+    const gone = () => { if (mine === session && c === conn) lost(); };
+    c.on('close', gone);
+    c.on('error', gone);
+  }
+
+  // The other phone left or the connection broke.
+  function lost() {
+    const name = opp ? opp.name : '';
+    conn = null; quiet = false; againMe = againOpp = false;
+    if (race) race.broken = true;
+    if (screen === 'race') { drawLanes(); return; }   // finish the exercises anyway
+    if (screen === 'end') { opp = null; drawEnd(); return; }
+    if (!name) { if (!host) leave('הטלפונים לא הצליחו להתחבר. נסו שוב.'); return; }
+    opp = null;
+    if (host) { room(); error(`החיבור עם ${name} נותק. אפשר להתחבר שוב עם אותו קוד.`); }
+    else leave(`החיבור עם ${name} נותק.`);
+  }
+
+  function onMessage(m) {
+    if (m.t === 'hello') {
+      if (m.v !== PROTOCOL) { leave('בטלפונים יש גרסאות שונות של המשחק. רעננו את הדף בשניהם ונסו שוב.'); return; }
+      opp = { name: String(m.name || 'אורח').slice(0, 20), av: String(m.av || '🙂').slice(0, 8) };
+      clearTimeout(joinTimer);
+      if (!host && LEVELS.hasOwnProperty(m.level)) level = m.level;
+      keepAwake(); error('');
+      if (screen === 'busy' || screen === 'room') room();
+      else if (screen === 'end') drawEnd();
+      return;
+    }
+    if (m.t === 'full') { leave('במרוץ הזה כבר יש שני שחקנים.'); return; }
+    if (m.t === 'bye') { const c = conn; lost(); if (c) c.close(); return; }
+    if (!opp) return;
+    if (m.t === 'level' && !host && LEVELS.hasOwnProperty(m.level)) { level = m.level; if (screen === 'room') drawRoom(); }
+    else if (m.t === 'room' && !host) room();
+    else if (m.t === 'start' && !host && LEVELS.hasOwnProperty(m.level)) begin(Number(m.id) || 0, m.level, Number(m.seed) || 0);
+    else if (m.t === 'at' && race && m.id === race.id && !race.broken) {
+      race.opp.n = Math.max(race.opp.n, Math.min(GOAL, Math.floor(Number(m.n)) || 0));
+      if (race.opp.n === GOAL && Number(m.ms) > 0) race.opp.ms = Number(m.ms);
+      if (screen === 'race') drawLanes(); else if (screen === 'end') drawEnd();
+    }
+    else if (m.t === 'again') { againOpp = true; tryAgain(); }
+  }
+
+  setInterval(() => {
+    if (!conn) return;
+    send({ t: 'ping' });
+    if (opp && !quiet && Date.now() - lastSeen > QUIET) { quiet = true; drawLanes(); if (screen === 'end') drawEnd(); if (screen === 'room') drawRoom(); }
+  }, 2000);
+  window.addEventListener('pagehide', () => send({ t: 'bye' }));
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    lastSeen = Date.now();
+    if (peer && host && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
+    if (peer && screen !== 'home') keepAwake();
+  });
+  // Keep the screen on while two phones are playing (where the browser allows it).
+  function keepAwake() { try { navigator.wakeLock.request('screen').then(l => { lock = l; }, () => {}); } catch (e) {} }
+
+  // ---------- home ----------
+  function drawPlayers() {
+    const list = Berries.list(), cur = Berries.current();
+    $('meCard').hidden = list.length < 2;
+    $('players').replaceChildren(...list.map(p => {
+      const b = el('button', 'chip', `${p.avatar} ${p.name}`);
+      b.type = 'button'; b.setAttribute('aria-pressed', !!cur && cur.id === p.id);
+      b.onclick = () => { Berries.select(p.id); drawPlayers(); };
+      return b;
+    }));
+  }
+
+  // ---------- the room ----------
+  const joinLink = () => location.href.split('#')[0] + '#' + code;
+  const online = /^https?:$/.test(location.protocol);
+
+  function room() {
+    race = null; againMe = againOpp = false;
+    if (!conn) opp = null;   // the other phone left during the race
+    $('count').hidden = true; clearTimeout(countTimer); clearTimeout(freezeTimer);
+    show('room');
+    if (host) {
+      $('code').textContent = code;
+      $('bShare').hidden = !online;
+      $('inviteHow').textContent = online
+        ? 'סורקים את הריבוע עם המצלמה של הטלפון השני, או נכנסים שם לאותו משחק ומקלידים את הקוד.'
+        : 'נכנסים לאותו משחק בטלפון השני ומקלידים את הקוד.';
+      $('qr').innerHTML = '';
+      if (online && typeof qrcode !== 'undefined') {
+        const q = qrcode(0, 'M'); q.addData(joinLink()); q.make();
+        $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true, title: 'קוד לסריקה' });
+      }
+    }
+    drawRoom();
+  }
+  function person(p, note) { const w = el('div', 'who'); w.appendChild(el('span', 'av', p.av)); w.appendChild(el('span', null, p.name + (note ? ` (${note})` : ''))); return w; }
+  function drawRoom() {
+    $('invite').hidden = !host || !!opp;
+    $('pair').hidden = !opp;
+    if (opp) {
+      $('versus').replaceChildren(person(me(), 'אני'), el('span', 'vs', 'נגד'), person(opp));
+      $('pairNote').textContent = quiet ? 'הטלפון השני לא עונה כרגע…'
+        : host ? 'מחוברים! בוחרים רמה ומתחילים.' : 'מחוברים! בטלפון השני בוחרים רמה ומתחילים.';
+    }
+    $('levels').replaceChildren(...Object.keys(LEVELS).filter(k => host || k === level).map(k => {
+      const b = el('button', 'chip', LEVELS[k].label);
+      b.type = 'button'; b.setAttribute('aria-pressed', k === level); b.disabled = !host;
+      b.onclick = () => { level = k; send({ t: 'level', level }); drawRoom(); };
+      return b;
+    }));
+    $('bStart').hidden = !host || !opp;
+    $('bStart').disabled = quiet;
+  }
+  function startRace() {
+    if (!host || !linked()) return;
+    const id = ++raceNo, seed = Math.floor(Math.random() * 4294967296);
+    send({ t: 'start', id, level, seed });
+    begin(id, level, seed);
+  }
+
+  // ---------- the race ----------
+  function begin(id, lvl, seed) {
+    error('');
+    level = lvl; againMe = againOpp = false;
+    race = { id, level: lvl, qs: makeQuestions(lvl, seed), i: 0, wrong: 0, start: 0, ms: 0, opp: { n: 0, ms: 0 }, broken: false, settled: false };
+    show('race'); drawLanes();
+    $('eq').textContent = ''; $('pics').replaceChildren(); $('opts').replaceChildren(); $('wait').textContent = '';
+    clearTimeout(countTimer); clearTimeout(freezeTimer);
+    const r = race;
+    $('count').hidden = false;
+    const step = n => {
+      if (race !== r) return;
+      if (n) { $('countN').textContent = n; tone([440]); countTimer = setTimeout(step, 1000, n - 1); return; }
+      $('count').hidden = true;
+      tone([880]);
+      r.start = Date.now();
+      ask();
+    };
+    step(3);
+  }
+
+  function lane(box, p, n) {
+    const nm = el('div', 'nm');
+    nm.appendChild(el('span', null, p.name)); nm.appendChild(el('span', null, ltr(`${n}/${GOAL}`)));
+    let road = box.querySelector('.road');
+    if (!road) {
+      road = el('div', 'road');
+      road.appendChild(el('span', 'flag', '🏁'));
+      const f = el('div', 'fill'); f.appendChild(el('span', 'run')); road.appendChild(f);
+    }
+    road.querySelector('.run').textContent = p.av;
+    road.querySelector('.fill').style.width = `calc(34px + (100% - 34px) * ${n / GOAL})`;
+    const old = box.querySelector('.nm');
+    if (old) old.replaceWith(nm); else box.appendChild(nm);
+    if (!road.parentNode) box.appendChild(road);
+  }
+  function drawLanes() {
+    if (!race || !opp) return;
+    lane($('laneMe'), { name: `${me().name} (אני)`, av: me().av }, race.i);
+    lane($('laneOpp'), opp, race.opp.n);
+    $('laneNote').textContent = race.broken ? 'השחקן השני התנתק. אפשר לסיים את התרגילים.'
+      : quiet ? 'הטלפון השני לא עונה כרגע…'
+      : race.opp.ms ? `${opp.name} כבר בקו הסיום! ממשיכים עד הסוף 💪` : '';
+  }
+
+  function ask() {
+    const q = race.qs[race.i];
+    q.missed = false;
+    $('wait').textContent = '';
+    $('eq').textContent = `${q.text} = ?`;
+    $('pics').replaceChildren();
+    if (LEVELS[race.level].pics) {
+      const group = (n, pic, goneFrom) => { const g = el('div', 'g'); for (let i = 0; i < n; i++) g.appendChild(el('span', i >= goneFrom ? 'gone' : null, pic)); return g; };
+      if (q.op === '+') $('pics').append(group(q.a, '🍓', 99), el('span', 'op', '+'), group(q.b, '🫐', 99));
+      else $('pics').append(group(q.a, '🍓', q.a - q.b));
+    }
+    $('opts').replaceChildren(...q.opts.map(n => {
+      const b = el('button', 'opt', n);
+      b.type = 'button'; b.onclick = () => pick(b, n);
+      return b;
+    }));
+  }
+
+  function pick(btn, n) {
+    const r = race, q = r && r.qs[r.i];
+    if (!q || btn.disabled) return;
+    const buttons = [...$('opts').children], info = { level: LEVELS[r.level].label, q: q.text };
+    if (n === q.ans) {
+      buttons.forEach(b => { b.disabled = true; });
+      btn.classList.add('good');
+      r.i++;
+      if (r.i === GOAL) r.ms = Date.now() - r.start;
+      send({ t: 'at', id: r.id, n: r.i, ms: r.ms });
+      Berries.add(1, info);
+      drawLanes(); tone([660]);
+      countTimer = setTimeout(() => { if (race === r) { if (r.ms) finish(); else ask(); } }, 350);
+      return;
+    }
+    r.wrong++;
+    if (!q.missed) { q.missed = true; Berries.add(-1, info); }
+    btn.classList.add('bad');
+    buttons.forEach(b => { b.disabled = true; });
+    tone([220]);
+    const until = Date.now() + FREEZE * 1000;
+    const tick = () => {
+      if (race !== r) return;
+      const left = Math.ceil((until - Date.now()) / 1000);
+      if (left > 0) { $('wait').textContent = `לא נורא! חושבים שוב, ממשיכים בעוד ${left}…`; freezeTimer = setTimeout(tick, 200); return; }
+      $('wait').textContent = 'אפשר לנסות שוב!';
+      buttons.forEach(b => { b.disabled = b.classList.contains('bad'); });
+    };
+    tick();
+  }
+
+  // ---------- the result ----------
+  function finish() {
+    const r = race;
+    show('end'); drawEnd();
+    // A message from the other phone may still be on its way, so wait a moment before announcing a winner.
+    setTimeout(() => { if (race === r) { r.settled = true; if (screen === 'end') drawEnd(); } }, 700);
+  }
+  const clock = ms => { const s = Math.floor(ms / 100) / 10, m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; };
+
+  function drawEnd() {
+    const r = race;
+    if (!r) return;
+    const o = opp || r.oppWas; r.oppWas = o;
+    const both = !!r.opp.ms;
+    let icon = '⏱️', title = 'סיימתם!', sub = '', won = null;
+    if (r.broken && !both) { icon = '🌟'; title = 'סיימתם את כל התרגילים!'; sub = 'השחקן השני התנתק באמצע, אז אין מנצח במרוץ הזה.'; }
+    else if (both || r.settled) {
+      won = !both || r.ms < r.opp.ms;
+      const tie = both && r.ms === r.opp.ms;
+      if (tie) { won = null; icon = '🤝'; title = 'תיקו!'; }
+      else if (won) { icon = '🏆'; title = 'ניצחון!'; }
+      else { icon = '👏'; title = 'כל הכבוד, סיימתם!'; sub = `הפעם ${o.name} במקום הראשון. רוצים עוד מרוץ?`; }
+      if (won && !both) sub = quiet ? 'הטלפון השני לא עונה כרגע…' : `מחכים לסיום של ${o.name}…`;
+      if (won && both) sub = r.wrong ? 'הגעתם ראשונים לקו הסיום!' : 'ראשונים בקו הסיום, ובלי אף טעות! 🌟';
+      if (!r.played) { r.played = true; tone(won ? [523, 659, 784, 1047] : [523, 659]); }
+    }
+    $('endIcon').textContent = icon; $('endTitle').textContent = title; $('endSub').textContent = sub;
+    const row = (p, t, win) => { const d = el('div', 'res' + (win ? ' win' : '')); d.appendChild(el('span', null, `${p.av} ${p.name}`)); d.appendChild(el('span', 't', t)); return d; };
+    const rows = [row({ av: me().av, name: `${me().name} (אני)` }, clock(r.ms), won === true),
+                  row(o, both ? clock(r.opp.ms) : `${r.opp.n}/${GOAL}`, won === false)];
+    if (won === false) rows.reverse();
+    $('endRows').replaceChildren(...rows);
+    const on = linked() && !quiet;
+    $('bAgain').hidden = !on;
+    $('bAgain').disabled = againMe || !(both || r.broken);
+    $('bAgain').textContent = againMe ? `מחכים לאישור של ${o.name}…` : againOpp ? `🔁 ${o.name} בעד עוד מרוץ!` : '🔁 עוד מרוץ';
+    $('bLevel').hidden = !host || (on && !(both || r.broken));
+    $('bLevel').textContent = linked() ? 'בחירת רמה אחרת' : 'חזרה לקוד, להתחבר שוב';
+  }
+
+  function tryAgain() {
+    if (againMe && againOpp) { if (host) startRace(); return; }
+    if (screen === 'end') drawEnd();
+  }
+
+  let audio = null;
+  function tone(notes) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      notes.forEach((f, i) => {
+        const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.14;
+        o.frequency.value = f; g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.25);
+      });
+    } catch (e) {}
+  }
+
+  // ---------- buttons ----------
+  $('bCreate').onclick = () => create();
+  $('bJoin').onclick = () => { error(''); $('codeIn').value = ''; show('join'); $('codeIn').focus(); };
+  $('codeIn').oninput = () => { $('codeIn').value = $('codeIn').value.replace(/\D/g, ''); };
+  $('joinForm').onsubmit = e => {
+    e.preventDefault();
+    if (/^\d{4}$/.test($('codeIn').value)) join($('codeIn').value);
+    else { error('הקוד הוא 4 ספרות.'); $('codeIn').focus(); }
+  };
+  document.querySelectorAll('[data-leave]').forEach(b => { b.onclick = () => leave(); });
+  $('bShare').onclick = async () => {
+    const url = joinLink();
+    if (navigator.share) { try { await navigator.share({ title: 'מרוץ בשני טלפונים', text: `בואו למרוץ! הקוד: ${code}`, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(url); $('bShare').textContent = '✅ הקישור הועתק'; } catch (e) { $('bShare').textContent = 'שלחו את הקוד שלמעלה'; }
+    setTimeout(() => { $('bShare').textContent = '📤 שליחת קישור'; }, 2500);
+  };
+  $('bStart').onclick = startRace;
+  $('bAgain').onclick = () => { againMe = true; send({ t: 'again' }); tryAgain(); };
+  $('bLevel').onclick = () => { send({ t: 'room' }); room(); };
+
+  // Coming in through the scanned square or the link: race.html#1234
+  function fromLink() { const m = /^#(\d{4})$/.exec(location.hash); if (m && !peer) join(m[1]); }
+  window.addEventListener('hashchange', fromLink);
+  drawPlayers(); fromLink();
+
+  window.__race = { makeQuestions, LEVELS, get state() { return { screen, code, host, opp, level, race, quiet }; } }; // for tests
+})();
+</script>
+</body>
+</html>
