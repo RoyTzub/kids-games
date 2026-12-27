@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>אנגלית כיתה ג' · Berries</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #ffe4f0 0%, #f3e8ff 55%, #e0e7ff 100%);
+      min-height: 100vh; padding: 16px 12px 40px; color: #1e293b; text-align: center; overflow-x: clip;
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 4px solid #facc15; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .top-bar { max-width: 680px; margin: 0 auto 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; background: #fff; color: #6d28d9; font-weight: 700; border: 0;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.95rem; box-shadow: 0 3px 10px rgba(131, 24, 67, 0.10);
+    }
+    .pill.stars { color: #be185d; transform-origin: left center; } /* grows inwards, not off the screen */
+    h1 { font-size: clamp(1.6rem, 7vw, 2.2rem); color: #be185d; margin-bottom: 10px; }
+
+    .row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; max-width: 700px; margin: 0 auto 10px; }
+    .chip { border: 2px solid #7c3aed; background: #fff; color: #6d28d9; font-weight: 700; font-size: 0.92rem; padding: 7px 13px; border-radius: 999px; }
+    .chip[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+    .chip.main { border-color: #db2777; color: #be185d; }
+    .chip.main[aria-pressed="true"] { background: #db2777; color: #fff; }
+
+    .card { max-width: 580px; margin: 8px auto 0; background: #fff; border-radius: 26px; padding: 18px 14px 20px; box-shadow: 0 12px 30px rgba(131, 24, 67, 0.12); scroll-margin-top: 8px; }
+    .test-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 700; color: #6b4a6e; margin-bottom: 8px; }
+    .quit { border: 2px solid #e2e8f0; background: #fff; color: #64748b; font-weight: 700; border-radius: 999px; padding: 5px 12px; font-size: 0.88rem; }
+    .quit.sure { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .bar { height: 10px; border-radius: 9px; background: #f3e8ff; overflow: hidden; margin-bottom: 12px; }
+    .bar i { display: block; height: 100%; background: #db2777; border-radius: 9px; }
+    .part { display: inline-block; background: #f3e8ff; color: #6d28d9; font-weight: 700; border-radius: 999px; padding: 4px 14px; font-size: 0.9rem; margin-bottom: 8px; }
+    .question { font-size: clamp(1.1rem, 4.6vw, 1.3rem); font-weight: 700; line-height: 1.5; margin-bottom: 12px; }
+    .en { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .big-en { direction: ltr; font-size: clamp(1.7rem, 8vw, 2.5rem); font-weight: 800; color: #4c1d95; line-height: 1.25; margin-bottom: 14px; }
+    .gap { color: #db2777; }
+
+    .speak-btn {
+      width: 78px; height: 78px; border-radius: 50%; border: 0; background: #db2777; color: #fff; font-size: 2.2rem;
+      box-shadow: 0 7px 0 #9d174d; margin: 2px auto 18px; display: flex; align-items: center; justify-content: center;
+    }
+    .speak-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #9d174d; }
+    .speak-btn.talking { animation: pulse 0.9s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.07); } }
+
+    .scene { width: 150px; margin: 0 auto 12px; }
+    .choices { display: grid; gap: 10px; margin: 0 auto 10px; grid-template-columns: repeat(2, 1fr); max-width: 400px; }
+    .choices.list { grid-template-columns: 1fr; max-width: 400px; }
+    .choices.three { grid-template-columns: repeat(3, 1fr); }
+    .choices.letters { grid-template-columns: repeat(4, 1fr); direction: ltr; }
+    .choice {
+      background: #faf5ff; border: 3px solid #d8b4fe; color: #3b0764; font-weight: 800; font-size: 1.25rem; line-height: 1.3;
+      border-radius: 18px; padding: 12px 8px; min-height: 58px; display: flex; align-items: center; justify-content: center;
+    }
+    .choice.pic { padding: 4px; }
+    .choice.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .choice.correct { background: #dcfce7; border-color: #16a34a; color: #166534; box-shadow: 0 0 0 4px #bbf7d0; }
+    .choice:disabled { cursor: default; }
+    .choice:disabled:not(.wrong):not(.correct) { opacity: 0.45; }
+    svg.p { display: block; width: 100%; height: auto; max-height: 150px; }
+
+    .match { position: relative; direction: ltr; display: grid; grid-template-columns: 1fr 34%; column-gap: 13%; row-gap: 10px; margin-bottom: 14px; }
+    .match .choice { width: 100%; height: 100%; }
+    .match .s { font-size: clamp(1rem, 4.3vw, 1.2rem); padding: 8px; }
+    .match .sel { border-color: #db2777; background: #fce7f3; box-shadow: 0 0 0 3px #fbcfe8; }
+    .match .choice:disabled { opacity: 1; }
+    .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .lines line { stroke: #7c3aed; stroke-width: 5; stroke-linecap: round; }
+    .lines line.ok { stroke: #16a34a; }
+    .lines line.no { stroke: #ef4444; stroke-dasharray: 8 9; }
+
+    .feedback { min-height: 28px; font-size: 1.1rem; font-weight: 700; color: #6d28d9; margin: 6px 0 8px; line-height: 1.5; }
+    .feedback.ok { color: #15803d; }
+    .feedback.no { color: #b91c1c; }
+    .hint-box { font-size: 1rem; color: #92400e; background: #fef3c7; padding: 8px 14px; border-radius: 12px; display: inline-block; margin-bottom: 10px; line-height: 1.6; max-width: 100%; }
+    .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn { border: 2px solid #c4b5fd; background: #fff; color: #6d28d9; border-radius: 999px; padding: 11px 24px; font-size: 1.05rem; font-weight: 700; }
+    .btn.go { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+    .intro .big, .result .big { font-size: 3.4rem; line-height: 1.2; }
+    .intro p { line-height: 1.6; color: #6b4a6e; margin: 8px auto 16px; max-width: 420px; font-size: 1.05rem; }
+    .grade { font-size: 4rem; font-weight: 800; color: #4c1d95; line-height: 1.1; }
+    .result h2 { color: #be185d; margin: 4px 0 14px; }
+    .result h3 { color: #6d28d9; margin: 18px 0 8px; font-size: 1.1rem; }
+    .score-line { display: grid; grid-template-columns: 1fr 84px 44px; gap: 10px; align-items: center; text-align: start; padding: 7px 4px; border-bottom: 1px solid #f3e8ff; font-weight: 600; }
+    .score-line .bar { margin: 0; }
+    .score-line b { direction: ltr; text-align: center; }
+    .miss { text-align: start; background: #faf5ff; border-radius: 12px; padding: 9px 12px; margin-bottom: 6px; line-height: 1.6; }
+    .result .actions { margin-top: 18px; }
+    .notice { font-size: 0.9rem; color: #92400e; background: #fef3c7; border-radius: 12px; padding: 8px 12px; margin: 12px auto 0; max-width: 520px; line-height: 1.5; }
+    @media (prefers-reduced-motion: reduce) { .speak-btn.talking { animation: none; } }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a class="pill" href="index.html">🏠 לתפריט הראשי</a>
+    <div class="pill stars" data-berries>🫐 0</div>
+  </div>
+
+  <h1>📝 אנגלית כיתה ג'</h1>
+  <div class="row" id="modeRow" aria-label="מבחן או תרגול לפי נושא"></div>
+
+  <div class="card" id="card">
+    <div id="testHead" hidden>
+      <div class="test-head"><span id="testPos"></span><button class="quit" id="quitBtn" type="button">יציאה מהמבחן</button></div>
+      <div class="bar"><i id="testBar"></i></div>
+    </div>
+    <div id="screen"></div>
+    <div id="play" hidden>
+      <div class="part" id="part"></div>
+      <div class="question" id="question"></div>
+      <button class="speak-btn" id="speakBtn" type="button" aria-label="שמיעה שוב">🔊</button>
+      <div id="work"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div id="hintArea"></div>
+      <div class="actions">
+        <button class="btn go" id="checkBtn" type="button" hidden>✔ בדיקה</button>
+        <button class="btn" id="revealBtn" type="button" hidden>הראו לי את התשובה</button>
+        <button class="btn go" id="nextBtn" type="button" hidden></button>
+      </div>
+    </div>
+  </div>
+  <div class="notice" id="notice" hidden></div>
+
+  <script src="berries.js"></script>
+  <script>
+  {
+    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = arr => arr[R(0, arr.length - 1)];
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const $ = id => document.getElementById(id);
+    const en = s => `<span class="en" lang="en">${s}</span>`;
+    const an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+
+    // =================================================================
+    //  The material, from the school's focus page (Unit 3 – Animals).
+    // =================================================================
+    // count – how many questions of this part are in the test.
+    const PARTS = [
+      { key: 'sounds', label: '👂 אות פותחת', count: 4 },
+      { key: 'vowels', label: '🔡 הצליל i או e', count: 3 },
+      { key: 'hearWord', label: '🔊 שומעים מילה', count: 4 },
+      { key: 'hearSent', label: '🖼️ שומעים משפט', count: 3 },
+      { key: 'readWord', label: '📖 קוראים מילה', count: 3 },
+      { key: 'readSent', label: '✏️ משפט ותמונה', count: 1 },
+      { key: 'build', label: '🧩 משלימים משפט', count: 3 }
+    ];
+    const plain = p => p.label.replace(/^\S+\s/, '');
+    const partOf = key => PARTS.find(p => p.key === key);
+
+    // Words to understand when heard (no need to read them): word, meaning, picture ('' = no clear picture).
+    const HEAR = [
+      ['zebra', 'זברה', '🦓'], ['kangaroo', 'קנגורו', '🦘'], ['duck', 'ברווז', '🦆'], ['gorilla', 'גורילה', '🦍'],
+      ['lion', 'אריה', '🦁'], ['monkey', 'קוף', '🐒'], ['alligator', 'תנין', '🐊'], ['dog', 'כלב', '🐶'],
+      ['zoo', 'גן חיות', '#zoo'], ['farm', 'חווה', '#farm'], ['boy', 'ילד', '👦'], ['girl', 'ילדה', '👧'], ['man', 'איש', '👨'],
+      ['igloo', 'איגלו', '#igloo'], ['not', 'לא', ''], ['guitar', 'גיטרה', '🎸'], ['milk', 'חלב', '🥛'], ['wheat', 'חיטה', '🌾'],
+      ['flour', 'קמח', ''], ['bread', 'לחם', '🍞'], ['pizza', 'פיצה', '🍕'], ['self', 'עצמי', ''], ['hand', 'יד', '✋'], ['go', 'ללכת', '']
+    ];
+    // Words to read and understand.
+    const READ = [
+      ['mat', 'שטיח', '#mat'], ['fat', 'שמן', ''], ['hat', 'כובע', '#hat'], ['bat', 'עטלף', '🦇'], ['cat', 'חתול', '🐱'], ['sat', 'ישב', ''],
+      ['pet', 'חיית מחמד', ''], ['hen', 'תרנגולת', '🐔'], ['get', 'לקבל', ''], ['leg', 'רגל', '🦵'], ['big', 'גדול', ''], ['fan', 'מאוורר', '#fan'],
+      ['bit', 'קצת / חתיכה', ''], ['bag', 'תיק', '#bag'], ['on', 'על', ''], ['let', 'לתת / לאפשר', ''], ['test', 'מבחן', '📝'], ['camp', 'מחנה', '🏕️'],
+      ['gift', 'מתנה', '🎁'], ['left', 'שמאל', '⬅️'], ['help', 'לעזור', ''], ['hit', 'להכות / לחבוט', '']
+    ];
+    const toWord = ([w, he, pic]) => ({ w, he, pic });
+    const HEAR_W = HEAR.map(toWord), READ_W = READ.map(toWord), ALL_W = [...HEAR_W, ...READ_W];
+    const ANIMALS = 'zebra kangaroo duck gorilla lion monkey alligator dog cat hen bat'.split(' ');
+    const MANY_HE = {
+      zebra: 'זברות', kangaroo: 'קנגורואים', duck: 'ברווזים', gorilla: 'גורילות', lion: 'אריות', monkey: 'קופים', alligator: 'תנינים', dog: 'כלבים',
+      cat: 'חתולים', hen: 'תרנגולות', bat: 'עטלפים', hat: 'כובעים', bag: 'תיקים', gift: 'מתנות'
+    };
+    const thereHe = (w, n) => (n === 1 ? `יש ${wordOf(w).he}` : `יש ${n} ${MANY_HE[w]}`);
+    const wordOf = w => ALL_W.find(x => x.w === w);
+    // Pictures that could both be right, so they are never offered together.
+    const MIX_UPS = ['gorilla monkey', 'boy man', 'farm wheat', 'zoo lion zebra gorilla', 'igloo camp'].map(s => s.split(' '));
+    const mixes = (a, b) => MIX_UPS.some(g => g.includes(a) && g.includes(b));
+
+    const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const COLORS = {
+      red: ['אדום', '#ef4444'], blue: ['כחול', '#2563eb'], green: ['ירוק', '#16a34a'], yellow: ['צהוב', '#facc15'], orange: ['כתום', '#f97316'],
+      purple: ['סגול', '#7e22ce'], pink: ['ורוד', '#f9a8d4'], brown: ['חום', '#78350f'], black: ['שחור', '#1f2937'], white: ['לבן', '#ffffff']
+    };
+    const PREPS = { on: 'על', in: 'בתוך', under: 'מתחת ל', near: 'ליד' };
+
+    // The letters of the unit, and words that start with their sound (each one is only heard, not read).
+    const LETTERS = {
+      p: [['pizza', 'פיצה'], ['pet', 'חיית מחמד'], ['pink', 'ורוד'], ['purple', 'סגול']],
+      i: [['igloo', 'איגלו'], ['in', 'בתוך']],
+      g: [['gorilla', 'גורילה'], ['girl', 'ילדה'], ['guitar', 'גיטרה'], ['gift', 'מתנה'], ['go', 'ללכת'], ['get', 'לקבל']],
+      h: [['hat', 'כובע'], ['hen', 'תרנגולת'], ['hand', 'יד'], ['help', 'לעזור'], ['hit', 'להכות']],
+      f: [['farm', 'חווה'], ['fan', 'מאוורר'], ['fat', 'שמן'], ['five', 'חמש'], ['four', 'ארבע']],
+      m: [['milk', 'חלב'], ['monkey', 'קוף'], ['man', 'איש'], ['mat', 'שטיח']],
+      l: [['lion', 'אריה'], ['leg', 'רגל'], ['left', 'שמאל'], ['let', 'לתת / לאפשר']],
+      e: [['egg', 'ביצה'], ['elephant', 'פיל']] // the focus page has no word that starts with e
+    };
+    const both = l => l.toUpperCase() + l;
+    const VOWELS = [
+      ['b_g', 'i', 'גדול'], ['b_t', 'i', 'קצת / חתיכה'], ['h_t', 'i', 'להכות / לחבוט'], ['g_ft', 'i', 'מתנה'], ['m_lk', 'i', 'חלב'], ['s_x', 'i', 'שש'], ['p_nk', 'i', 'ורוד'],
+      ['p_t', 'e', 'חיית מחמד'], ['h_n', 'e', 'תרנגולת'], ['g_t', 'e', 'לקבל'], ['l_g', 'e', 'רגל'], ['l_t', 'e', 'לתת / לאפשר'], ['t_st', 'e', 'מבחן'],
+      ['l_ft', 'e', 'שמאל'], ['h_lp', 'e', 'לעזור'], ['r_d', 'e', 'אדום'], ['t_n', 'e', 'עשר'], ['s_lf', 'e', 'עצמי']
+    ];
+
+    // =================================================================
+    //  Pictures. Each one is an SVG of 120 × 100; emojis are drawn as text.
+    // =================================================================
+    const svg = inner => `<svg class="p" viewBox="0 0 120 100" aria-hidden="true">${inner}</svg>`;
+    const emo = (e, x, y, size) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${e}</text>`;
+    const LINE = 'stroke="#334155" stroke-width="2" stroke-linejoin="round"';
+    // Every drawing is placed with its top-left corner at x,y.
+    const at = (x, y, k, s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+    const bagBack = '<path d="M14 14 C14 -6 38 -6 38 14" fill="none" stroke="#334155" stroke-width="4"/><ellipse cx="26" cy="13" rx="22" ry="5" fill="#475569"/>';
+    const bagFront = c => `<path d="M4 13 Q26 21 48 13 L52 44 Q26 50 0 44 Z" fill="${c}" ${LINE}/><rect x="17" y="26" width="18" height="11" rx="2" fill="#fff" fill-opacity=".45" ${LINE}/>`;
+    const DRAW = {
+      bag: (c = '#f59e0b') => bagBack + bagFront(c),                                   // 52 × 48
+      hat: (c = '#2563eb') => `<path d="M13 32 L16 3 Q30 -2 44 3 L47 32 Z" fill="${c}" ${LINE}/><path d="M14.3 22 L45.7 22 L47 32 L13 32 Z" fill="#fde68a" ${LINE}/><ellipse cx="30" cy="34" rx="29" ry="6" fill="${c}" ${LINE}/>`, // 60 × 40
+      mat: () => `<path d="M14 0 L86 0 L100 20 L0 20 Z" fill="#f472b6" ${LINE}/><path d="M24 5 L76 5 L83 15 L17 15 Z" fill="none" stroke="#fff" stroke-width="3"/><path d="M4 20v5M16 20v5M28 20v5M40 20v5M52 20v5M64 20v5M76 20v5M88 20v5M97 20v5" stroke="#be185d" stroke-width="3"/>`, // 100 × 25
+      fan: () => `<rect x="27" y="54" width="6" height="28" fill="#94a3b8" ${LINE}/><ellipse cx="30" cy="84" rx="20" ry="5" fill="#64748b" ${LINE}/><circle cx="30" cy="30" r="28" fill="#e0f2fe" ${LINE}/>` +
+        [0, 120, 240].map(a => `<path d="M30 30 C18 22 20 6 32 6 C42 8 40 22 30 30Z" fill="#38bdf8" ${LINE} transform="rotate(${a} 30 30)"/>`).join('') + '<circle cx="30" cy="30" r="5" fill="#334155"/>', // 60 × 90
+      igloo: () => `<path d="M0 50 A40 46 0 0 1 80 50 Z" fill="#e0f2fe" ${LINE}/><path d="M4 34 H76 M13 18 H67 M28 18 V34 M52 18 V34 M40 5 V18 M16 34 V50 M64 34 V50" stroke="#7dd3fc" stroke-width="2" fill="none"/><path d="M24 50 V38 A16 16 0 0 1 56 38 V50 Z" fill="#1e3a8a" ${LINE}/>` // 80 × 50
+    };
+    const PLACES = {
+      igloo: () => svg('<rect x="0" y="82" width="120" height="18" fill="#f1f5f9"/>' + at(8, 22, 1.3, DRAW.igloo())),
+      farm: () => svg('<rect y="66" width="120" height="34" fill="#bbf7d0"/>' + `<path d="M8 74 V38 L30 18 L52 38 V74 Z" fill="#dc2626" ${LINE}/><path d="M22 74 V50 H38 V74 M22 50 L38 74 M38 50 L22 74" fill="#fff" ${LINE}/>` + emo('🐄', 84, 72, 32) + emo('🌾', 70, 96, 20) + emo('🌾', 98, 96, 20)),
+      zoo: () => svg('<rect y="70" width="120" height="30" fill="#d9f99d"/>' + emo('🦁', 26, 74, 30) + emo('🦓', 60, 74, 30) + emo('🦍', 95, 74, 30) +
+        [6, 22, 38, 54, 70, 86, 102, 114].map(x => `<rect x="${x - 1}" y="26" width="3" height="66" fill="#475569"/>`).join('') + '<rect x="2" y="26" width="116" height="5" fill="#475569"/><rect x="2" y="84" width="116" height="5" fill="#475569"/>'),
+      camp: () => svg(emo('🏕️', 60, 82, 80))
+    };
+    function picture(w) {
+      if (!w.pic) return '';
+      if (PLACES[w.w]) return PLACES[w.w]();
+      if (w.pic[0] !== '#') return svg(emo(w.pic, 60, 76, 70));
+      return svg({ mat: at(10, 38, 1, DRAW.mat()), hat: at(12, 18, 1.6, DRAW.hat()), bag: at(16, 14, 1.7, DRAW.bag()), fan: at(30, 4, 1, DRAW.fan()) }[w.w]);
+    }
+    const paint = c => svg(`<path d="M22 50 C14 18 46 8 66 16 C96 8 110 36 100 58 C102 86 70 92 54 84 C30 92 16 72 22 50Z" fill="${COLORS[c][1]}" ${LINE}/>`);
+    const digit = n => `<span style="font-size:2.4rem">${n}</span>`;
+
+    // An animal on / in / under / near a thing.
+    function prepScene(animal, prep, thing) {
+      const e = wordOf(animal).pic, ground = '<rect y="92" width="120" height="8" fill="#e2e8f0"/>';
+      if (thing === 'mat') return svg(ground + (prep === 'on' ? at(10, 66, 1, DRAW.mat()) + emo(e, 60, 76, 46) : at(2, 70, 0.6, DRAW.mat()) + emo(e, 93, 88, 38)));
+      if (thing === 'igloo') return svg(ground + {
+        on: at(20, 42, 1, DRAW.igloo()) + emo(e, 60, 39, 34),
+        in: at(0, 17, 1.5, DRAW.igloo()) + emo(e, 60, 89, 34),
+        near: at(2, 46, 0.92, DRAW.igloo()) + emo(e, 98, 89, 34)
+      }[prep]);
+      return svg(ground + {
+        on: at(34, 44, 1, DRAW.bag()) + emo(e, 60, 44, 40),
+        in: at(30, 38, 1.15, bagBack) + emo(e, 60, 60, 40) + at(30, 38, 1.15, bagFront('#f59e0b')),
+        under: emo(e, 60, 90, 38) + at(34, 6, 1, DRAW.bag()),
+        near: at(6, 44, 1, DRAW.bag()) + emo(e, 90, 88, 42)
+      }[prep]);
+    }
+    // n pictures of the same thing in rows.
+    function many(word, n) {
+      const cols = n === 1 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : n <= 9 ? (n > 8 ? 3 : 4) : 5, rows = Math.ceil(n / cols);
+      const cw = 116 / cols, ch = 96 / rows, size = Math.min(cw, ch) * 0.82;
+      const w = wordOf(word);
+      return svg(Array.from({ length: n }, (_, i) => {
+        const inRow = Math.min(cols, n - Math.floor(i / cols) * cols);
+        const cx = 60 + ((i % cols) - (inRow - 1) / 2) * cw, cy = 2 + (Math.floor(i / cols) + 0.5) * ch;
+        if (w.pic[0] !== '#') return emo(w.pic, cx.toFixed(1), (cy + size * 0.36).toFixed(1), size.toFixed(1));
+        const [dw, dh] = word === 'hat' ? [60, 40] : [52, 48], k = size / Math.max(dw, dh);
+        return at((cx - dw * k / 2).toFixed(1), (cy - dh * k / 2).toFixed(1), k.toFixed(2), DRAW[word]());
+      }).join(''));
+    }
+    // A boy and the thing he has.
+    function hasScene(word, color, big) {
+      const w = wordOf(word), c = color && COLORS[color][1];
+      const thing = word === 'hat' ? at(60, 44, 0.92, DRAW.hat(c || undefined)) : word === 'bag' ? (big ? at(52, 14, 1.28, DRAW.bag(c || undefined)) : at(66, 48, 0.9, DRAW.bag(c || undefined)))
+        : word === 'fan' ? at(64, 18, 0.8, DRAW.fan()) : emo(w.pic, 88, 82, 42);
+      return svg(emo('👦', 28, 76, 50) + thing);
+    }
+
+    // =================================================================
+    //  Questions. Each has: part, key (so it isn't repeated), text, say (English to hear),
+    //  options + answer (or pairs, to match), hint, explain and stat (for the parents' page).
+    // =================================================================
+    const picOpt = html => ({ html, pic: true });
+    const options = (right, wrongs) => { const o = shuffle([right, ...wrongs]); return { options: o, answer: o.indexOf(right) }; };
+
+    function qSounds() {
+      const l = pick(Object.keys(LETTERS)), [w, he] = pick(LETTERS[l]);
+      const keys = Object.keys(LETTERS).sort();
+      return {
+        key: l, say: w, noVoice: he, letters: true,
+        text: 'הקשיבו למילה. באיזו אות מתחיל הצליל הראשון?',
+        options: keys.map(k => ({ html: both(k), name: k })), answer: keys.indexOf(l),
+        hint: 'לחצו על הרמקול והקשיבו רק להתחלה של המילה. אמרו אותה לאט בקול.',
+        explain: `${en(w)} (${he}) מתחילה באות ${en(both(l))}`, stat: `${both(l)} – ${w}`
+      };
+    }
+    function qVowels() {
+      const [gap, v, he] = pick(VOWELS), w = gap.replace('_', v);
+      return {
+        key: w, say: w, noVoice: he, big: gap.replace('_', '<span class="gap">_</span>'),
+        text: 'הקשיבו למילה. איזה צליל חסר?',
+        options: ['i', 'e'].map(x => ({ html: en(x), name: x })), answer: v === 'i' ? 0 : 1,
+        hint: `הצליל של ${en('i')} הוא כמו בהתחלה של ${en('igloo')}, והצליל של ${en('e')} הוא כמו בהתחלה של ${en('egg')}.`,
+        explain: `${en(w)} = ${he}. שומעים את הצליל ${en(v)}`, stat: w
+      };
+    }
+    function wordOptions(t, pool, usePic) {
+      const others = shuffle(pool.filter(x => x !== t && !mixes(x.w, t.w) && (!usePic || x.pic)));
+      const chosen = [];
+      for (const o of others) if (chosen.length < 3 && !chosen.some(c => mixes(c.w, o.w))) chosen.push(o);
+      const opt = x => (usePic ? { ...picOpt(picture(x)), name: x.he } : { html: x.he, name: x.he });
+      const all = shuffle([t, ...chosen]);
+      return { options: all.map(opt), answer: all.indexOf(t) };
+    }
+    function qHearWord(kind = pick(['animal', 'animal', 'word', 'word', 'number', 'color'])) {
+      const base = { text: 'הקשיבו למילה ובחרו את התמונה המתאימה.', hint: 'לחצו על הרמקול כדי לשמוע שוב, לאט יותר.' };
+      if (kind === 'number') {
+        const n = R(1, 10), nums = options(n, shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => x !== n)).slice(0, 3));
+        return { ...base, key: 'n' + n, say: NUMBERS[n], noVoice: NUMBERS[n], text: 'הקשיבו ובחרו את המספר.', options: nums.options.map(x => ({ html: digit(x), name: String(x) })), answer: nums.answer, explain: `${en(NUMBERS[n])} = ${n}`, stat: NUMBERS[n] };
+      }
+      if (kind === 'color') {
+        const c = pick(Object.keys(COLORS)), cs = options(c, shuffle(Object.keys(COLORS).filter(x => x !== c)).slice(0, 3));
+        return { ...base, key: c, say: c, noVoice: c, text: 'הקשיבו ובחרו את הצבע.', options: cs.options.map(x => ({ ...picOpt(paint(x)), name: COLORS[x][0] })), answer: cs.answer, explain: `${en(c)} = ${COLORS[c][0]}`, stat: c };
+      }
+      const pool = ALL_W.filter(x => ANIMALS.includes(x.w) === (kind === 'animal'));
+      const t = pick(pool);
+      return { ...base, ...wordOptions(t, t.pic ? pool : ALL_W, !!t.pic), key: t.w, say: t.w, noVoice: t.w, ...(t.pic ? {} : { text: 'הקשיבו למילה ובחרו מה היא אומרת.' }), explain: `${en(t.w)} = ${t.he}`, stat: t.w };
+    }
+
+    const theHe = he => 'ה' + he;
+    const prepHe = (a, p, t) => `${theHe(wordOf(a).he)} ${p === 'under' ? 'מתחת ל' + wordOf(t).he : PREPS[p] + ' ' + theHe(wordOf(t).he)}`;
+    const SENT_ANIMALS = ANIMALS.filter(a => a !== 'bat');
+    function qHearSent(kind = pick(['prep', 'prep', 'there', 'has', 'live'])) {
+      const base = { text: 'הקשיבו למשפט ובחרו את התמונה המתאימה.', hint: 'לחצו על הרמקול כדי לשמוע שוב, לאט יותר. איזו מילה עוזרת לבחור?' };
+      const make = (sentence, he, right, wrongs) => {
+        const o = options(right, wrongs);
+        return { ...base, key: sentence, say: sentence, noVoice: sentence, options: o.options.map(picOpt), answer: o.answer, explain: `${en(sentence)}<br>${he}`, stat: sentence };
+      };
+      if (kind === 'prep') {
+        const a = pick(SENT_ANIMALS), thing = pick(['bag', 'bag', 'igloo']);
+        const ps = thing === 'bag' ? ['on', 'in', 'under', 'near'] : ['on', 'in', 'near'], p = pick(ps);
+        const wrongs = ps.filter(x => x !== p).map(x => prepScene(a, x, thing));
+        if (wrongs.length < 3) wrongs.push(prepScene(pick(SENT_ANIMALS.filter(x => x !== a && !mixes(x, a))), p, thing));
+        return make(`The ${a} is ${p} the ${thing}.`, prepHe(a, p, thing), prepScene(a, p, thing), wrongs);
+      }
+      if (kind === 'there') {
+        const a = pick(SENT_ANIMALS), b = pick(SENT_ANIMALS.filter(x => x !== a && !mixes(x, a)));
+        const n = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), m = n === 1 ? R(3, 6) : pick([2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => Math.abs(x - n) >= 2));
+        return make(n === 1 ? `There is ${an(a)}.` : `There are ${NUMBERS[n]} ${a}s.`, thereHe(a, n),
+          many(a, n), [many(a, m), many(b, n), many(b, m)]);
+      }
+      if (kind === 'has') {
+        if (Math.random() < 0.6) {
+          const [c, d] = shuffle(Object.keys(COLORS)), [t, u] = shuffle(['hat', 'bag']);
+          return make(`He has ${an(c)} ${t}.`, `יש לו ${wordOf(t).he} בצבע ${COLORS[c][0]}`, hasScene(t, c), [hasScene(t, d), hasScene(u, c), hasScene(u, d)]);
+        }
+        const [t, ...o] = shuffle(['guitar', 'pizza', 'dog', 'duck', 'bread', 'gift', 'monkey', 'fan']);
+        return make(`He has ${t === 'bread' ? t : an(t)}.`, `יש לו ${wordOf(t).he}`, hasScene(t), o.slice(0, 3).map(x => hasScene(x)));
+      }
+      const LIVE = { igloo: 'I live in an igloo.', farm: 'I live on a farm.', zoo: 'I live in a zoo.', camp: 'I live in a camp.' };
+      const p = pick(Object.keys(LIVE));
+      return make(LIVE[p], `אני גר/ה ב${wordOf(p).he}`, PLACES[p](), Object.keys(LIVE).filter(x => x !== p).map(x => PLACES[x]()));
+    }
+
+    function qReadWord() {
+      const t = pick(READ_W), usePic = !!t.pic;
+      return {
+        ...wordOptions(t, READ_W, usePic), key: t.w, big: t.w, after: t.w,
+        text: usePic ? 'קראו את המילה ובחרו את התמונה המתאימה.' : 'קראו את המילה ובחרו מה היא אומרת.',
+        hint: 'חברו את הצלילים אחד אחד, מהאות הראשונה עד האחרונה.', explain: `${en(t.w)} = ${t.he}`, stat: t.w
+      };
+    }
+
+    // Sentences to read use only words the children should know how to read.
+    const plural = w => w + 's';
+    const READ_SENT = {
+      prep() {
+        const a = pick(['cat', 'hen', 'bat']), t = pick(['bag', 'bag', 'mat']), p = pick(t === 'bag' ? Object.keys(PREPS) : ['on', 'near']);
+        return { s: `The ${a} is ${p} the ${t}.`, he: prepHe(a, p, t), html: prepScene(a, p, t), nouns: [a, t] };
+      },
+      has() {
+        const [t, extra] = pick([['hat', 'red'], ['bag', 'red'], ['bag', 'big'], ['fan'], ['gift'], ['cat'], ['hen'], ['bat']]);
+        return { s: `He has a ${extra ? extra + ' ' : ''}${t}.`, he: `יש לו ${wordOf(t).he}${extra === 'red' ? ' אדום' : extra ? ' גדול' : ''}`, html: hasScene(t, extra === 'red' && 'red', extra === 'big'), nouns: [t] };
+      },
+      there() {
+        const t = pick(['cat', 'hen', 'bat', 'hat', 'bag', 'gift']), n = pick([1, 6, 10]);
+        return { s: n === 1 ? `There is a ${t}.` : `There are ${NUMBERS[n]} ${plural(t)}.`, he: thereHe(t, n), html: many(t, n), nouns: [t] };
+      },
+      live() { return { s: 'I live in a camp.', he: 'אני גר/ה במחנה', html: PLACES.camp(), nouns: ['camp'] }; }
+    };
+    function qReadSent() {
+      let list;
+      do { list = [READ_SENT.prep(), READ_SENT.has(), READ_SENT.there(), READ_SENT[pick(['live', 'has', 'there'])]()]; }
+      while (new Set(list.flatMap(x => x.nouns)).size !== list.reduce((n, x) => n + x.nouns.length, 0)); // nothing appears in two sentences
+      const left = shuffle(list);
+      return {
+        key: left.map(x => x.s).sort().join(), pairs: left, right: shuffle([0, 1, 2, 3]),
+        text: 'קראו כל משפט ומתחו קו לתמונה: לוחצים על משפט ואז על התמונה שלו.',
+        hint: 'חפשו במשפט את שם החיה או החפץ, ואז בדקו כמה יש ואיפה הם.',
+        explain: left.map(x => `${en(x.s)} ${x.he}`).join('<br>'), stat: 'התאמת 4 משפטים לתמונות'
+      };
+    }
+
+    function qBuild(kind = pick(['there', 'has', 'live', 'choose'])) {
+      const fill = (sentence, word, opts, he, scene, hint) => {
+        const o = options(word, opts), full = sentence.replace('_', word);
+        return {
+          key: full, big: sentence.replace('_', '<span class="gap">____</span>'), scene, after: full, text: 'איזו מילה חסרה במשפט?',
+          options: o.options.map(x => ({ html: en(x), name: x })), answer: o.answer, hint, explain: `${en(full)}<br>${he}`, stat: full
+        };
+      };
+      if (kind === 'there') {
+        const x = READ_SENT.there(), be = / are /.test(x.s) ? 'are' : 'is';
+        return fill(x.s.replace(` ${be} `, ' _ '), be, [be === 'is' ? 'are' : 'is'], x.he, x.html, `${en('There is')} – כשיש אחד. ${en('There are')} – כשיש יותר מאחד.`);
+      }
+      if (kind === 'has') { const x = READ_SENT.has(); return fill(x.s.replace(' has ', ' _ '), 'has', ['live', 'are'], x.he, x.html, `אחרי ${en('He')} כותבים ${en('has')} כדי לומר "יש לו".`); }
+      if (kind === 'live') {
+        const p = pick(['camp', 'igloo', 'zoo']);
+        return fill(`I _ in ${an(p)}.`, 'live', ['has', 'are'], `אני גר/ה ב${wordOf(p).he}`, PLACES[p](), `אומרים ${en('I live')} כדי לספר איפה גרים.`);
+      }
+      const [t, u] = shuffle(['cat', 'hen', 'bat', 'hat', 'bag', 'gift']), one = Math.random() < 0.5;
+      const is = w => `There is a ${w}.`, are = w => `There are six ${plural(w)}.`;
+      const right = one ? is(t) : are(t), o = options(right, [one ? are(t) : is(t), one ? is(u) : are(u)]);
+      return {
+        key: 'choose ' + right, scene: many(t, one ? 1 : 6), after: right, list: true, text: 'איזה משפט מתאים לתמונה?',
+        options: o.options.map(x => ({ html: en(x), name: x })), answer: o.answer, hint: `${en('is')} – אחד. ${en('are')} – יותר מאחד.`,
+        explain: `${en(right)}<br>${one ? 'יש אחד, לכן כותבים' : 'יש יותר מאחד, לכן כותבים'} ${en(one ? 'There is' : 'There are')}`, stat: right
+      };
+    }
+    const MAKE = { sounds: qSounds, vowels: qVowels, hearWord: qHearWord, hearSent: qHearSent, readWord: qReadWord, readSent: qReadSent, build: qBuild };
+    // In the test these parts always cover each of their kinds.
+    const TEST_KINDS = { hearWord: ['animal', 'word', 'number', 'color'], hearSent: () => ['prep', 'there', pick(['has', 'live'])], build: () => ['there', pick(['has', 'live']), 'choose'] };
+
+    function makeQuestion(part, avoid = [], kind) {
+      let x;
+      for (let i = 0; i < 40; i++) { x = MAKE[part](kind); if (!avoid.includes(x.key)) break; }
+      x.part = part;
+      return x;
+    }
+    function makeTest() {
+      return PARTS.flatMap(p => {
+        const used = [], kinds = typeof TEST_KINDS[p.key] === 'function' ? TEST_KINDS[p.key]() : TEST_KINDS[p.key] || [];
+        return Array.from({ length: p.count }, (_, i) => { const x = makeQuestion(p.key, used, kinds[i]); used.push(x.key); return x; });
+      });
+    }
+
+    // =================================================================
+    //  Speech and sounds
+    // =================================================================
+    const canSpeak = 'speechSynthesis' in window;
+    let voice = null, speech = 0, audioCtx = null;
+    function findVoice() {
+      const vs = speechSynthesis.getVoices();
+      voice = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+      $('notice').hidden = !vs.length || !!voice;
+      $('notice').textContent = 'להורים: במכשיר הזה לא נמצא קול באנגלית, אז ההקראה אולי לא תישמע טוב. אפשר להוסיף קול בהגדרות המכשיר (שפה ← המרת טקסט לדיבור).';
+    }
+    if (canSpeak) { findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
+    else { $('notice').hidden = false; $('notice').textContent = 'להורים: הדפדפן הזה לא תומך בהקראה, אז בשאלות ההקשבה מופיע טקסט במקום הקול.'; }
+    function quiet() { speech++; $('speakBtn').classList.remove('talking'); if (canSpeak) speechSynthesis.cancel(); }
+    function say(text, rate = 0.8) {
+      if (!canSpeak) return;
+      quiet();
+      const mine = speech, end = () => { if (mine === speech) $('speakBtn').classList.remove('talking'); };
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US'; if (voice) u.voice = voice;
+        u.rate = rate; u.onend = end; u.onerror = end;
+        $('speakBtn').classList.add('talking');
+        speechSynthesis.speak(u);
+        setTimeout(end, 2500 + text.length * 150); // in case the browser never reports the end
+      } catch (e) { end(); }
+    }
+    function tone(freq, dur) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+        o.frequency.value = freq; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(t + dur);
+      } catch (e) {}
+    }
+
+    // =================================================================
+    //  The screen
+    // =================================================================
+    let mode = 'test';       // 'test' or the key of a part to practise
+    let test = null;         // the test being taken: { list, i, marks: { part: [right, all] }, misses }
+    let q = null, tries = 0, done = false, recent = [];
+    let links = [], locked = [], selS = null, selP = null; // matching: links[sentence] = place of its picture
+
+    function setFeedback(text, cls) { $('feedback').className = 'feedback' + (cls ? ' ' + cls : ''); $('feedback').innerHTML = text; }
+    const showHint = html => { $('hintArea').innerHTML = html ? `<div class="hint-box">💡 ${html}</div>` : ''; };
+    const buttons = () => [...$('work').querySelectorAll('.choice')];
+
+    function renderModes() {
+      $('modeRow').innerHTML = `<button class="chip main" type="button" data-m="test" aria-pressed="${mode === 'test'}">📝 מבחן</button>` +
+        PARTS.map(p => `<button class="chip" type="button" data-m="${p.key}" aria-pressed="${mode === p.key}">${p.label}</button>`).join('');
+      $('modeRow').querySelectorAll('.chip').forEach(b => b.onclick = () => setMode(b.dataset.m));
+    }
+    function setMode(m) {
+      mode = m; test = null; q = null; recent = [];
+      quiet(); renderModes();
+      $('modeRow').hidden = false; $('testHead').hidden = true;
+      if (m === 'test') intro(); else next();
+    }
+
+    function showScreen(html) { $('screen').innerHTML = html; $('screen').hidden = false; $('play').hidden = true; }
+    function intro() {
+      const n = PARTS.reduce((s, p) => s + p.count, 0);
+      showScreen(`<div class="intro"><div class="big">🦁📝🐒</div>
+        <p>מבחן של ${n} שאלות על החיות, הצבעים, המספרים והאותיות שלמדנו. בכל שאלה עונים פעם אחת, ובסוף מקבלים ציון.</p>
+        <p>🔊 חלק מהשאלות הן שאלות הקשבה, אז הגבירו את הקול.</p>
+        <div class="actions"><button class="btn go" id="startBtn" type="button">▶ מתחילים את המבחן</button></div></div>`);
+      $('startBtn').onclick = startTest;
+    }
+    function startTest() {
+      mode = 'test'; renderModes();
+      test = { list: makeTest(), i: -1, marks: Object.fromEntries(PARTS.map(p => [p.key, [0, 0]])), misses: [] };
+      $('modeRow').hidden = true; $('testHead').hidden = false;
+      next();
+    }
+
+    function next() {
+      if (test) {
+        test.i++;
+        if (test.i >= test.list.length) { finish(); return; }
+        q = test.list[test.i];
+        $('testPos').textContent = `שאלה ${test.i + 1} מתוך ${test.list.length}`;
+        $('testBar').style.width = `${100 * test.i / test.list.length}%`;
+      } else {
+        q = makeQuestion(mode, recent);
+        recent = [...recent, q.key].slice(mode === 'sounds' ? -3 : -6);
+      }
+      render();
+    }
+
+    function render() {
+      tries = 0; done = false;
+      quiet();
+      $('screen').hidden = true; $('play').hidden = false;
+      $('part').textContent = partOf(q.part).label;
+      $('question').textContent = q.text;
+      setFeedback('', ''); showHint('');
+      ['checkBtn', 'revealBtn', 'nextBtn'].forEach(id => { $(id).hidden = true; });
+      $('speakBtn').hidden = !q.say || !canSpeak;
+      let h = q.scene ? `<div class="scene">${q.scene}</div>` : '';
+      if (q.say && !canSpeak) h += `<div class="big-en" style="font-size:1.5rem;direction:inherit">${q.noVoice}</div>`;
+      if (q.big) h += `<div class="big-en" lang="en">${q.big}</div>`;
+      if (q.pairs) h += matchHtml();
+      else h += `<div class="choices${q.letters ? ' letters' : ''}${q.list ? ' list' : q.options.length === 3 ? ' three' : ''}">${q.options.map((o, i) =>
+        `<button class="choice${o.pic ? ' pic' : ''}" type="button" data-i="${i}"${o.pic ? ` aria-label="תמונה ${i + 1}"` : ''}>${o.html}</button>`).join('')}</div>`;
+      $('work').innerHTML = h;
+      if (q.pairs) startMatch(); else buttons().forEach((b, i) => b.onclick = () => answer(i));
+      if ($('card').getBoundingClientRect().top < 0) $('card').scrollIntoView();
+      if (q.say) say(q.say);
+    }
+
+    // ---------- answers ----------
+    const berryInfo = extra => ({ level: plain(partOf(q.part)), q: q.stat + (extra || '') });
+
+    function right() {
+      if (tries === 0) markTest(1, 1);
+      Berries.add(1, berryInfo());
+      tone(523, 0.15); setTimeout(() => tone(784, 0.25), 130);
+      setFeedback(`🎉 ${pick(['כל הכבוד!', 'מצוין!', 'נכון מאוד!', 'יפה מאוד!'])}`, 'ok');
+      close();
+    }
+    // A wrong answer: in the test it closes the question, in practice the child tries again.
+    function wrong(extra) {
+      tries++;
+      Berries.timer.miss();
+      if (tries === 1) Berries.add(-1, berryInfo(extra));
+      tone(200, 0.2);
+      if (test) {
+        setFeedback('לא נכון הפעם. זו התשובה הנכונה:', 'no');
+        test.misses.push(q);
+        close();
+        return;
+      }
+      setFeedback('לא בדיוק, נסו שוב!', 'no');
+      showHint(q.hint);
+      $('revealBtn').hidden = tries < 2;
+      if (q.say) say(q.say, 0.6);
+    }
+    function markTest(got, all) { if (test) { test.marks[q.part][0] += q.pairs ? 4 : got; test.marks[q.part][1] += q.pairs ? 4 : all; } }
+
+    // Show the right answer and move on.
+    function close() {
+      done = true;
+      if (q.pairs) showPairs();
+      else buttons().forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add('correct'); });
+      showHint(q.explain);
+      if (q.big && q.part === 'vowels') $('work').querySelector('.gap').textContent = q.options[q.answer].name;
+      $('checkBtn').hidden = true; $('revealBtn').hidden = true;
+      $('nextBtn').textContent = test && test.i === test.list.length - 1 ? 'לציון שלי 🏆' : 'לשאלה הבאה ⬅️';
+      $('nextBtn').hidden = false; $('nextBtn').focus();
+      if (q.say || q.after) say(q.say || q.after);
+    }
+    function answer(i) {
+      const b = buttons()[i];
+      if (done || !b || b.disabled) return;
+      if (i === q.answer) { right(); return; }
+      b.classList.add('wrong'); b.disabled = true;
+      if (test) test.marks[q.part][1]++;
+      wrong(q.options[i].name ? ` (נבחר: ${q.options[i].name})` : '');
+    }
+
+    // ---------- matching sentences and pictures ----------
+    function matchHtml() {
+      return '<div class="match">' + q.pairs.map((x, i) =>
+        `<button class="choice s" type="button" data-s="${i}" lang="en">${x.s}</button><button class="choice pic" type="button" data-p="${i}" aria-label="תמונה ${i + 1}">${q.pairs[q.right[i]].html}</button>`).join('') + '<svg class="lines" aria-hidden="true"></svg></div>';
+    }
+    const isRight = s => q.right[links[s]] === s;
+    function startMatch() {
+      links = [null, null, null, null]; locked = [false, false, false, false]; selS = selP = null;
+      buttons().forEach(b => b.onclick = () => {
+        if (done) return;
+        if (b.dataset.s != null) selS = selS === +b.dataset.s ? null : +b.dataset.s;
+        else selP = selP === +b.dataset.p ? null : +b.dataset.p;
+        if (selS !== null && selP !== null) {
+          links = links.map(p => (p === selP ? null : p)); // a picture belongs to one sentence
+          links[selS] = selP; selS = selP = null;
+        }
+        drawMatch();
+      });
+      drawMatch();
+    }
+    function drawMatch() {
+      const box = $('work').querySelector('.match'); if (!box) return;
+      const o = box.getBoundingClientRect(), find = (k, i) => box.querySelector(`[data-${k}="${i}"]`);
+      for (let i = 0; i < 4; i++) {
+        const s = find('s', i), p = find('p', i), sentence = links.indexOf(i);
+        s.classList.toggle('sel', selS === i); p.classList.toggle('sel', selP === i);
+        s.disabled = done || locked[i]; p.disabled = done || (sentence >= 0 && locked[sentence]);
+        s.classList.toggle('correct', locked[i]); p.classList.toggle('correct', sentence >= 0 && locked[sentence]);
+      }
+      box.querySelector('.lines').innerHTML = links.map((p, s) => {
+        if (p === null) return '';
+        const a = find('s', s).getBoundingClientRect(), b = find('p', p).getBoundingClientRect();
+        return `<line class="${locked[s] ? 'ok' : done ? 'no' : ''}" x1="${a.right - o.left}" y1="${a.top + a.height / 2 - o.top}" x2="${b.left - o.left}" y2="${b.top + b.height / 2 - o.top}"/>`;
+      }).join('');
+      $('checkBtn').hidden = done || links.includes(null);
+    }
+    function checkMatch() {
+      if (done || links.includes(null)) return;
+      const ok = links.map((_, s) => isRight(s)), n = ok.filter(Boolean).length;
+      locked = ok;
+      if (n === 4) { right(); return; }
+      if (test) { test.marks[q.part][0] += n; test.marks[q.part][1] += 4; }
+      else links = links.map((p, s) => (ok[s] ? p : null));
+      wrong(` (${n} מתוך 4 נכונים)`);
+      if (!test) { setFeedback(n ? `${n} מתוך 4 נכונים. נסו שוב את השאר!` : 'לא בדיוק, נסו שוב!', 'no'); drawMatch(); }
+    }
+    // The right lines, whatever was linked before.
+    function showPairs() { links = [0, 1, 2, 3].map(s => q.right.indexOf(s)); locked = [true, true, true, true]; selS = selP = null; drawMatch(); }
+    window.addEventListener('resize', () => { if (q && q.pairs && !$('play').hidden) drawMatch(); });
+
+    // ---------- the grade ----------
+    function finish() {
+      const marks = test.marks, sum = k => Object.values(marks).reduce((s, m) => s + m[k], 0);
+      const grade = Math.round(100 * sum(0) / sum(1)), misses = test.misses;
+      const weak = PARTS.map(p => ({ p, r: marks[p.key][0] / marks[p.key][1] })).filter(x => x.r < 1).sort((a, b) => a.r - b.r)[0];
+      test = null; q = null; quiet();
+      $('testHead').hidden = true; $('modeRow').hidden = false;
+      const [icon, title] = grade === 100 ? ['🏆', 'מושלם! ידעתם הכול!'] : grade >= 85 ? ['🌟', 'כל הכבוד, אתם מוכנים למבחן!'] : grade >= 65 ? ['💪', 'יפה! עוד קצת תרגול ואתם שם'] : ['🌱', 'התחלה טובה! בואו נתרגל עוד'];
+      showScreen(`<div class="result"><div class="big">${icon}</div><div class="grade" id="grade">${grade}</div><h2>${title}</h2>` +
+        PARTS.map(p => { const [a, b] = marks[p.key]; return `<div class="score-line"><span>${p.label}</span><span class="bar"><i style="width:${100 * a / b}%"></i></span><b>${a}/${b}</b></div>`; }).join('') +
+        (misses.length ? `<h3>כדאי לחזור על</h3>${misses.map(m => `<div class="miss">${m.explain}</div>`).join('')}` : '') +
+        `<div class="actions">${weak ? `<button class="btn go" id="weakBtn" type="button">לתרגל: ${plain(weak.p)}</button>` : ''}<button class="btn" id="againBtn" type="button">📝 מבחן חדש</button></div></div>`);
+      if (weak) $('weakBtn').onclick = () => setMode(weak.p.key);
+      $('againBtn').onclick = startTest;
+      $('card').scrollIntoView();
+      (grade >= 65 ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i) => setTimeout(() => tone(f, 0.3), i * 140));
+    }
+
+    // ---------- controls ----------
+    let quitArmed = null;
+    const disarm = () => { clearTimeout(quitArmed); quitArmed = null; $('quitBtn').classList.remove('sure'); $('quitBtn').textContent = 'יציאה מהמבחן'; };
+    $('quitBtn').onclick = () => {
+      if (quitArmed) { disarm(); setMode('test'); return; }
+      quitArmed = setTimeout(disarm, 3000);
+      $('quitBtn').classList.add('sure'); $('quitBtn').textContent = 'לצאת בלי ציון?';
+    };
+    $('speakBtn').onclick = () => { if (q && q.say) say(q.say, 0.6); }; // hearing it again is slower
+    $('checkBtn').onclick = checkMatch;
+    $('nextBtn').onclick = next;
+    $('revealBtn').onclick = () => { if (done) return; setFeedback('זו התשובה. בשאלה הבאה תצליחו! 💪', ''); close(); };
+    // With a keyboard, the letter questions can be answered by typing the letter.
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || !q || done || !(q.letters || q.part === 'vowels')) return;
+      const i = q.options.findIndex(o => o.name === e.key.toLowerCase());
+      if (i >= 0) { e.preventDefault(); answer(i); }
+    });
+
+    setMode('test');
+
+    // ⏱️ timing 10 answers: the level a time belongs to.
+    Berries.timer.setup(() => (mode === 'test' ? 'מבחן' : plain(partOf(mode))));
+
+    // Used by automated tests only.
+    window.__g3English = { get q() { return q; }, get test() { return test; }, makeQuestion, makeTest, setMode, PARTS, MAKE };
+  }
+  </script>
+  <p class="copyright" style="margin:28px 0 0;font-size:0.85rem;color:#6b4a6e;text-align:center;opacity:.85">© כל הזכויות שמורות לרועי צוברי</p>
+</body>
+</html>

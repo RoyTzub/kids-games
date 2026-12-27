@@ -15,7 +15,7 @@
 
 // The site's version, shown at the bottom of the main page.
 // Raise it with every update you publish: 1.4 → 1.5 → 1.6 …
-const VERSION = '2.0';
+const VERSION = '2.1';
 
 const SUBJECTS = {
   math:    { label: 'חשבון',  icon: '🔢' },
@@ -106,5 +106,14 @@ const GAMES = [
     subject: 'english',
     ages: [4, 9],
     added: '2026-12-24'
+  },
+  {
+    file: 'english-grade3.html',
+    icon: '📝🦁',
+    title: 'אנגלית כיתה ג\'',
+    description: 'מבחן עם ציון ותרגול לפי נושא: אותיות וצלילים, חיות, מספרים, צבעים, מילות יחס וקריאת משפטים',
+    subject: 'english',
+    ages: [8, 9],
+    added: '2026-12-27'
   }
 ];
