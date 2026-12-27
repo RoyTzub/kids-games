@@ -1,6 +1,6 @@
 # 🍓🫐 Berries - משחקי פירות יער
 
-**Version 2.0** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
+**Version 2.1** (the number lives in `games.js` as `VERSION` and shows at the bottom of the main page; raise it with every update).
 
 Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 
@@ -17,6 +17,7 @@ Free learning games for kids, in Hebrew. No ads, no sign-up, nothing to install.
 | 🇬🇧🍎 מילים באנגלית | `english-words.html` | English (1,100+ words in 3 levels and 15 topics: first letter, missing letter, pick the word) | 6–9 |
 | 🎓📐 חשבון כיתה ה' | `math-grade5.html` | Math (grade 5 test review: large numbers, column arithmetic, long division, fractions, quadrilaterals) | 10–11 |
 | 👂🖼️ איזו מילה שמעתי? | `hear-word.html` | English (400+ spoken words in 3 levels and 14 topics: hear the word, tap its picture) | 4–9 |
+| 📝🦁 אנגלית כיתה ג' | `english-grade3.html` | English (grade 3 test with a grade, and practice by part: first sounds, i / e, listening, reading words and sentences, There is / There are, He has, I live) | 8–9 |
 
 **Timing:** every game has a "⏱️ זמן" button that times 10 correct answers at one level; every wrong tap adds 5 seconds. The best time per player, game and level is celebrated and kept.
 
